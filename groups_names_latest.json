@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-09T12:29:01.359Z",
-  "updatedAtLocal": "٩‏/١٢‏/٢٠٢٦، ٢:٢٩:٠١ م",
-  "count": 20,
+  "updatedAt": "2026-12-09T13:10:41.948Z",
+  "updatedAtLocal": "٩‏/١٢‏/٢٠٢٦، ٣:١٠:٤١ م",
+  "count": 37,
   "changedCount": 0,
   "groups": [
     {
@@ -161,6 +161,142 @@
       "id": "201225354439-1595880538@g.us",
       "unitKey": "8239",
       "name": "أ ل ص 8239 وصال",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 21,
+      "id": "201225354439-1597084087@g.us",
+      "unitKey": "2357",
+      "name": "2357  الاخصاص",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 22,
+      "id": "201225354439-1598988510@g.us",
+      "unitKey": "2354",
+      "name": "أ م ر 2354 ( بني سويف )",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 23,
+      "id": "201550010500-1553767461@g.us",
+      "unitKey": "1893",
+      "name": "ا م ر 1893 الاسماعليه",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 24,
+      "id": "201550010500-1553767563@g.us",
+      "unitKey": "1894",
+      "name": "ا م ر 1894 الاقصر",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 25,
+      "id": "201550010500-1556798333@g.us",
+      "unitKey": "1896",
+      "name": "أ م ر 1896الشيخ زايد 1",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 26,
+      "id": "201550010500-1557429521@g.us",
+      "unitKey": "143",
+      "name": "ل ف ب 143 المنيا",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 27,
+      "id": "201550010500-1558637171@g.us",
+      "unitKey": "526",
+      "name": "الوحده 526 ال 800فدان",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 28,
+      "id": "201550010500-1560802298@g.us",
+      "unitKey": "813",
+      "name": "س ف ب 813 ال 1185",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 29,
+      "id": "201550010500-1562603313@g.us",
+      "unitKey": "758",
+      "name": "س ف ب 758 كمبوند سراي",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 30,
+      "id": "201550010500-1564578627@g.us",
+      "unitKey": "487",
+      "name": "أ ل ب 487 ( كفر عزاز ابوحمص)",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 31,
+      "id": "201550010500-1567242455@g.us",
+      "unitKey": "825",
+      "name": "(ر ل ب 825 فدان 390",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 32,
+      "id": "201550010500-1572424883@g.us",
+      "unitKey": "2319",
+      "name": "ا م ر 2319 جاردينيا",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 33,
+      "id": "201550010500-1580288904@g.us",
+      "unitKey": "2341",
+      "name": "ا م ر 2341 ( الفيوم )",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 34,
+      "id": "201550010500-1600940245@g.us",
+      "unitKey": "2346",
+      "name": "أ م ر 2346 ( الدقهليه)",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 35,
+      "id": "201550020500-1577653562@g.us",
+      "unitKey": "2345",
+      "name": "أ م ر 2345 بورسعيد",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 36,
+      "id": "201555700010-1556636671@g.us",
+      "unitKey": "627",
+      "name": "ج ف ب 627 كمبوند دجله بالمز",
+      "oldName": "",
+      "changed": false
+    },
+    {
+      "num": 37,
+      "id": "manual_1795271975002",
+      "unitKey": "241",
+      "name": "د ف ب 241 الحصري",
       "oldName": "",
       "changed": false
     }
