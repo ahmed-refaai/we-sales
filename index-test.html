@@ -100,6 +100,56 @@
     .mobile-safe-bottom {
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
+  
+    /* === v4.4 Mobile Auto-Hide Header & Global Dark Mode === */
+    header#mainAppHeader { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+    header#mainAppHeader.we-header-hidden { transform: translateY(-105%); }
+    @media (max-width: 767px) {
+      header#mainAppHeader .we-hdr-tabs-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        flex-wrap: nowrap !important;
+      }
+      header#mainAppHeader .we-hdr-tabs-scroll::-webkit-scrollbar { display: none; }
+    }
+    html.we-dark-mode body { background-color: #0b1120 !important; color: #e2e8f0 !important; }
+    html.we-dark-mode .bg-white,
+    html.we-dark-mode .bg-white\/95 { background-color: #111827 !important; color: #f1f5f9 !important; }
+    html.we-dark-mode .bg-slate-50,
+    html.we-dark-mode .bg-slate-100 { background-color: #1e293b !important; color: #e2e8f0 !important; }
+    html.we-dark-mode .bg-purple-50,
+    html.we-dark-mode .bg-purple-50\/70,
+    html.we-dark-mode .bg-purple-50\/60 { background-color: rgba(88, 28, 135, 0.24) !important; color: #f3e8ff !important; }
+    html.we-dark-mode .bg-emerald-50 { background-color: rgba(6, 78, 59, 0.28) !important; }
+    html.we-dark-mode .bg-amber-50 { background-color: rgba(120, 53, 15, 0.28) !important; }
+    html.we-dark-mode .bg-rose-50 { background-color: rgba(136, 19, 55, 0.28) !important; }
+    html.we-dark-mode .border-slate-200,
+    html.we-dark-mode .border-slate-300,
+    html.we-dark-mode .border-slate-100 { border-color: #334155 !important; }
+    html.we-dark-mode .border-purple-200,
+    html.we-dark-mode .border-purple-300 { border-color: #581c87 !important; }
+    html.we-dark-mode .text-slate-900,
+    html.we-dark-mode .text-slate-800,
+    html.we-dark-mode .text-slate-700 { color: #f1f5f9 !important; }
+    html.we-dark-mode .text-slate-600,
+    html.we-dark-mode .text-slate-500 { color: #94a3b8 !important; }
+    html.we-dark-mode .text-purple-950,
+    html.we-dark-mode .text-purple-900,
+    html.we-dark-mode .text-purple-800 { color: #e9d5ff !important; }
+    html.we-dark-mode .text-purple-700 { color: #c084fc !important; }
+    html.we-dark-mode input,
+    html.we-dark-mode select,
+    html.we-dark-mode textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.we-dark-mode input::placeholder,
+    html.we-dark-mode textarea::placeholder { color: #64748b !important; }
+    html.we-dark-mode .wa-bubble { background-color: #14532d !important; color: #f0fdf4 !important; }
+    html.we-dark-mode .wa-preview-bg { background-color: #0b141a !important; }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -142,11 +192,11 @@
       } catch (_) {}
     })();
   </script>
-  <!-- Header -->
-  <header class="bg-gradient-to-l from-purple-900 via-purple-800 to-fuchsia-800 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <button id="weLogoTrigger" type="button" title="WE — المصرية للاتصالات" class="w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-full bg-transparent flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition select-none p-0 focus:outline-none">
+  <!-- Header (Compact + Auto-Hide on Mobile Scroll) -->
+  <header id="mainAppHeader" class="bg-gradient-to-l from-purple-900 via-purple-800 to-fuchsia-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-4 py-1.5 sm:py-2.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="weLogoTrigger" type="button" title="WE — المصرية للاتصالات" class="w-9 h-9 sm:w-[48px] sm:h-[48px] rounded-full bg-transparent flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition select-none p-0 focus:outline-none">
           <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_2px_6px_rgba(0,0,0,0.28)]" aria-label="WE Logo" role="img">
             <defs>
               <linearGradient id="weCircleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -161,32 +211,36 @@
           </svg>
         </button>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">البيان اليومي للوحدات المتنقلة</h1>
+          <h1 class="text-xs sm:text-base font-bold leading-tight truncate">البيان اليومي للوحدات المتنقلة</h1>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end">
+      <div class="we-hdr-tabs-scroll flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-start sm:justify-end py-0.5">
         <!-- المجموعة 1: البيان واللينك (مربوطين ببعض) -->
-        <div class="flex items-center gap-1 bg-black/25 p-1 rounded-xl border border-white/20">
-          <span class="hidden md:inline-block text-[10px] font-bold text-purple-200 px-1.5 select-none">البيان واللينك:</span>
-          <button id="tabBtnReport" type="button" class="tab-btn-active px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap">
+        <div class="flex items-center gap-1 bg-black/25 p-0.5 sm:p-1 rounded-xl border border-white/20 shrink-0">
+          <span class="inline-block text-[9px] sm:text-[10px] font-bold text-purple-200 px-1 sm:px-1.5 select-none whitespace-nowrap">البيان واللينك:</span>
+          <button id="tabBtnReport" type="button" class="tab-btn-active px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap">
             📝 كتابة البيان
           </button>
-          <button id="tabBtnDevices" type="button" class="tab-btn-idle px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition inline-flex items-center gap-1 whitespace-nowrap">
-            <span>📡 الأجهزة والرواتر</span>
+          <button id="tabBtnDevices" type="button" class="tab-btn-idle px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition inline-flex items-center gap-1 whitespace-nowrap">
+            <span>📡 الأجهزة</span>
             <span id="devicesTabBadge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] leading-none font-mono">0</span>
           </button>
         </div>
-        <!-- المجموعة 2: دليل الباقات والأجهزة (مستقل) + تفريغ -->
-        <div class="flex items-center gap-1.5">
-          <button id="tabBtnPackages" type="button" class="tab-btn-idle px-2.5 sm:px-3 py-1.5 rounded-xl bg-black/20 border border-white/15 text-[11px] sm:text-xs font-bold transition whitespace-nowrap">
-            📚 دليل الباقات والأجهزة
+        <!-- المجموعة 2: دليل الباقات + المتابعة + دارك مود + تفريغ -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button id="tabBtnPackages" type="button" class="tab-btn-idle px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-black/20 border border-white/15 text-[11px] sm:text-xs font-bold transition whitespace-nowrap">
+            📚 الباقات
           </button>
-          <button id="tabBtnTracker" type="button" class="hidden tab-btn-idle px-2.5 sm:px-3 py-1.5 rounded-xl bg-black/20 border border-amber-300/40 text-[11px] sm:text-xs font-bold transition whitespace-nowrap">
-            📊 متابعة التقفيل
+          <button id="tabBtnTracker" type="button" class="hidden tab-btn-idle px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-black/20 border border-amber-300/40 text-[11px] sm:text-xs font-bold transition whitespace-nowrap">
+            📊 المتابعة
           </button>
-          <button id="btnResetDay" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold transition border border-white/20 whitespace-nowrap">
-            تفريغ اليوم
+          <button id="btnToggleGlobalTheme" type="button" title="Light / Dark Mode" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-[11px] sm:text-xs font-bold transition border border-white/20 whitespace-nowrap inline-flex items-center gap-1">
+            <span id="globalThemeIcon">🌙</span>
+            <span id="globalThemeLabel" class="hidden sm:inline">Dark</span>
+          </button>
+          <button id="btnResetDay" type="button" class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold transition border border-white/20 whitespace-nowrap">
+            تفريغ
           </button>
         </div>
       </div>
@@ -234,7 +288,6 @@
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
           <div class="flex items-center justify-between mb-3.5">
             <h2 class="text-sm sm:text-base font-bold text-purple-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-800 inline-flex items-center justify-center text-xs font-extrabold">0</span>
               بيانات الوحدة والتاريخ
             </h2>
             <span id="sessionStatusBadge" class="text-[11px] font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full transition">
@@ -920,7 +973,7 @@
     <button id="adminSecretFooter" type="button" dir="ltr" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 cursor-pointer py-1.5 px-3.5 rounded-full transition select-none" title="Created by Ahmed Refaai">
       <span>Created by <strong class="font-extrabold text-slate-500 hover:text-purple-800">Ahmed Refaai</strong></span>
       <span class="text-slate-300">•</span>
-      <span class="text-[10px] text-slate-400/80">v4.3-test</span>
+      <span class="text-[10px] text-slate-400/80">v4.4-test</span>
     </button>
   </footer>
 
@@ -1130,34 +1183,39 @@
   </div>
 
   <!-- Full-Screen Friendly Login & First-Time Activation Overlay (Visible immediately on first paint unless valid <1h session exists) -->
-  <div id="authLoginOverlay" class="fixed inset-0 z-40 we-login-hero-bg theme-night flex items-center justify-center lg:justify-end p-4 lg:pl-12 xl:pl-20 overflow-y-auto">
-    <button id="btnToggleLoginTheme" type="button" title="تبديل خلفية النهار / الليل" class="fixed top-4 right-4 z-50 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/75 hover:bg-slate-900/90 text-white text-xs font-extrabold border border-white/25 shadow-lg backdrop-blur-md transition cursor-pointer">
+  <div id="authLoginOverlay" class="fixed inset-0 z-40 we-login-hero-bg theme-night flex items-center justify-center lg:justify-end p-3 sm:p-4 lg:pl-12 xl:pl-20 overflow-y-auto">
+    <button id="btnToggleLoginTheme" type="button" title="Toggle Light / Dark Mode" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-50 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-slate-900/75 hover:bg-slate-900/90 text-white text-xs font-extrabold border border-white/25 shadow-lg backdrop-blur-md transition cursor-pointer">
       <span id="loginThemeIcon">☀️</span>
-      <span id="loginThemeLabel">نهاري</span>
+      <span id="loginThemeLabel">Light</span>
     </button>
-    <div class="bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-white/40 my-auto">
-      <div class="relative bg-gradient-to-l from-purple-900 via-purple-800 to-fuchsia-800 px-6 py-7 text-white text-center space-y-1.5 overflow-hidden">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-3xl font-black shadow-inner tracking-tight">we</div>
-        <h2 class="text-xl font-extrabold">الوحدات المتنقلة</h2>
-        <p class="text-xs text-purple-100/90 font-semibold">الإدارة العامة للوحدات المتنقلة</p>
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-white/40 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="relative bg-gradient-to-l from-purple-900 via-purple-800 to-fuchsia-800 px-5 py-4 sm:px-6 sm:py-6 text-white text-center space-y-1 overflow-hidden">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl sm:text-3xl font-black shadow-inner tracking-tight">we</div>
+        <h2 class="text-lg sm:text-xl font-extrabold">الوحدات المتنقلة</h2>
+        <p class="text-[11px] sm:text-xs text-purple-100/90 font-semibold">الإدارة العامة للوحدات المتنقلة</p>
       </div>
 
-      <!-- Mode Tabs: Sign In / First-Time Activation -->
-      <div class="px-6 pt-5">
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 text-xs font-extrabold">
-          <button id="authTabSignIn" type="button" class="py-2.5 rounded-xl bg-white text-purple-900 shadow-xs transition">تسجيل الدخول</button>
-          <button id="authTabSignUp" type="button" class="py-2.5 rounded-xl text-slate-600 hover:text-purple-900 transition">أول مرة؟ تفعيل الحساب</button>
+      <!-- Mode Tabs: Sign In / Sign Up -->
+      <div class="px-4 sm:px-6 pt-3.5 sm:pt-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 text-xs font-extrabold" dir="ltr">
+          <button id="authTabSignIn" type="button" class="py-2 rounded-xl bg-white text-purple-900 shadow-xs transition">Sign In</button>
+          <button id="authTabSignUp" type="button" class="py-2 rounded-xl text-slate-600 hover:text-purple-900 transition">Sign Up</button>
         </div>
       </div>
 
-      <div class="p-6 pt-4 space-y-4">
-        <!-- STEP 1: Username or Email Input -->
-        <div id="authStepEmail" class="space-y-3.5">
+      <div class="p-4 sm:p-6 pt-3 sm:pt-4 space-y-3">
+        <!-- STEP 1: Fast 1-Step Sign In OR Sign Up Email Check -->
+        <div id="authStepEmail" class="space-y-2.5 sm:space-y-3" dir="ltr">
           <div>
-            <label for="authEmailInput" class="block text-xs font-bold text-slate-700 mb-1.5">اليوزر أو الإيميل</label>
-            <input id="authEmailInput" type="text" autocomplete="username" placeholder="اكتب اسم اليوزر بس (من غير @te.eg) أو الإيميل بالكامل" class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            <label for="authEmailInput" class="block text-xs font-bold text-slate-700 mb-1 text-left">Username or Email</label>
+            <input id="authEmailInput" type="text" dir="ltr" autocomplete="username" placeholder="ahmed.refaai" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-left font-mono focus:outline-none focus:ring-2 focus:ring-purple-600" />
           </div>
-          <button id="btnAuthContinueEmail" type="button" class="w-full py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-extrabold shadow-sm transition">متابعة ←</button>
+          <div id="authQuickPwdWrap">
+            <label for="authQuickPasswordInput" class="block text-xs font-bold text-slate-700 mb-1 text-left">Password</label>
+            <input id="authQuickPasswordInput" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-purple-600" />
+          </div>
+          <button id="btnAuthContinueEmail" type="button" class="w-full py-2.5 sm:py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-extrabold shadow-sm transition">Sign In</button>
+          <button id="btnAuthQuickForgot" type="button" class="w-full py-1.5 rounded-xl text-slate-500 hover:text-purple-700 text-xs font-bold transition">🔑 Forgot password?</button>
         </div>
 
         <!-- STEP 2A: Returning User (Password Only — NO OTP!) -->
@@ -1195,7 +1253,7 @@
           <div id="authMethodEmailOtpBox" class="space-y-2">
             <div class="flex items-center justify-between">
               <label for="authOtpInput" class="block text-xs font-bold text-slate-700">كود التفعيل (6 أرقام)</label>
-              <button id="btnAuthSendOtpNow" type="button" class="text-[11px] font-extrabold text-purple-700 hover:underline">إعادة إرسال الكود 📨</button>
+              <button id="btnAuthSendOtpNow" type="button" class="px-3 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-extrabold shadow-xs transition">📨 إرسال الكود الآن</button>
             </div>
             <input id="authOtpInput" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="000000" class="w-full rounded-xl border border-purple-300 px-3.5 py-3 text-center text-lg font-mono font-black tracking-widest focus:outline-none focus:ring-2 focus:ring-purple-600" />
           </div>
@@ -1231,7 +1289,7 @@
         <p id="authSuccessMsg" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-700"></p>
 
         <div class="pt-2 border-t border-slate-100 text-center">
-          <button id="authAdminSecretBypass" type="button" dir="ltr" class="text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 rounded-full cursor-pointer select-none py-1 px-3 transition">Created by <strong class="font-extrabold text-slate-500">Ahmed Refaai</strong> <span class="text-slate-300">•</span> <span class="text-[10px] text-slate-400/80">v4.3-test</span></button>
+          <button id="authAdminSecretBypass" type="button" dir="ltr" class="text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 rounded-full cursor-pointer select-none py-1 px-3 transition">Created by <strong class="font-extrabold text-slate-500">Ahmed Refaai</strong> <span class="text-slate-300">•</span> <span class="text-[10px] text-slate-400/80">v4.4-test</span></button>
         </div>
       </div>
     </div>
@@ -2222,6 +2280,10 @@
           if (okBox) { okBox.textContent = ok || ''; okBox.classList.toggle('hidden', !ok); }
         }
 
+        const quickPwdWrap = document.getElementById('authQuickPwdWrap');
+        const quickPwdInp = document.getElementById('authQuickPasswordInput');
+        const btnQuickForgot = document.getElementById('btnAuthQuickForgot');
+
         function setAuthTab(mode) {
           activeAuthTab = mode === 'signup' ? 'signup' : 'signin';
           if (tabSignIn) {
@@ -2234,6 +2296,10 @@
               ? 'py-2 rounded-xl bg-white text-purple-900 shadow-xs transition'
               : 'py-2 rounded-xl text-slate-600 hover:text-purple-900 transition';
           }
+          if (quickPwdWrap) quickPwdWrap.classList.toggle('hidden', activeAuthTab === 'signup');
+          if (btnQuickForgot) btnQuickForgot.classList.toggle('hidden', activeAuthTab === 'signup');
+          const btnMain = document.getElementById('btnAuthContinueEmail');
+          if (btnMain) btnMain.textContent = activeAuthTab === 'signup' ? 'Verify Account' : 'Sign In';
           setAuthMsg('', '');
           showAuthStep('email');
           if (emailInp) emailInp.focus();
@@ -2428,16 +2494,17 @@
           if (targetEl) targetEl.textContent = activeEmail;
           if (subHint) {
             subHint.textContent = activeOtpPurpose === 'reset'
-              ? 'تم إرسال كود استعادة كلمة المرور (6 أرقام) إلى إيميلك — تأكد من البريد الوارد أو الـ Junk.'
-              : 'تم إرسال كود التفعيل (6 أرقام) إلى إيميلك — تأكد من البريد الوارد أو الـ Junk.';
+              ? 'اضغط «إرسال الكود الآن» لاستلام كود استعادة كلمة المرور (6 أرقام) على إيميلك.'
+              : 'اضغط «إرسال الكود الآن» لاستلام كود التفعيل (6 أرقام) على إيميلك.';
           }
           if (empCodeInp) empCodeInp.value = '';
           if (otpInp) otpInp.value = '';
           if (newPwdInp) newPwdInp.value = '';
           if (confPwdInp) confPwdInp.value = '';
+          const sendBtn = document.getElementById('btnAuthSendOtpNow');
+          if (sendBtn) sendBtn.textContent = '📨 إرسال الكود الآن';
           setVerifyMethod('otp');
           showAuthStep('otp');
-          sendEmailOtpNow();
         }
 
         function sendEmailOtpNow() {
@@ -2450,6 +2517,7 @@
           }).then(function (r) { return r.json(); }).then(function (res) {
             if (res && res.ok) {
               setAuthMsg('', res.message || 'تم إرسال الكود لبريدك الإلكتروني ✓');
+              const sb = document.getElementById('btnAuthSendOtpNow'); if (sb) sb.textContent = 'إعادة إرسال الكود 📨';
               if (otpInp) setTimeout(function () { otpInp.focus(); }, 60);
             } else {
               setAuthMsg((res && res.error) ? res.error : 'تعذر إرسال الكود — جرب التفعيل السريع برقم العامل.', '');
@@ -2477,15 +2545,48 @@
               return;
             }
             activeIdentifier = rawId;
+
+            // FAST 1-STEP SIGN IN (Single server round-trip!)
+            if (activeAuthTab === 'signin') {
+              const quickPw = quickPwdInp ? String(quickPwdInp.value || '').trim() : '';
+              if (!quickPw) {
+                setAuthMsg('أدخل كلمة المرور للدخول، أو اضغط Sign Up لو أول مرة.', '');
+                if (quickPwdInp) quickPwdInp.focus();
+                return;
+              }
+              btnContinue.disabled = true;
+              btnContinue.textContent = 'Signing in...';
+              fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'authLogin', email: rawId, password: quickPw })
+              }).then(function (r) { return r.json(); }).then(function (res) {
+                btnContinue.disabled = false;
+                btnContinue.textContent = 'Sign In';
+                if (res && res.ok && res.user) {
+                  saveSession(res.user, false);
+                  showToast('منور يا ' + (res.user.greetingName || res.user.displayName || '') + ' 👋');
+                } else {
+                  setAuthMsg((res && res.error) ? res.error : 'اليوزر أو كلمة المرور غير صحيحة.', '');
+                }
+              }).catch(function () {
+                btnContinue.disabled = false;
+                btnContinue.textContent = 'Sign In';
+                setAuthMsg('تعذر الاتصال بالسيرفر.', '');
+              });
+              return;
+            }
+
+            // SIGN UP MODE: Verify account exists AND is NOT already activated!
             btnContinue.disabled = true;
-            btnContinue.textContent = 'جاري التحقق...';
+            btnContinue.textContent = 'Checking...';
             fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({ action: 'authCheckEmail', email: rawId })
             }).then(function (r) { return r.json(); }).then(function (res) {
               btnContinue.disabled = false;
-              btnContinue.textContent = 'متابعة ←';
+              btnContinue.textContent = 'Verify Account';
               if (!res || !res.ok) {
                 setAuthMsg((res && res.error) ? res.error : 'هذا اليوزر غير مسجل في القائمة.', '');
                 return;
@@ -2494,25 +2595,53 @@
               activeGreetingName = res.greetingName || res.nickname || computeTwoWordName(res.name, activeEmail.split('@')[0]).split(' ')[0];
               activeTitle = res.title || '';
 
-              if (res.needsSignup || activeAuthTab === 'signup') {
-                openActivationStep(res.needsSignup ? 'signup' : 'reset');
-              } else {
-                const wName = document.getElementById('authWelcomeName');
-                const wTitle = document.getElementById('authWelcomeTitle');
-                const wMail = document.getElementById('authWelcomeEmail');
-                if (wName) wName.textContent = activeGreetingName;
-                if (wTitle) {
-                  if (activeTitle) { wTitle.textContent = activeTitle; wTitle.classList.remove('hidden'); }
-                  else { wTitle.textContent = ''; wTitle.classList.add('hidden'); }
-                }
-                if (wMail) wMail.textContent = activeEmail;
-                if (pwdInp) pwdInp.value = '';
-                showAuthStep('password');
-                if (pwdInp) setTimeout(function () { pwdInp.focus(); }, 60);
+              if (!res.needsSignup) {
+                // Already activated — block Sign Up and redirect to Sign In!
+                setAuthTab('signin');
+                setAuthMsg('حسابك متفعّل بالفعل — ادخل مباشرة من Sign In بكلمة المرور.', '');
+                if (quickPwdInp) setTimeout(function () { quickPwdInp.focus(); }, 60);
+                return;
               }
+              openActivationStep('signup');
             }).catch(function () {
               btnContinue.disabled = false;
-              btnContinue.textContent = 'متابعة ←';
+              btnContinue.textContent = 'Verify Account';
+              setAuthMsg('تعذر الاتصال بالسيرفر.', '');
+            });
+          });
+        }
+
+        if (quickPwdInp) {
+          quickPwdInp.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { ev.preventDefault(); if (btnContinue) btnContinue.click(); }
+          });
+        }
+
+        if (btnQuickForgot) {
+          btnQuickForgot.addEventListener('click', function () {
+            const url = getAppsScriptUrl();
+            const rawId = String(emailInp.value || '').trim().toLowerCase();
+            setAuthMsg('', '');
+            if (!rawId) { setAuthMsg('اكتب اليوزر أو الإيميل الأول عشان تستعيد كلمة المرور.', ''); return; }
+            btnQuickForgot.disabled = true;
+            btnQuickForgot.textContent = 'Checking...';
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'authCheckEmail', email: rawId })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              btnQuickForgot.disabled = false;
+              btnQuickForgot.textContent = '🔑 Forgot password?';
+              if (!res || !res.ok) {
+                setAuthMsg((res && res.error) ? res.error : 'هذا اليوزر غير مسجل في القائمة.', '');
+                return;
+              }
+              activeEmail = res.email || rawId;
+              activeGreetingName = res.greetingName || res.nickname || computeTwoWordName(res.name, activeEmail.split('@')[0]).split(' ')[0];
+              openActivationStep('reset');
+            }).catch(function () {
+              btnQuickForgot.disabled = false;
+              btnQuickForgot.textContent = '🔑 Forgot password?';
               setAuthMsg('تعذر الاتصال بالسيرفر.', '');
             });
           });
@@ -3140,7 +3269,7 @@
       // ==================== إعدادات الترحيل والأجهزة للشيت التجريبي (v3.1) ====================
       const SHEET_URL_STORAGE_KEY = 'we_prototype_apps_script_url_v1';
       const SHEET_SYNC_ENABLED_KEY = 'we_prototype_sync_enabled_v1';
-      const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZeqXefsHNJqYaFcJF9NqSKFJYa_04FrI7HQAV8gDBW6DBoQf7aGx92TsMm8YlXT-ZvA/exec';
+      const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6gzKioN1xo2cYA7hRTsGe8zWivRsGEdZDax1dq_mEhgC6vpC7Pa3312xHMGcS3zgqYg/exec';
       const DEFAULT_ROUTER_TYPES = [
         'Hawaui Black',
         'Hawaui White',
@@ -7924,14 +8053,53 @@
       const themeIcon = document.getElementById('loginThemeIcon');
       const themeLabel = document.getElementById('loginThemeLabel');
 
+      const globalThemeBtn = document.getElementById('btnToggleGlobalTheme');
+      const globalThemeIcon = document.getElementById('globalThemeIcon');
+      const globalThemeLabel = document.getElementById('globalThemeLabel');
+
       function applyLoginTheme(mode) {
-        if (!overlay) return;
         const isDay = mode === 'day';
-        overlay.classList.toggle('theme-day', isDay);
-        overlay.classList.toggle('theme-night', !isDay);
+        if (overlay) {
+          overlay.classList.toggle('theme-day', isDay);
+          overlay.classList.toggle('theme-night', !isDay);
+        }
+        document.documentElement.classList.toggle('we-dark-mode', !isDay);
         if (themeIcon) themeIcon.textContent = isDay ? '🌙' : '☀️';
-        if (themeLabel) themeLabel.textContent = isDay ? 'ليلي' : 'نهاري';
+        if (themeLabel) themeLabel.textContent = isDay ? 'Dark' : 'Light';
+        if (globalThemeIcon) globalThemeIcon.textContent = isDay ? '🌙' : '☀️';
+        if (globalThemeLabel) globalThemeLabel.textContent = isDay ? 'Dark' : 'Light';
         try { localStorage.setItem('we_login_theme_v1', isDay ? 'day' : 'night'); } catch (_) {}
+      }
+
+      if (globalThemeBtn) {
+        globalThemeBtn.addEventListener('click', function () {
+          const isCurrentlyDark = document.documentElement.classList.contains('we-dark-mode');
+          applyLoginTheme(isCurrentlyDark ? 'day' : 'night');
+        });
+      }
+
+      // Mobile Auto-Hide Header on Scroll Down
+      const appHeaderEl = document.getElementById('mainAppHeader');
+      if (appHeaderEl) {
+        let lastScrollY = window.scrollY || 0;
+        let ticking = false;
+        window.addEventListener('scroll', function () {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () {
+            const curY = window.scrollY || 0;
+            const isMobile = window.innerWidth < 768;
+            if (!isMobile || curY < 60) {
+              appHeaderEl.classList.remove('we-header-hidden');
+            } else if (curY > lastScrollY + 12) {
+              appHeaderEl.classList.add('we-header-hidden');
+            } else if (curY < lastScrollY - 12) {
+              appHeaderEl.classList.remove('we-header-hidden');
+            }
+            lastScrollY = curY;
+            ticking = false;
+          });
+        }, { passive: true });
       }
 
       if (overlay) {
