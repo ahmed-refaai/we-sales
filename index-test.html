@@ -3269,7 +3269,7 @@
       // ==================== إعدادات الترحيل والأجهزة للشيت التجريبي (v3.1) ====================
       const SHEET_URL_STORAGE_KEY = 'we_prototype_apps_script_url_v1';
       const SHEET_SYNC_ENABLED_KEY = 'we_prototype_sync_enabled_v1';
-      const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6gzKioN1xo2cYA7hRTsGe8zWivRsGEdZDax1dq_mEhgC6vpC7Pa3312xHMGcS3zgqYg/exec';
+      const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6gzKioN1xo2cYA7hRTsGe8zWivRsGEdZDax1dq_mEhgC6vpC7Pa33l2xHMGcS3zgqYg/exec';
       const DEFAULT_ROUTER_TYPES = [
         'Hawaui Black',
         'Hawaui White',
@@ -3349,8 +3349,10 @@
       window.__weEscapeHtml = escapeHtml;
       function getAppsScriptUrl() {
         try {
-          const saved = localStorage.getItem(SHEET_URL_STORAGE_KEY);
-          if (saved && saved.trim()) return saved.trim();
+          const saved = (localStorage.getItem(SHEET_URL_STORAGE_KEY) || '').trim();
+          if (saved && saved.indexOf('AKfycbxZeqXefsHNJqYaFcJF9NqSKFJYa_04FrI7HQAV8gDBW6DBoQf7aGx92TsMm8YlXT-ZvA') === -1 && saved.indexOf('Pa3312xHMGcS3zgqYg') === -1) {
+            return saved;
+          }
         } catch (_) {}
         return DEFAULT_APPS_SCRIPT_URL;
       }
