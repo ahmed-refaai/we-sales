@@ -3340,12 +3340,19 @@
             // Optimistic UI update
             saveSession(Object.assign({}, u, { avatar: avatarDataUrl }), true);
             try {
-              const res = await authPost({
-                action: 'authUpdateAvatar',
-                email: u.email,
-                token: u.token,
-                avatar: avatarDataUrl
+              const url = getAppsScriptUrl();
+              if (!url) throw new Error('رابط السيرفر غير مضبوط');
+              const resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'authUpdateAvatar',
+                  email: u.email,
+                  token: u.token,
+                  avatar: avatarDataUrl
+                })
               });
+              const res = await resp.json();
               if (res && res.ok && res.user) {
                 saveSession(res.user, true);
                 if (typeof showToast === 'function') {
