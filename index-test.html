@@ -8916,7 +8916,12 @@
       const globalThemeIcon = document.getElementById('globalThemeIcon');
       const globalThemeLabel = document.getElementById('globalThemeLabel');
 
-      function applyLoginTheme(mode) {
+      function getAutoThemeByTime() {
+        const hr = new Date().getHours();
+        return (hr >= 6 && hr < 18) ? 'day' : 'night';
+      }
+
+      function applyLoginTheme(mode, isManualToggle) {
         const isDay = mode === 'day';
         if (overlay) {
           overlay.classList.toggle('theme-day', isDay);
@@ -8927,13 +8932,21 @@
         if (themeLabel) themeLabel.textContent = isDay ? 'Dark' : 'Light';
         if (globalThemeIcon) globalThemeIcon.textContent = isDay ? '🌙' : '☀️';
         if (globalThemeLabel) globalThemeLabel.textContent = isDay ? 'Dark' : 'Light';
-        try { localStorage.setItem('we_login_theme_v1', isDay ? 'day' : 'night'); } catch (_) {}
+        try { localStorage.removeItem('we_login_theme_v1'); } catch (_) {}
+        if (isManualToggle) {
+          try {
+            sessionStorage.setItem('we_theme_override_v2', JSON.stringify({
+              mode: isDay ? 'day' : 'night',
+              period: getAutoThemeByTime()
+            }));
+          } catch (_) {}
+        }
       }
 
       if (globalThemeBtn) {
         globalThemeBtn.addEventListener('click', function () {
           const isCurrentlyDark = document.documentElement.classList.contains('we-dark-mode');
-          applyLoginTheme(isCurrentlyDark ? 'day' : 'night');
+          applyLoginTheme(isCurrentlyDark ? 'day' : 'night', true);
         });
       }
 
@@ -8962,17 +8975,22 @@
       }
 
       if (overlay) {
-        let savedTheme = '';
-        try { savedTheme = localStorage.getItem('we_login_theme_v1') || ''; } catch (_) {}
-        if (!savedTheme) {
-          const hr = new Date().getHours();
-          savedTheme = (hr >= 6 && hr < 18) ? 'day' : 'night';
-        }
-        applyLoginTheme(savedTheme);
+        const autoPeriod = getAutoThemeByTime();
+        let initialTheme = autoPeriod;
+        try {
+          const rawOv = sessionStorage.getItem('we_theme_override_v2');
+          if (rawOv) {
+            const ov = JSON.parse(rawOv);
+            if (ov && ov.period === autoPeriod && (ov.mode === 'day' || ov.mode === 'night')) {
+              initialTheme = ov.mode;
+            }
+          }
+        } catch (_) {}
+        applyLoginTheme(initialTheme, false);
         if (themeBtn) {
           themeBtn.addEventListener('click', function () {
             const currentlyDay = overlay.classList.contains('theme-day');
-            applyLoginTheme(currentlyDay ? 'night' : 'day');
+            applyLoginTheme(currentlyDay ? 'night' : 'day', true);
           });
         }
       }
