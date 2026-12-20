@@ -409,11 +409,19 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
               <div class="flex items-center justify-between gap-2 mb-1">
-                <label for="unitSelect" class="block text-xs font-semibold text-slate-600">الوحدة المتنقلة</label>
+                <label for="unitSelect" class="block text-xs font-semibold text-slate-600">القطاع والوحدة المتنقلة</label>
                 <span id="liveUnitsBadge" class="hidden text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"></span>
               </div>
-              <select id="unitSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500">
-              </select>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="unitSectorFilter" aria-label="اختر القطاع" class="w-full rounded-xl border border-purple-300 bg-purple-50/40 px-3 py-2.5 text-xs sm:text-sm font-bold text-purple-950 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                  <option value="">كل القطاعات</option>
+                  <option value="القاهرة الكبرى">القاهرة الكبرى</option>
+                  <option value="الدلتا وإسكندرية">الدلتا وإسكندرية</option>
+                  <option value="الصعيد والقناة">الصعيد والقناة</option>
+                </select>
+                <select id="unitSelect" class="sm:col-span-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </select>
+              </div>
             </div>
 
             <div id="customUnitWrap" class="sm:col-span-2 hidden">
@@ -1084,7 +1092,7 @@
     <button id="adminSecretFooter" type="button" dir="ltr" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 cursor-pointer py-1.5 px-3.5 rounded-full transition select-none" title="Created by Ahmed Refaai">
       <span>Created by <strong class="font-extrabold text-slate-500 hover:text-purple-800">Ahmed Refaai</strong></span>
       <span class="text-slate-300">•</span>
-      <span class="text-[10px] text-slate-400/80">v4.6-test</span>
+      <span class="text-[10px] text-slate-400/80">v4.7-test</span>
     </button>
   </footer>
 
@@ -1468,7 +1476,7 @@
         <p id="authSuccessMsg" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-700"></p>
 
         <div class="pt-2 border-t border-slate-100 text-center">
-          <button id="authAdminSecretBypass" type="button" dir="ltr" class="text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 rounded-full cursor-pointer select-none py-1 px-3 transition">Created by <strong class="font-extrabold text-slate-500">Ahmed Refaai</strong> <span class="text-slate-300">•</span> <span class="text-[10px] text-slate-400/80">v4.6-test</span></button>
+          <button id="authAdminSecretBypass" type="button" dir="ltr" class="text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 rounded-full cursor-pointer select-none py-1 px-3 transition">Created by <strong class="font-extrabold text-slate-500">Ahmed Refaai</strong> <span class="text-slate-300">•</span> <span class="text-[10px] text-slate-400/80">v4.7-test</span></button>
         </div>
       </div>
     </div>
@@ -1637,17 +1645,19 @@
           <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="text-xs font-extrabold text-slate-800">🧩 التحكم في حقول البيان (تعديل / إخفاء / ترتيب / إضافة)</h4>
-              <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
-                <button type="button" data-cfg-sec="sales" class="cfg-sec-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-purple-700 text-white transition">أولاً: المبيعات</button>
-                <button type="button" data-cfg-sec="devices" class="cfg-sec-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">ثانياً: الأجهزة</button>
-                <button type="button" data-cfg-sec="inventory" class="cfg-sec-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">خامساً: المتبقي</button>
+              <div class="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
+                <button type="button" data-cfg-sec="sales" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-purple-700 text-white transition">أولاً: المبيعات</button>
+                <button type="button" data-cfg-sec="devices" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">ثانياً: الأجهزة</button>
+                <button type="button" data-cfg-sec="amounts" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">ثالثاً: المبالغ</button>
+                <button type="button" data-cfg-sec="inventory" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">خامساً: المتبقي</button>
+                <button type="button" data-cfg-sec="smartNotes" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">سادساً: أسئلة اليوم</button>
               </div>
             </div>
 
             <div id="cfgFieldsEditorList" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-0.5"></div>
 
             <!-- Add New Custom Field Row -->
-            <div class="rounded-xl bg-white border border-dashed border-purple-300 p-2.5 flex flex-wrap items-center gap-2">
+            <div id="cfgAddFieldWrap" class="rounded-xl bg-white border border-dashed border-purple-300 p-2.5 flex flex-wrap items-center gap-2">
               <input id="cfgNewFieldLabel" type="text" placeholder="اسم الحقل الجديد (مثال: راوتر 5G جديد)..." class="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-500" />
               <select id="cfgNewFieldParent" class="rounded-lg border border-slate-300 px-2 py-1.5 text-[11px] font-bold text-slate-700 bg-slate-50">
                 <option value="">بند مستقل</option>
@@ -1668,14 +1678,30 @@
 
         <div id="adminPaneUnits" class="hidden space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-slate-600">تتحدث تلقائياً من السيرفر (<code class="font-mono">رقم_الوحدة | القطاع | الاسم الكامل في الواتساب</code>) ويمكنك تعديلها أو استيرادها يدوياً عند الحاجة:</p>
+            <div>
+              <p class="text-xs font-bold text-slate-700">إدارة الوحدات وتصنيف القطاع (بنفس ترتيب السيرفر)</p>
+              <p class="text-[11px] text-slate-500">اختر القطاع لكل وحدة من القائمة مباشرة — والأسماء بتتحدث تلقائياً من الواتساب.</p>
+            </div>
             <label for="adminUnitsFile" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-bold transition">
-              <span>استيراد ملف (.txt / .json)</span>
+              <span>📥 استيراد ملف</span>
               <input id="adminUnitsFile" type="file" accept=".txt,.json,text/plain,application/json" class="hidden" />
             </label>
           </div>
           <span id="adminFileStatus" class="hidden text-xs font-semibold text-emerald-700 block"></span>
-          <textarea id="adminUnitsTextarea" rows="8" dir="ltr" class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+          <input id="adminUnitsSearch" type="text" placeholder="🔍 ابحث برقم أو اسم الوحدة..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <div id="adminUnitsEditorList" class="space-y-1.5 max-h-[290px] overflow-y-auto pr-0.5"></div>
+          <!-- Quick Add Unit Row -->
+          <div class="rounded-xl bg-slate-50 border border-dashed border-purple-300 p-2.5 flex flex-wrap items-center gap-2">
+            <input id="newAdminUnitCode" type="text" placeholder="رقم الوحدة (مثال: 596)" class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono font-bold" />
+            <input id="newAdminUnitLabel" type="text" placeholder="اسم الوحدة في الواتساب" class="flex-1 min-w-[140px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
+            <select id="newAdminUnitSector" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold text-slate-800">
+              <option value="القاهرة الكبرى">القاهرة الكبرى</option>
+              <option value="الدلتا وإسكندرية">الدلتا وإسكندرية</option>
+              <option value="الصعيد والقناة">الصعيد والقناة</option>
+            </select>
+            <button id="btnAddAdminUnitRow" type="button" class="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition shrink-0">➕ إضافة</button>
+          </div>
+          <textarea id="adminUnitsTextarea" rows="2" class="hidden"></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <button id="btnRestoreDefaultUnits" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">استعادة الافتراضي</button>
             <button id="btnSaveAdminUnits" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">حفظ وتعميم على كل الأجهزة ✓</button>
@@ -1710,6 +1736,9 @@
               <div class="flex flex-wrap items-center gap-3">
                 <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanDev" type="checkbox" class="accent-purple-700" /><span>📡 الأجهزة</span></label>
                 <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanCat" type="checkbox" class="accent-purple-700" /><span>📚 الباقات</span></label>
+                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanFields" type="checkbox" class="accent-purple-700" /><span>🎛️ الحقول</span></label>
+                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanUnits" type="checkbox" class="accent-purple-700" /><span>🚐 الوحدات</span></label>
+                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanSync" type="checkbox" class="accent-purple-700" /><span>🧹 التفريغ</span></label>
                 <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserIsAdmin" type="checkbox" class="accent-purple-700" /><span>👑 أدمن</span></label>
               </div>
               <button id="btnAddUserRow" type="button" class="px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition">+ إضافة للقائمة</button>
@@ -1839,8 +1868,18 @@
       const DEFAULT_SALES_FIELDS = SALES_FIELDS.map(function (f) { return Object.assign({ visible: true }, f); });
       const DEFAULT_DEVICE_FIELDS = DEVICE_FIELDS.map(function (f) { return Object.assign({ visible: true }, f); });
       const DEFAULT_INVENTORY_FIELDS = INVENTORY_FIELDS.map(function (f) { return Object.assign({ visible: true }, f); });
+      const DEFAULT_AMOUNT_FIELDS = [
+        { key: 'mobileCash', label: 'المحمول كاش', visible: true, inputId: 'amt_mobileCash' },
+        { key: 'mobileVisa', label: 'المحمول فيزا', visible: true, inputId: 'amt_mobileVisa' },
+        { key: 'dawryCash', label: 'دوري كاش (ج.م)', visible: true, inputId: 'amt_dawryCash', isGridWrap: true },
+        { key: 'dawryVisa', label: 'دوري فيزا (ج.م)', visible: true, inputId: 'amt_dawryVisa', isGridWrap: true },
+        { key: 'cashIn', label: 'كاش إن WE Pay', visible: true, inputId: 'amt_cashIn' },
+        { key: 'cashOut', label: 'كاش أوت WE Pay', visible: true, inputId: 'amt_cashOut' },
+        { key: 'barez', label: 'بارز', visible: true, inputId: 'amt_barez' }
+      ];
       const APP_CONFIG_STORAGE_KEY = 'we_live_app_config_v1';
       const DEFAULT_APP_TITLE = 'البيان اليومي للوحدات المتنقلة';
+      let DEFAULT_SMART_NOTES_SNAPSHOT = null;
       let liveAppConfig = {
         appTitle: DEFAULT_APP_TITLE,
         announcement: '',
@@ -1848,7 +1887,9 @@
         fields: {
           sales: DEFAULT_SALES_FIELDS.map(function (f) { return Object.assign({}, f); }),
           devices: DEFAULT_DEVICE_FIELDS.map(function (f) { return Object.assign({}, f); }),
-          inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); })
+          amounts: DEFAULT_AMOUNT_FIELDS.map(function (f) { return Object.assign({}, f); }),
+          inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); }),
+          smartNotes: []
         }
       };
 
@@ -1886,9 +1927,38 @@
         const r = (src.rules && typeof src.rules === 'object') ? src.rules : {};
         const f = (src.fields && typeof src.fields === 'object') ? src.fields : {};
 
+        if (!DEFAULT_SMART_NOTES_SNAPSHOT && typeof SMART_NOTES_QUESTIONS !== 'undefined') {
+          DEFAULT_SMART_NOTES_SNAPSHOT = SMART_NOTES_QUESTIONS.map(function (q) { return Object.assign({ visible: true }, q); });
+        }
         const mergedSales = mergeFieldListsWithDefaults(f.sales, DEFAULT_SALES_FIELDS);
         const mergedDevices = mergeFieldListsWithDefaults(f.devices, DEFAULT_DEVICE_FIELDS);
+        const mergedAmounts = mergeFieldListsWithDefaults(f.amounts, DEFAULT_AMOUNT_FIELDS);
         const mergedInv = mergeFieldListsWithDefaults(f.inventory, DEFAULT_INVENTORY_FIELDS);
+        const baseNotesDef = DEFAULT_SMART_NOTES_SNAPSHOT || [];
+        let mergedNotes = baseNotesDef.map(function (q) { return Object.assign({ visible: true }, q); });
+        if (Array.isArray(f.smartNotes) && f.smartNotes.length > 0) {
+          const nDefMap = {};
+          baseNotesDef.forEach(function (q) { nDefMap[q.key] = q; });
+          const nSeen = {};
+          mergedNotes = [];
+          f.smartNotes.forEach(function (item) {
+            if (!item || !item.key || nSeen[item.key]) return;
+            nSeen[item.key] = true;
+            const b = nDefMap[item.key] ? Object.assign({}, nDefMap[item.key]) : {
+              key: item.key, yesLabel: 'نعم', noLabel: 'لا', preferred: 'yes', isCustom: true
+            };
+            b.question = String(item.question || item.label || b.question || item.key).trim();
+            b.label = b.question;
+            b.yesText = String(item.yesText || b.yesText || (b.question + ': نعم')).trim();
+            b.noText = String(item.noText || b.noText || (b.question + ': لا')).trim();
+            b.visible = item.visible !== false;
+            if (item.isCustom) b.isCustom = true;
+            mergedNotes.push(b);
+          });
+          baseNotesDef.forEach(function (dq) {
+            if (!nSeen[dq.key]) mergedNotes.push(Object.assign({ visible: true }, dq));
+          });
+        }
 
         liveAppConfig = {
           appTitle: String(src.appTitle || DEFAULT_APP_TITLE).trim() || DEFAULT_APP_TITLE,
@@ -1901,7 +1971,9 @@
           fields: {
             sales: mergedSales,
             devices: mergedDevices,
-            inventory: mergedInv
+            amounts: mergedAmounts,
+            inventory: mergedInv,
+            smartNotes: mergedNotes
           }
         };
 
@@ -1935,6 +2007,23 @@
             annTxt.textContent = '';
             annWrap.classList.add('hidden');
           }
+        }
+
+        // Apply Amounts visibility & labels
+        mergedAmounts.forEach(function (am) {
+          const inp = document.getElementById(am.inputId || ('amt_' + am.key));
+          if (!inp) return;
+          const lbl = document.querySelector('label[for="' + inp.id + '"]');
+          if (lbl && am.label) lbl.textContent = am.label;
+          const wrapDiv = am.isGridWrap ? (inp.closest('.grid') ? inp.closest('.grid').parentElement : inp.parentElement) : inp.parentElement;
+          if (wrapDiv) wrapDiv.classList.toggle('hidden', am.visible === false);
+        });
+
+        // Apply Smart Notes Questions in place
+        if (typeof SMART_NOTES_QUESTIONS !== 'undefined' && mergedNotes.length > 0) {
+          SMART_NOTES_QUESTIONS.splice(0, SMART_NOTES_QUESTIONS.length);
+          mergedNotes.forEach(function (q) { SMART_NOTES_QUESTIONS.push(q); });
+          if (typeof renderSmartNotesChecklist === 'function') renderSmartNotesChecklist();
         }
 
         // Rebuild counter grids & refresh preview if UI is already mounted
@@ -2828,17 +2917,41 @@
                 });
                 badgesEl.appendChild(b2);
               }
-              if (u.isAdmin) {
+              if (u.canFields || u.isAdmin) {
                 adminCount++;
-                const b3 = document.createElement('button');
-                b3.type = 'button';
-                b3.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
-                b3.innerHTML = '<span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm shrink-0">👥</span><span>إدارة المستخدمين والصلاحيات</span>';
-                b3.addEventListener('click', function () {
+                const bF = document.createElement('button');
+                bF.type = 'button';
+                bF.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
+                bF.innerHTML = '<span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-sm shrink-0">🎛️</span><span>الحقول والإعدادات لايف</span>';
+                bF.addEventListener('click', function () {
                   closeProfileMenu();
-                  if (typeof window.__weOpenAdminGate === 'function') window.__weOpenAdminGate();
+                  if (typeof window.__weOpenAdminSectionDirect === 'function') window.__weOpenAdminSectionDirect('fields');
                 });
-                badgesEl.appendChild(b3);
+                badgesEl.appendChild(bF);
+              }
+              if (u.canUnits || u.isAdmin) {
+                adminCount++;
+                const bU = document.createElement('button');
+                bU.type = 'button';
+                bU.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
+                bU.innerHTML = '<span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center text-sm shrink-0">🚐</span><span>إدارة الوحدات والقطاعات</span>';
+                bU.addEventListener('click', function () {
+                  closeProfileMenu();
+                  if (typeof window.__weOpenAdminSectionDirect === 'function') window.__weOpenAdminSectionDirect('units');
+                });
+                badgesEl.appendChild(bU);
+              }
+              if (u.canSync || u.isAdmin) {
+                adminCount++;
+                const bS = document.createElement('button');
+                bS.type = 'button';
+                bS.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
+                bS.innerHTML = '<span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm shrink-0">🧹</span><span>التفريغ وإعدادات الربط</span>';
+                bS.addEventListener('click', function () {
+                  closeProfileMenu();
+                  if (typeof window.__weOpenAdminSectionDirect === 'function') window.__weOpenAdminSectionDirect('sync');
+                });
+                badgesEl.appendChild(bS);
               }
               if (adminSec) adminSec.classList.toggle('hidden', adminCount === 0);
             }
@@ -3437,6 +3550,9 @@
 
             perms.appendChild(mkChk('📡 الأجهزة', u.canDevices, function (v) { adminUsersDraft[idx].canDevices = v; }));
             perms.appendChild(mkChk('📚 الباقات', u.canCatalog, function (v) { adminUsersDraft[idx].canCatalog = v; }));
+            perms.appendChild(mkChk('🎛️ الحقول', u.canFields, function (v) { adminUsersDraft[idx].canFields = v; }));
+            perms.appendChild(mkChk('🚐 الوحدات', u.canUnits, function (v) { adminUsersDraft[idx].canUnits = v; }));
+            perms.appendChild(mkChk('🧹 التفريغ', u.canSync, function (v) { adminUsersDraft[idx].canSync = v; }));
             perms.appendChild(mkChk('👑 أدمن', u.isAdmin, function (v) { adminUsersDraft[idx].isAdmin = v; }));
             perms.appendChild(mkChk('نشط', u.status !== 'DISABLED', function (v) {
               adminUsersDraft[idx].status = v ? (u.hasPassword ? 'ACTIVE' : 'PENDING') : 'DISABLED';
@@ -3561,6 +3677,9 @@
               hasPassword: false,
               canDevices: !!((document.getElementById('newUserCanDev') || {}).checked),
               canCatalog: !!((document.getElementById('newUserCanCat') || {}).checked),
+              canFields: !!((document.getElementById('newUserCanFields') || {}).checked),
+              canUnits: !!((document.getElementById('newUserCanUnits') || {}).checked),
+              canSync: !!((document.getElementById('newUserCanSync') || {}).checked),
               isAdmin: !!((document.getElementById('newUserIsAdmin') || {}).checked)
             });
             document.getElementById('newUserEmail').value = '';
@@ -3896,6 +4015,10 @@
       }
 
       function detectUnitSector(unitCode, labelOrLoc) {
+        const rawLbl = String(labelOrLoc || '').trim();
+        if (/(متوقف|صيان[ةه])/.test(rawLbl) && !unitSectorsMap[String(unitCode || '').trim()]) {
+          return 'القاهرة الكبرى';
+        }
         const code = String(unitCode || '').trim();
         if (code && unitSectorsMap[code]) return unitSectorsMap[code];
         const raw = String((labelOrLoc || '') + ' ' + code).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
@@ -5352,7 +5475,8 @@
         container.innerHTML = '';
 
         let answeredCount = 0;
-        SMART_NOTES_QUESTIONS.forEach(function (q) {
+        const visibleNotesQ = SMART_NOTES_QUESTIONS.filter(function (q) { return !q || q.visible !== false; });
+        visibleNotesQ.forEach(function (q) {
           const ans = state.smartNotes[q.key] || null;
           if (ans) answeredCount++;
 
@@ -5414,8 +5538,8 @@
 
         const badge = document.getElementById('smartNotesCountBadge');
         if (badge) {
-          badge.textContent = 'تمت الإجابة: ' + answeredCount + ' / ' + SMART_NOTES_QUESTIONS.length;
-          badge.className = answeredCount === SMART_NOTES_QUESTIONS.length
+          badge.textContent = 'تمت الإجابة: ' + answeredCount + ' / ' + visibleNotesQ.length;
+          badge.className = answeredCount === visibleNotesQ.length
             ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300'
             : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200';
         }
@@ -5423,12 +5547,20 @@
 
       function buildUnitDropdown() {
         const sel = document.getElementById('unitSelect');
+        const secFilterEl = document.getElementById('unitSectorFilter');
+        const activeSec = secFilterEl ? String(secFilterEl.value || '').trim() : '';
         sel.innerHTML = '';
         const placeholderOpt = document.createElement('option');
         placeholderOpt.value = '';
-        placeholderOpt.textContent = '— اختر الوحدة —';
+        placeholderOpt.textContent = activeSec ? ('— اختر وحدة (' + activeSec + ') —') : '— اختر الوحدة —';
         sel.appendChild(placeholderOpt);
-        unitsList.forEach(function (u) {
+
+        const filteredUnits = unitsList.filter(function (u) {
+          if (!activeSec) return true;
+          const uSec = detectUnitSector(u.code, u.label);
+          return uSec === activeSec;
+        });
+        filteredUnits.forEach(function (u) {
           const opt = document.createElement('option');
           opt.value = u.code;
           opt.textContent = u.label;
@@ -5439,7 +5571,7 @@
         otherOpt.textContent = '— وحدة أخرى (إدخال يدوي) —';
         sel.appendChild(otherOpt);
 
-        const exists = unitsList.some(function (u) { return u.code === state.unitCode; });
+        const exists = filteredUnits.some(function (u) { return u.code === state.unitCode; });
         sel.value = (exists || state.unitCode === 'other' || state.unitCode === '') ? state.unitCode : '';
         state.unitCode = sel.value;
 
@@ -6942,6 +7074,7 @@
         // Section 6: Smart Checklist & Notes
         const sec6Lines = [];
         SMART_NOTES_QUESTIONS.forEach(function (q) {
+          if (q && q.visible === false) return;
           const ans = state.smartNotes[q.key];
           if (ans === 'yes') sec6Lines.push('• ' + q.yesText);
           else if (ans === 'no') sec6Lines.push('• ' + q.noText);
@@ -7142,13 +7275,156 @@
         const adminSyncToggle = document.getElementById('adminSyncToggle');
         const adminSyncStatusMsg = document.getElementById('adminSyncStatusMsg');
 
+        let adminDirectMode = false;
+        let adminUnitsDraft = [];
+
+        function renderAdminUnitsEditorList() {
+          const wrap = document.getElementById('adminUnitsEditorList');
+          const searchInp = document.getElementById('adminUnitsSearch');
+          if (!wrap) return;
+          const q = normalizeArabic(searchInp ? searchInp.value : '');
+          wrap.innerHTML = '';
+          const sectors = ['القاهرة الكبرى', 'الدلتا وإسكندرية', 'الصعيد والقناة'];
+          adminUnitsDraft.forEach(function (u, idx) {
+            if (q && normalizeArabic(u.code + ' ' + u.label + ' ' + u.sector).indexOf(q) === -1) return;
+            const row = document.createElement('div');
+            row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1.5 rounded-xl bg-white border border-slate-200 px-2.5 py-1.5';
+
+            const codeBadge = document.createElement('span');
+            codeBadge.className = 'px-2 py-1 rounded-lg bg-purple-50 border border-purple-200 text-purple-900 font-mono text-[11px] font-black shrink-0';
+            codeBadge.textContent = u.code;
+
+            const lblInp = document.createElement('input');
+            lblInp.type = 'text';
+            lblInp.value = u.label || u.code;
+            lblInp.className = 'flex-1 min-w-[130px] rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-purple-500';
+            lblInp.addEventListener('input', function () { u.label = lblInp.value; });
+
+            const secSel = document.createElement('select');
+            secSel.className = 'rounded-lg border border-purple-200 bg-purple-50/40 px-2 py-1 text-[11px] font-bold text-purple-950 focus:outline-none focus:ring-1 focus:ring-purple-500 shrink-0';
+            sectors.forEach(function (sName) {
+              const opt = document.createElement('option');
+              opt.value = sName;
+              opt.textContent = sName;
+              if (u.sector === sName) opt.selected = true;
+              secSel.appendChild(opt);
+            });
+            secSel.addEventListener('change', function () { u.sector = secSel.value; });
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.textContent = '↑';
+            upBtn.title = 'لأعلى';
+            upBtn.disabled = idx === 0;
+            upBtn.className = 'w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 text-xs font-black flex items-center justify-center shrink-0';
+            upBtn.addEventListener('click', function () {
+              if (idx <= 0) return;
+              const tmp = adminUnitsDraft[idx - 1]; adminUnitsDraft[idx - 1] = adminUnitsDraft[idx]; adminUnitsDraft[idx] = tmp;
+              renderAdminUnitsEditorList();
+            });
+
+            const dnBtn = document.createElement('button');
+            dnBtn.type = 'button';
+            dnBtn.textContent = '↓';
+            dnBtn.title = 'لأسفل';
+            dnBtn.disabled = idx === adminUnitsDraft.length - 1;
+            dnBtn.className = 'w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 text-xs font-black flex items-center justify-center shrink-0';
+            dnBtn.addEventListener('click', function () {
+              if (idx >= adminUnitsDraft.length - 1) return;
+              const tmp = adminUnitsDraft[idx + 1]; adminUnitsDraft[idx + 1] = adminUnitsDraft[idx]; adminUnitsDraft[idx] = tmp;
+              renderAdminUnitsEditorList();
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.textContent = '🗑️';
+            delBtn.title = 'حذف الوحدة';
+            delBtn.className = 'w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs flex items-center justify-center shrink-0';
+            delBtn.addEventListener('click', function () {
+              if (!confirm('حذف الوحدة ' + u.code + '؟')) return;
+              adminUnitsDraft.splice(idx, 1);
+              renderAdminUnitsEditorList();
+            });
+
+            row.appendChild(codeBadge);
+            row.appendChild(lblInp);
+            row.appendChild(secSel);
+            row.appendChild(upBtn);
+            row.appendChild(dnBtn);
+            row.appendChild(delBtn);
+            wrap.appendChild(row);
+          });
+        }
+
+        const adminUnitsSearchEl = document.getElementById('adminUnitsSearch');
+        if (adminUnitsSearchEl) adminUnitsSearchEl.addEventListener('input', renderAdminUnitsEditorList);
+
+        const btnAddUnitRowEl = document.getElementById('btnAddAdminUnitRow');
+        if (btnAddUnitRowEl) {
+          btnAddUnitRowEl.addEventListener('click', function () {
+            const cEl = document.getElementById('newAdminUnitCode');
+            const lEl = document.getElementById('newAdminUnitLabel');
+            const sEl = document.getElementById('newAdminUnitSector');
+            const code = String(cEl ? cEl.value : '').trim();
+            const lbl = String(lEl ? lEl.value : '').trim() || code;
+            const sec = String(sEl ? sEl.value : 'القاهرة الكبرى').trim();
+            if (!code) { showToast('أدخل رقم الوحدة أولاً'); return; }
+            if (adminUnitsDraft.some(function (x) { return x.code === code; })) { showToast('هذه الوحدة موجودة بالفعل'); return; }
+            adminUnitsDraft.push({ code: code, label: lbl, sector: sec });
+            if (cEl) cEl.value = '';
+            if (lEl) lEl.value = '';
+            renderAdminUnitsEditorList();
+            showToast('✅ تمت إضافة الوحدة — اضغط «حفظ وتعميم» لتفعيلها');
+          });
+        }
+
+        function loadUnitsDraftFromCurrentList() {
+          adminUnitsDraft = unitsList.map(function (u) {
+            return { code: String(u.code), label: String(u.label || u.code), sector: detectUnitSector(u.code, u.label) };
+          });
+          renderAdminUnitsEditorList();
+        }
+
+        function applyAdminTabVisibility() {
+          const u = window.currentAuthUser || {};
+          const hasMaster = Boolean(adminSessionPassword);
+          document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
+            const t = b.getAttribute('data-admin-tab');
+            if (hasMaster) {
+              b.classList.remove('hidden');
+            } else {
+              let allowed = false;
+              if (t === 'sync') allowed = Boolean(u.canSync || u.isAdmin);
+              if (t === 'fields') allowed = Boolean(u.canFields || u.isAdmin);
+              if (t === 'units') allowed = Boolean(u.canUnits || u.isAdmin);
+              if (t === 'users') allowed = false; // Strictly Master Password only!
+              b.classList.toggle('hidden', !allowed);
+            }
+          });
+        }
+
+        window.__weOpenAdminSectionDirect = function (targetTab) {
+          const u = window.currentAuthUser;
+          if (!u || !u.token) { openAdminGate(); return; }
+          adminDirectMode = true;
+          adminAuthErr.classList.add('hidden');
+          showUnlockedAdmin();
+          applyAdminTabVisibility();
+          const btn = document.querySelector('.admin-tab-btn[data-admin-tab="' + targetTab + '"]');
+          if (btn) btn.click();
+          adminModal.classList.remove('hidden');
+          adminModal.classList.add('flex');
+        };
+
         window.__weOpenAdminGate = openAdminGate;
         function openAdminGate() {
+          adminDirectMode = false;
           adminAuthErr.classList.add('hidden');
           adminPassInp.value = '';
           adminUrlGate.value = getAppsScriptUrl();
           if (adminSessionPassword) {
             showUnlockedAdmin();
+            applyAdminTabVisibility();
           } else {
             adminLockScreen.classList.remove('hidden');
             adminUnlockedBody.classList.add('hidden');
@@ -7163,10 +7439,8 @@
           adminUnlockedBody.classList.remove('hidden');
           adminUrlEdit.value = getAppsScriptUrl();
           adminSyncToggle.checked = isSheetSyncEnabled();
-          adminTa.value = unitsList.map(function (u) {
-            const sec = detectUnitSector(u.code, u.label);
-            return u.code + ' | ' + sec + ' | ' + (u.label || u.code);
-          }).join('\n');
+          loadUnitsDraftFromCurrentList();
+          applyAdminTabVisibility();
         }
 
         function closeAdminModal() {
@@ -7367,8 +7641,16 @@
         function renderCfgFieldsList() {
           const listEl = document.getElementById('cfgFieldsEditorList');
           const parentSel = document.getElementById('cfgNewFieldParent');
+          const addWrap = document.getElementById('cfgAddFieldWrap');
+          const addInp = document.getElementById('cfgNewFieldLabel');
           if (!listEl || !cfgDraft) return;
           if (parentSel) parentSel.classList.toggle('hidden', activeCfgSec !== 'sales');
+          if (addWrap) addWrap.classList.toggle('hidden', activeCfgSec === 'amounts');
+          if (addInp) {
+            addInp.placeholder = activeCfgSec === 'smartNotes'
+              ? 'اكتب السؤال الجديد (مثال: هل تم تسليم جهاز الفيزا؟)...'
+              : 'اسم الحقل الجديد (مثال: راوتر 5G جديد)...';
+          }
 
           document.querySelectorAll('.cfg-sec-btn').forEach(function (b) {
             const on = b.getAttribute('data-cfg-sec') === activeCfgSec;
@@ -7396,9 +7678,12 @@
 
             const inp = document.createElement('input');
             inp.type = 'text';
-            inp.value = item.label || '';
+            inp.value = (activeCfgSec === 'smartNotes' ? (item.question || item.label) : item.label) || '';
             inp.className = 'flex-1 min-w-0 rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500';
-            inp.addEventListener('input', function () { item.label = inp.value; });
+            inp.addEventListener('input', function () {
+              item.label = inp.value;
+              if (activeCfgSec === 'smartNotes') item.question = inp.value;
+            });
 
             const badge = document.createElement('span');
             badge.className = 'hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0';
@@ -7482,7 +7767,9 @@
             const lbl = String(inp ? inp.value : '').trim();
             if (!lbl) { setAdminFieldsStatus('⚠️ اكتب اسم الحقل الجديد أولاً.', true); return; }
             const key = 'custom_' + Date.now().toString(36);
-            const entry = { key: key, label: lbl, visible: true, isCustom: true };
+            const entry = (activeCfgSec === 'smartNotes')
+              ? { key: key, question: lbl, label: lbl, yesLabel: 'نعم', noLabel: 'لا', yesText: lbl + ': نعم', noText: lbl + ': لا', preferred: 'yes', visible: true, isCustom: true }
+              : { key: key, label: lbl, visible: true, isCustom: true };
             if (activeCfgSec === 'sales' && pSel && pSel.value) {
               entry.parent = pSel.value;
               entry.tagText = pSel.value === 'internetTotal' ? '↑ الإنترنت' : '↑ الخطوط';
@@ -7505,7 +7792,9 @@
               fields: {
                 sales: DEFAULT_SALES_FIELDS.map(function (f) { return Object.assign({}, f); }),
                 devices: DEFAULT_DEVICE_FIELDS.map(function (f) { return Object.assign({}, f); }),
-                inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); })
+                amounts: DEFAULT_AMOUNT_FIELDS.map(function (f) { return Object.assign({}, f); }),
+                inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); }),
+                smartNotes: (DEFAULT_SMART_NOTES_SNAPSHOT || SMART_NOTES_QUESTIONS).map(function (q) { return Object.assign({ visible: true }, q); })
               }
             };
             const titleInp = document.getElementById('cfgAppTitleInput');
@@ -7536,9 +7825,10 @@
 
             const url = getAppsScriptUrl();
             const pwd = String(adminSessionPassword || '').trim();
-            if (!url || !pwd) {
+            const curU = window.currentAuthUser || {};
+            if (!url || (!pwd && !(curU.email && curU.token))) {
               applyLiveAppConfig(cfgDraft, false);
-              setAdminFieldsStatus('⚠️ تم التطبيق محلياً فقط — تأكد من رابط السيرفر وكلمة مرور المشرف للنشر اللايف.', true);
+              setAdminFieldsStatus('⚠️ تم التطبيق محلياً فقط — تأكد من رابط السيرفر وتسجيل الدخول للنشر اللايف.', true);
               return;
             }
             const origTxt = btnCfgSave.textContent;
@@ -7548,7 +7838,13 @@
               const resp = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'adminSaveAppConfig', password: pwd, appConfig: cfgDraft })
+                body: JSON.stringify({
+                  action: 'adminSaveAppConfig',
+                  password: pwd,
+                  authEmail: curU.email || '',
+                  authToken: curU.token || '',
+                  appConfig: cfgDraft
+                })
               });
               const data = await resp.json();
               if (data && data.ok) {
@@ -7686,7 +7982,8 @@
 
         document.getElementById('btnClearSheetNow').addEventListener('click', function () {
           const url = getAppsScriptUrl();
-          if (!url || !adminSessionPassword) { showToast('سجّل دخول المشرف أولاً'); return; }
+          const curU = window.currentAuthUser || {};
+          if (!url || (!adminSessionPassword && !(curU.email && curU.token))) { showToast('سجّل دخولك أولاً'); return; }
           if (!window.confirm('هل أنت متأكد من تفريغ جميع بيانات اليوم في الشيت التجريبي؟ (المعادلات وتبويبات Finance و info و Devices ستظل محفوظة 100%)')) return;
           const btn = document.getElementById('btnClearSheetNow');
           btn.disabled = true;
@@ -7694,7 +7991,7 @@
           fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'clearSheet', password: adminSessionPassword })
+            body: JSON.stringify({ action: 'clearSheet', password: adminSessionPassword, authEmail: curU.email || '', authToken: curU.token || '' })
           }).then(function (r) { return r.json(); }).then(function (res) {
             btn.disabled = false;
             btn.textContent = '🧹 تفريغ الشيت الآن';
@@ -7741,16 +8038,23 @@
         }
 
         document.getElementById('btnRestoreDefaultUnits').addEventListener('click', function () {
-          adminTa.value = DEFAULT_UNITS.map(function (u) {
-            return u.code + ' | ' + detectUnitSector(u.code, u.label) + ' | ' + u.label;
-          }).join('\n');
+          adminUnitsDraft = DEFAULT_UNITS.map(function (u) {
+            return { code: u.code, label: u.label, sector: detectUnitSector(u.code, u.label) };
+          });
+          renderAdminUnitsEditorList();
           showToast('تم تحميل القائمة الافتراضية — اضغط حفظ للتعميم');
         });
 
         function postAdminUpdate(extraPayload, successMsg) {
           const url = getAppsScriptUrl();
-          if (!url || !adminSessionPassword) { showToast('سجّل دخول المشرف أولاً'); return; }
-          const body = Object.assign({ action: 'saveAdminConfig', password: adminSessionPassword }, extraPayload);
+          const curU = window.currentAuthUser || {};
+          if (!url || (!adminSessionPassword && !(curU.email && curU.token))) { showToast('سجّل دخولك أولاً'); return; }
+          const body = Object.assign({
+            action: 'saveAdminConfig',
+            password: adminSessionPassword,
+            authEmail: curU.email || '',
+            authToken: curU.token || ''
+          }, extraPayload);
           fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -7768,14 +8072,12 @@
         }
 
         document.getElementById('btnSaveAdminUnits').addEventListener('click', function () {
-          const lines = String(adminTa.value || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
           const unitsArr = [];
           const seen = {};
-          lines.forEach(function (ln) {
-            const parts = ln.split('|');
-            const code = String(parts[0] || '').trim();
-            const sec = String(parts[1] || detectUnitSector(code, ln)).trim();
-            const lbl = String(parts[2] || code).trim();
+          (adminUnitsDraft || []).forEach(function (u) {
+            const code = String(u.code || '').trim();
+            const sec = String(u.sector || detectUnitSector(code, u.label)).trim();
+            const lbl = String(u.label || code).trim();
             if (code && !seen[code]) {
               seen[code] = true;
               unitsArr.push({ code: code, label: lbl, sector: sec });
@@ -8384,6 +8686,13 @@
           renderPackagesGuide();
         });
 
+        const unitSecFilterEl = document.getElementById('unitSectorFilter');
+        if (unitSecFilterEl) {
+          unitSecFilterEl.addEventListener('change', function () {
+            buildUnitDropdown();
+            updatePreview();
+          });
+        }
         document.getElementById('unitSelect').addEventListener('change', function (e) {
           state.unitCode = e.target.value;
           document.getElementById('customUnitWrap').classList.toggle('hidden', state.unitCode !== 'other');
