@@ -113,22 +113,94 @@
       }
       header#mainAppHeader .we-hdr-tabs-scroll::-webkit-scrollbar { display: none; }
     }
+    /* === v4.5 Sleek Unified Dark Mode (Header + All Cards + Counters + Native Date/Time Icons) === */
+    html.we-dark-mode { color-scheme: dark; }
     html.we-dark-mode body { background-color: #0b1120 !important; color: #e2e8f0 !important; }
+    html.we-dark-mode header#mainAppHeader {
+      background: linear-gradient(to left, #0f172a, #17153b, #1e1b4b) !important;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.30) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
+    }
+    html.we-dark-mode header#mainAppHeader .tab-btn-active {
+      background-color: #7c3aed !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.45) !important;
+    }
+    html.we-dark-mode header#mainAppHeader .tab-btn-idle {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: #cbd5e1 !important;
+    }
+    html.we-dark-mode header#mainAppHeader .tab-btn-idle:hover {
+      background-color: rgba(255, 255, 255, 0.16) !important;
+      color: #ffffff !important;
+    }
     html.we-dark-mode .bg-white,
-    html.we-dark-mode .bg-white\/95 { background-color: #111827 !important; color: #f1f5f9 !important; }
+    html.we-dark-mode .bg-white\/95,
+    html.we-dark-mode .bg-white\/90,
+    html.we-dark-mode .bg-white\/80 { background-color: #111827 !important; color: #f1f5f9 !important; }
     html.we-dark-mode .bg-slate-50,
-    html.we-dark-mode .bg-slate-100 { background-color: #1e293b !important; color: #e2e8f0 !important; }
+    html.we-dark-mode .bg-slate-50\/95,
+    html.we-dark-mode .bg-slate-50\/80,
+    html.we-dark-mode .bg-slate-50\/70,
+    html.we-dark-mode .bg-slate-50\/60,
+    html.we-dark-mode .bg-slate-100 { background-color: #162032 !important; color: #e2e8f0 !important; }
+    html.we-dark-mode .bg-slate-200,
+    html.we-dark-mode .bg-slate-300 { background-color: #1e293b !important; color: #e2e8f0 !important; }
+    html.we-dark-mode .hover\:bg-slate-50:hover,
+    html.we-dark-mode .hover\:bg-slate-100:hover,
+    html.we-dark-mode .hover\:bg-slate-200:hover { background-color: #273549 !important; }
+    html.we-dark-mode .field-active {
+      background-color: rgba(109, 40, 217, 0.22) !important;
+      border-color: #8b5cf6 !important;
+    }
     html.we-dark-mode .bg-purple-50,
+    html.we-dark-mode .bg-purple-50\/80,
     html.we-dark-mode .bg-purple-50\/70,
-    html.we-dark-mode .bg-purple-50\/60 { background-color: rgba(88, 28, 135, 0.24) !important; color: #f3e8ff !important; }
-    html.we-dark-mode .bg-emerald-50 { background-color: rgba(6, 78, 59, 0.28) !important; }
-    html.we-dark-mode .bg-amber-50 { background-color: rgba(120, 53, 15, 0.28) !important; }
-    html.we-dark-mode .bg-rose-50 { background-color: rgba(136, 19, 55, 0.28) !important; }
+    html.we-dark-mode .bg-purple-50\/60,
+    html.we-dark-mode .bg-purple-50\/50,
+    html.we-dark-mode .bg-purple-50\/40,
+    html.we-dark-mode .bg-purple-100,
+    html.we-dark-mode .bg-purple-200,
+    html.we-dark-mode .bg-purple-200\/70 { background-color: rgba(88, 28, 135, 0.28) !important; color: #f3e8ff !important; }
+    html.we-dark-mode .bg-indigo-50,
+    html.we-dark-mode .bg-indigo-50\/70,
+    html.we-dark-mode .bg-indigo-50\/60,
+    html.we-dark-mode .bg-indigo-100,
+    html.we-dark-mode .bg-indigo-100\/70 { background-color: rgba(49, 46, 129, 0.34) !important; color: #e0e7ff !important; }
+    html.we-dark-mode .bg-emerald-50,
+    html.we-dark-mode .bg-emerald-50\/95,
+    html.we-dark-mode .bg-emerald-50\/80,
+    html.we-dark-mode .bg-emerald-50\/70,
+    html.we-dark-mode .bg-emerald-50\/40,
+    html.we-dark-mode .bg-emerald-50\/30,
+    html.we-dark-mode .bg-emerald-100,
+    html.we-dark-mode .bg-emerald-200 { background-color: rgba(6, 78, 59, 0.34) !important; color: #d1fae5 !important; }
+    html.we-dark-mode .bg-amber-50,
+    html.we-dark-mode .bg-amber-50\/95,
+    html.we-dark-mode .bg-amber-50\/70,
+    html.we-dark-mode .bg-amber-50\/60,
+    html.we-dark-mode .bg-amber-50\/40,
+    html.we-dark-mode .bg-amber-100,
+    html.we-dark-mode .bg-amber-200,
+    html.we-dark-mode .bg-yellow-50 { background-color: rgba(120, 53, 15, 0.34) !important; color: #fef3c7 !important; }
+    html.we-dark-mode .bg-rose-50,
+    html.we-dark-mode .bg-rose-50\/95,
+    html.we-dark-mode .bg-rose-50\/70,
+    html.we-dark-mode .bg-rose-50\/50,
+    html.we-dark-mode .bg-rose-50\/40,
+    html.we-dark-mode .bg-rose-100 { background-color: rgba(136, 19, 55, 0.34) !important; color: #ffe4e6 !important; }
+    html.we-dark-mode .bg-sky-50 { background-color: rgba(12, 74, 110, 0.34) !important; color: #e0f2fe !important; }
     html.we-dark-mode .border-slate-200,
     html.we-dark-mode .border-slate-300,
-    html.we-dark-mode .border-slate-100 { border-color: #334155 !important; }
+    html.we-dark-mode .border-slate-100 { border-color: #283548 !important; }
     html.we-dark-mode .border-purple-200,
-    html.we-dark-mode .border-purple-300 { border-color: #581c87 !important; }
+    html.we-dark-mode .border-purple-300 { border-color: #6b21a8 !important; }
+    html.we-dark-mode .border-emerald-200,
+    html.we-dark-mode .border-emerald-300 { border-color: #047857 !important; }
+    html.we-dark-mode .border-amber-200,
+    html.we-dark-mode .border-amber-300 { border-color: #b45309 !important; }
+    html.we-dark-mode .border-rose-200,
+    html.we-dark-mode .border-rose-300 { border-color: #be123c !important; }
     html.we-dark-mode .text-slate-900,
     html.we-dark-mode .text-slate-800,
     html.we-dark-mode .text-slate-700 { color: #f1f5f9 !important; }
@@ -138,6 +210,21 @@
     html.we-dark-mode .text-purple-900,
     html.we-dark-mode .text-purple-800 { color: #e9d5ff !important; }
     html.we-dark-mode .text-purple-700 { color: #c084fc !important; }
+    html.we-dark-mode .text-emerald-950,
+    html.we-dark-mode .text-emerald-900,
+    html.we-dark-mode .text-emerald-800,
+    html.we-dark-mode .text-emerald-700 { color: #6ee7b7 !important; }
+    html.we-dark-mode .text-amber-950,
+    html.we-dark-mode .text-amber-900,
+    html.we-dark-mode .text-amber-800,
+    html.we-dark-mode .text-amber-700 { color: #fcd34d !important; }
+    html.we-dark-mode .text-rose-950,
+    html.we-dark-mode .text-rose-900,
+    html.we-dark-mode .text-rose-800,
+    html.we-dark-mode .text-rose-700 { color: #fda4af !important; }
+    html.we-dark-mode .text-indigo-900,
+    html.we-dark-mode .text-indigo-800,
+    html.we-dark-mode .text-indigo-700 { color: #a5b4fc !important; }
     html.we-dark-mode input,
     html.we-dark-mode select,
     html.we-dark-mode textarea {
@@ -147,6 +234,22 @@
     }
     html.we-dark-mode input::placeholder,
     html.we-dark-mode textarea::placeholder { color: #64748b !important; }
+    html.we-dark-mode input[type="date"]::-webkit-calendar-picker-indicator,
+    html.we-dark-mode input[type="time"]::-webkit-calendar-picker-indicator,
+    html.we-dark-mode input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(1.15);
+      opacity: 0.92;
+      cursor: pointer;
+    }
+    html.we-dark-mode .stepper-btn {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+    }
+    html.we-dark-mode .stepper-btn:hover {
+      background-color: #334155 !important;
+      color: #ffffff !important;
+    }
     html.we-dark-mode .wa-bubble { background-color: #14532d !important; color: #f0fdf4 !important; }
     html.we-dark-mode .wa-preview-bg { background-color: #0b141a !important; }
 
@@ -249,6 +352,14 @@
 
   <!-- Main Content: Tab 1 (Report Generator) -->
   <main id="viewReport" class="max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-24 lg:py-5 flex-1">
+    <!-- Live Admin Announcement Banner (Controlled from Control Panel) -->
+    <div id="liveAnnouncementBanner" class="hidden mb-3 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-amber-950 flex items-center justify-between gap-2 shadow-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-base shrink-0">📢</span>
+        <span id="liveAnnouncementText" class="leading-relaxed"></span>
+      </div>
+      <button id="btnDismissAnnouncement" type="button" title="إخفاء مؤقت" class="w-6 h-6 rounded-full bg-amber-200/70 hover:bg-amber-300 text-amber-900 text-xs font-black flex items-center justify-center shrink-0 transition">✕</button>
+    </div>
     <!-- Mobile Collapsible Sticky Live Preview (Pinned Mode, mobile-only) -->
     <div id="mobileStickyPreview" class="lg:hidden hidden sticky top-14 z-20 -mx-3 sm:-mx-4 px-3 sm:px-4 pb-2 pt-1 bg-slate-50/95 backdrop-blur-sm border-b border-purple-200/80 shadow-sm mb-3">
       <div class="bg-white rounded-xl border border-purple-200 shadow-sm overflow-hidden">
@@ -973,7 +1084,7 @@
     <button id="adminSecretFooter" type="button" dir="ltr" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 cursor-pointer py-1.5 px-3.5 rounded-full transition select-none" title="Created by Ahmed Refaai">
       <span>Created by <strong class="font-extrabold text-slate-500 hover:text-purple-800">Ahmed Refaai</strong></span>
       <span class="text-slate-300">•</span>
-      <span class="text-[10px] text-slate-400/80">v4.4-test</span>
+      <span class="text-[10px] text-slate-400/80">v4.6-test</span>
     </button>
   </footer>
 
@@ -1171,15 +1282,83 @@
       </div>
     </div>
   </div>
-  <!-- Compact Logged-in User Pill (Moved dynamically inside Top Purple Header when authenticated) -->
-  <div id="loggedInUserBar" class="hidden inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/20 border border-white/25 backdrop-blur-xs px-2.5 py-1 text-white text-xs transition max-w-full">
-    <span class="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center text-xs shrink-0" title="حساب الموظف">👤</span>
-    <div class="flex items-center gap-1.5 min-w-0">
-      <span class="font-extrabold text-white truncate max-w-[130px] sm:max-w-[180px]" id="authUserDisplayName">—</span>
-      <span id="authUserTitleBadge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-300/25 border border-amber-200/40 text-amber-100 text-[10px] font-bold truncate max-w-[110px]"></span>
+  <!-- Profile Avatar Dropdown (Mounted cleanly inside Top Header when authenticated) -->
+  <div id="loggedInUserBar" class="hidden relative shrink-0">
+    <button id="btnProfileMenuToggle" type="button" class="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 pl-2.5 pr-1 py-1 text-white text-xs transition cursor-pointer focus:outline-none">
+      <span id="headerAvatarWrap" class="w-7 h-7 rounded-full bg-gradient-to-br from-fuchsia-500 to-indigo-600 text-white font-black text-[11px] flex items-center justify-center overflow-hidden border border-white/40 shrink-0 shadow-xs">
+        <img id="headerAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
+        <span id="headerAvatarInitials">WE</span>
+      </span>
+      <span class="font-extrabold text-white truncate max-w-[95px] sm:max-w-[140px]" id="authUserDisplayName">—</span>
+      <span id="authUserTitleBadge" class="hidden"></span>
+      <span class="text-[10px] text-white/80">▾</span>
+    </button>
+
+    <!-- Dropdown Menu -->
+    <div id="profileDropdownMenu" class="hidden fixed sm:absolute left-3 sm:left-0 top-14 sm:top-full sm:mt-2 w-[290px] sm:w-[310px] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden z-50 text-right text-slate-800">
+      <div class="p-4 bg-slate-50 border-b border-slate-200">
+        <div class="flex items-center gap-3">
+          <div class="relative shrink-0">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-700 text-white font-black text-lg flex items-center justify-center overflow-hidden border-2 border-purple-300 shadow-sm">
+              <img id="menuAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
+              <span id="menuAvatarInitials">WE</span>
+            </div>
+            <button id="btnUploadAvatar" type="button" title="تغيير الصورة الشخصية" class="absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-purple-700 hover:bg-purple-800 text-white text-[11px] flex items-center justify-center shadow border border-white transition">📷</button>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div id="menuUserFullName" class="text-sm font-extrabold text-slate-900 truncate">—</div>
+            <div id="menuUserTitlePill" class="hidden inline-block mt-0.5 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold"></div>
+            <div id="menuUserEmail" class="text-[11px] text-slate-500 truncate mt-0.5" dir="ltr">—</div>
+            <div id="menuUserMeta" class="text-[10.5px] text-slate-500 font-semibold mt-0.5"></div>
+          </div>
+        </div>
+        <div class="mt-2.5 flex items-center gap-2">
+          <button id="btnChangeAvatarText" type="button" class="flex-1 px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-[11px] font-bold transition">📷 تغيير الصورة</button>
+          <button id="btnRemoveAvatar" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-700 text-[11px] font-bold transition">حذف</button>
+        </div>
+        <input id="profileAvatarFileInput" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <!-- Admin & Permissions Shortcuts -->
+      <div id="profileAdminSection" class="hidden p-2 border-b border-slate-200 space-y-1">
+        <div class="px-2 py-1 text-[10px] font-extrabold text-slate-400">أدوات الإدارة والصلاحيات</div>
+        <div id="authUserRoleBadges" class="space-y-1"></div>
+      </div>
+
+      <!-- Footer Sign Out -->
+      <div class="p-2.5">
+        <button id="btnAuthLogout" type="button" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold flex items-center justify-center gap-2 transition" dir="ltr">
+          <span>🚪</span>
+          <span>Sign Out</span>
+        </button>
+      </div>
     </div>
-    <div id="authUserRoleBadges" class="flex items-center gap-1"></div>
-    <button id="btnAuthLogout" type="button" title="تسجيل الخروج" class="px-2 py-0.5 rounded-full bg-rose-500/80 hover:bg-rose-500 text-white text-[10px] font-extrabold transition shrink-0">خروج</button>
+  </div>
+
+  <!-- Hard Reconciliation Blocker Modal (Blocks Copy/WhatsApp when Section 1/2 != Section 4) -->
+  <div id="reconcileBlockModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-rose-200">
+      <div class="bg-gradient-to-l from-rose-700 to-rose-600 px-5 py-4 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg shrink-0">⛔</span>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold leading-tight">يوجد فرق بين الإجمالي والبيان التفصيلي</h3>
+            <p class="text-[11px] text-rose-100 mt-0.5">تم إيقاف النسخ والإرسال لحين تطابق الأرقام 100%</p>
+          </div>
+        </div>
+        <button id="btnCloseReconcileModal" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold flex items-center justify-center transition">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3 max-h-[62vh] overflow-y-auto">
+        <div id="reconcileBlockList" class="space-y-2"></div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11.5px] text-slate-600 leading-relaxed">
+          💡 لو البيان التفصيلي (رابعاً) هو الصح، اضغط <strong>«ظبط الإجماليات تلقائياً»</strong> لتحديث (أولاً وثانياً) بضغطة واحدة، أو اضغط <strong>«تعديل يدوياً»</strong> لمراجعة توزيع الموظفين.
+        </div>
+      </div>
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
+        <button id="btnReconcileManualEdit" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition">✏️ مراجعة وتعديل يدوياً</button>
+        <button id="btnReconcileAutoFix" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">✅ ظبط الإجماليات تلقائياً من التفصيلي</button>
+      </div>
+    </div>
   </div>
 
   <!-- Full-Screen Friendly Login & First-Time Activation Overlay (Visible immediately on first paint unless valid <1h session exists) -->
@@ -1289,7 +1468,7 @@
         <p id="authSuccessMsg" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-700"></p>
 
         <div class="pt-2 border-t border-slate-100 text-center">
-          <button id="authAdminSecretBypass" type="button" dir="ltr" class="text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 rounded-full cursor-pointer select-none py-1 px-3 transition">Created by <strong class="font-extrabold text-slate-500">Ahmed Refaai</strong> <span class="text-slate-300">•</span> <span class="text-[10px] text-slate-400/80">v4.4-test</span></button>
+          <button id="authAdminSecretBypass" type="button" dir="ltr" class="text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 rounded-full cursor-pointer select-none py-1 px-3 transition">Created by <strong class="font-extrabold text-slate-500">Ahmed Refaai</strong> <span class="text-slate-300">•</span> <span class="text-[10px] text-slate-400/80">v4.6-test</span></button>
         </div>
       </div>
     </div>
@@ -1332,9 +1511,10 @@
       <!-- STEP 2: Unlocked Admin Workspace -->
       <div id="adminUnlockedBody" class="hidden space-y-4">
         <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
-          <button type="button" data-admin-tab="sync" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-white text-purple-900 shadow-xs">🧹 التفريغ والربط</button>
-          <button type="button" data-admin-tab="units" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">🚐 الوحدات</button>
-          <button type="button" data-admin-tab="users" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">👥 المستخدمون (@te.eg)</button>
+          <button type="button" data-admin-tab="sync" class="admin-tab-btn flex-1 py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-purple-900 shadow-xs whitespace-nowrap">🧹 التفريغ والربط</button>
+          <button type="button" data-admin-tab="fields" class="admin-tab-btn flex-1 py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">🎛️ الحقول والإعدادات</button>
+          <button type="button" data-admin-tab="units" class="admin-tab-btn flex-1 py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">🚐 الوحدات</button>
+          <button type="button" data-admin-tab="users" class="admin-tab-btn flex-1 py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">👥 المستخدمون</button>
         </div>
 
         <!-- Tab 1: Clear Sheet & Sync Controls -->
@@ -1420,6 +1600,72 @@
         </div>
 
         <!-- Tab 2: Units & Sectors (Auto-synced from Server) -->
+        <!-- Tab 2: Dynamic Fields & Live App Rules Control Panel -->
+        <div id="adminPaneFields" class="hidden space-y-3.5">
+          <div class="rounded-xl border border-purple-200 bg-purple-50/70 p-3.5 space-y-3">
+            <div>
+              <h4 class="text-xs font-extrabold text-purple-950">⚙️ الإعدادات العامة والتنبيه اللايف للموظفين</h4>
+              <p class="text-[11px] text-purple-800/90 mt-0.5">أي تعديل هنا ينزل لايف على كل الأجهزة فور الحفظ بدون تعديل الكود أو GitHub.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="cfgAppTitleInput" class="block text-[11px] font-bold text-slate-700 mb-1">عنوان التطبيق في الهيدر</label>
+                <input id="cfgAppTitleInput" type="text" placeholder="البيان اليومي للوحدات المتنقلة" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              </div>
+              <div>
+                <label for="cfgAnnouncementInput" class="block text-[11px] font-bold text-slate-700 mb-1">📢 رسالة تنبيه لايف (اتركها فاضية لإخفائها)</label>
+                <input id="cfgAnnouncementInput" type="text" placeholder="مثال: برجاء تسجيل باقة WE Gold الجديدة في البيان..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <label class="flex items-center gap-2 rounded-xl bg-white border border-purple-200/80 px-2.5 py-2 text-[11px] font-bold text-slate-800 cursor-pointer">
+                <input id="cfgRuleBlockMismatch" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
+                <span>قفل النسخ عند فرق التفصيلي</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl bg-white border border-purple-200/80 px-2.5 py-2 text-[11px] font-bold text-slate-800 cursor-pointer">
+                <input id="cfgRuleRequireCashbox" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
+                <span>إلزام كاش بوكس الموظفين</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl bg-white border border-purple-200/80 px-2.5 py-2 text-[11px] font-bold text-slate-800 cursor-pointer">
+                <input id="cfgRuleRequireInv" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
+                <span>إلزام تأكيد المتبقي بالوحدة</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Fields Editor Section -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-extrabold text-slate-800">🧩 التحكم في حقول البيان (تعديل / إخفاء / ترتيب / إضافة)</h4>
+              <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
+                <button type="button" data-cfg-sec="sales" class="cfg-sec-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-purple-700 text-white transition">أولاً: المبيعات</button>
+                <button type="button" data-cfg-sec="devices" class="cfg-sec-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">ثانياً: الأجهزة</button>
+                <button type="button" data-cfg-sec="inventory" class="cfg-sec-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">خامساً: المتبقي</button>
+              </div>
+            </div>
+
+            <div id="cfgFieldsEditorList" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-0.5"></div>
+
+            <!-- Add New Custom Field Row -->
+            <div class="rounded-xl bg-white border border-dashed border-purple-300 p-2.5 flex flex-wrap items-center gap-2">
+              <input id="cfgNewFieldLabel" type="text" placeholder="اسم الحقل الجديد (مثال: راوتر 5G جديد)..." class="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              <select id="cfgNewFieldParent" class="rounded-lg border border-slate-300 px-2 py-1.5 text-[11px] font-bold text-slate-700 bg-slate-50">
+                <option value="">بند مستقل</option>
+                <option value="mobile">يتجمع في إجمالي الخطوط</option>
+                <option value="internetTotal">يتجمع في إجمالي الإنترنت</option>
+              </select>
+              <button id="btnCfgAddField" type="button" class="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition shrink-0">➕ إضافة حقل</button>
+            </div>
+          </div>
+
+          <p id="adminFieldsStatusMsg" class="hidden text-xs font-bold rounded-xl px-3 py-2"></p>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btnCfgResetDefaults" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">↩️ استعادة الافتراضي</button>
+            <button id="btnCfgSaveLive" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">🚀 حفظ ونشر الإعدادات لايف لكل الموظفين</button>
+          </div>
+        </div>
+
         <div id="adminPaneUnits" class="hidden space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-xs text-slate-600">تتحدث تلقائياً من السيرفر (<code class="font-mono">رقم_الوحدة | القطاع | الاسم الكامل في الواتساب</code>) ويمكنك تعديلها أو استيرادها يدوياً عند الحاجة:</p>
@@ -1588,6 +1834,132 @@
         { key: 'remOnt', label: 'ONT' },
         { key: 'remContracts', label: 'دفاتر عقود' }
       ];
+
+      // Immutable Default Snapshots & Live AppConfig State (v4.6)
+      const DEFAULT_SALES_FIELDS = SALES_FIELDS.map(function (f) { return Object.assign({ visible: true }, f); });
+      const DEFAULT_DEVICE_FIELDS = DEVICE_FIELDS.map(function (f) { return Object.assign({ visible: true }, f); });
+      const DEFAULT_INVENTORY_FIELDS = INVENTORY_FIELDS.map(function (f) { return Object.assign({ visible: true }, f); });
+      const APP_CONFIG_STORAGE_KEY = 'we_live_app_config_v1';
+      const DEFAULT_APP_TITLE = 'البيان اليومي للوحدات المتنقلة';
+      let liveAppConfig = {
+        appTitle: DEFAULT_APP_TITLE,
+        announcement: '',
+        rules: { blockMismatch: true, requireCashbox: true, requireInventoryConfirm: true },
+        fields: {
+          sales: DEFAULT_SALES_FIELDS.map(function (f) { return Object.assign({}, f); }),
+          devices: DEFAULT_DEVICE_FIELDS.map(function (f) { return Object.assign({}, f); }),
+          inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); })
+        }
+      };
+
+      function mergeFieldListsWithDefaults(savedList, defaultList) {
+        if (!Array.isArray(savedList) || savedList.length === 0) {
+          return defaultList.map(function (f) { return Object.assign({ visible: true }, f); });
+        }
+        const defMap = {};
+        defaultList.forEach(function (f) { defMap[f.key] = f; });
+        const seen = {};
+        const out = [];
+        savedList.forEach(function (item) {
+          if (!item || !item.key) return;
+          const k = String(item.key).trim();
+          if (!k || seen[k]) return;
+          seen[k] = true;
+          const base = defMap[k] ? Object.assign({}, defMap[k]) : { key: k, isCustom: true };
+          base.label = String(item.label || base.label || k).trim();
+          base.visible = item.visible !== false;
+          if (item.isCustom) base.isCustom = true;
+          if (item.parent !== undefined && base.isCustom) {
+            if (item.parent) base.parent = item.parent;
+            else delete base.parent;
+          }
+          out.push(base);
+        });
+        defaultList.forEach(function (df) {
+          if (!seen[df.key]) out.push(Object.assign({ visible: true }, df));
+        });
+        return out;
+      }
+
+      function applyLiveAppConfig(incomingCfg, skipStorageSave) {
+        const src = (incomingCfg && typeof incomingCfg === 'object') ? incomingCfg : {};
+        const r = (src.rules && typeof src.rules === 'object') ? src.rules : {};
+        const f = (src.fields && typeof src.fields === 'object') ? src.fields : {};
+
+        const mergedSales = mergeFieldListsWithDefaults(f.sales, DEFAULT_SALES_FIELDS);
+        const mergedDevices = mergeFieldListsWithDefaults(f.devices, DEFAULT_DEVICE_FIELDS);
+        const mergedInv = mergeFieldListsWithDefaults(f.inventory, DEFAULT_INVENTORY_FIELDS);
+
+        liveAppConfig = {
+          appTitle: String(src.appTitle || DEFAULT_APP_TITLE).trim() || DEFAULT_APP_TITLE,
+          announcement: String(src.announcement || '').trim(),
+          rules: {
+            blockMismatch: r.blockMismatch !== false,
+            requireCashbox: r.requireCashbox !== false,
+            requireInventoryConfirm: r.requireInventoryConfirm !== false
+          },
+          fields: {
+            sales: mergedSales,
+            devices: mergedDevices,
+            inventory: mergedInv
+          }
+        };
+
+        if (!skipStorageSave) {
+          try { localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(liveAppConfig)); } catch (_) {}
+        }
+
+        // Update live SALES_FIELDS, DEVICE_FIELDS, INVENTORY_FIELDS in place
+        SALES_FIELDS.splice(0, SALES_FIELDS.length);
+        mergedSales.forEach(function (it) {
+          SALES_FIELDS.push(it);
+          if (it.parent && it.isCustom) SALES_PARENT_MAP[it.key] = it.parent;
+        });
+        DEVICE_FIELDS.splice(0, DEVICE_FIELDS.length);
+        mergedDevices.forEach(function (it) { DEVICE_FIELDS.push(it); });
+        INVENTORY_FIELDS.splice(0, INVENTORY_FIELDS.length);
+        mergedInv.forEach(function (it) { INVENTORY_FIELDS.push(it); });
+
+        // Apply Header Title
+        const h1El = document.querySelector('header#mainAppHeader h1');
+        if (h1El) h1El.textContent = liveAppConfig.appTitle;
+
+        // Apply Live Announcement Banner
+        const annWrap = document.getElementById('liveAnnouncementBanner');
+        const annTxt = document.getElementById('liveAnnouncementText');
+        if (annWrap && annTxt) {
+          if (liveAppConfig.announcement) {
+            annTxt.textContent = liveAppConfig.announcement;
+            annWrap.classList.remove('hidden');
+          } else {
+            annTxt.textContent = '';
+            annWrap.classList.add('hidden');
+          }
+        }
+
+        // Rebuild counter grids & refresh preview if UI is already mounted
+        if (typeof buildCounterGrid === 'function' && document.getElementById('salesGrid')) {
+          buildCounterGrid('salesGrid', SALES_FIELDS, 'sales');
+          buildCounterGrid('devicesGrid', DEVICE_FIELDS, 'devices');
+          buildCounterGrid('inventoryGrid', INVENTORY_FIELDS, 'inventory');
+          if (typeof syncZeroAuto === 'function') syncZeroAuto();
+          if (typeof updateInventoryConfirmUI === 'function') updateInventoryConfirmUI();
+          if (typeof updatePreview === 'function') updatePreview();
+        }
+      }
+
+      // Restore cached liveAppConfig immediately on load (zero flicker)
+      try {
+        const cachedAppCfg = localStorage.getItem(APP_CONFIG_STORAGE_KEY);
+        if (cachedAppCfg) applyLiveAppConfig(JSON.parse(cachedAppCfg), true);
+      } catch (_) {}
+      const btnDismissAnn = document.getElementById('btnDismissAnnouncement');
+      if (btnDismissAnn) {
+        btnDismissAnn.addEventListener('click', function () {
+          const b = document.getElementById('liveAnnouncementBanner');
+          if (b) b.classList.add('hidden');
+        });
+      }
 
       // Smart End-of-Day Checklist Questions (Section 6)
       const SMART_NOTES_QUESTIONS = [
@@ -2363,67 +2735,112 @@
             if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
             if (userBar) {
               userBar.classList.remove('hidden');
-              userBar.classList.add('inline-flex');
               const hdrFlex = document.querySelector('header > div');
               if (hdrFlex && userBar.parentNode !== hdrFlex) {
                 hdrFlex.appendChild(userBar);
               }
             }
             const nameEl = document.getElementById('authUserDisplayName');
-            const titleEl = document.getElementById('authUserTitleBadge');
             const badgesEl = document.getElementById('authUserRoleBadges');
+            const adminSec = document.getElementById('profileAdminSection');
             const displayLabel = u.displayName || u.nickname || computeTwoWordName(u.name, u.username || u.email.split('@')[0]);
             if (nameEl) nameEl.textContent = displayLabel;
-            if (titleEl) {
-              if (u.title) {
-                titleEl.textContent = u.title;
-                titleEl.classList.remove('hidden');
-              } else {
-                titleEl.textContent = '';
-                titleEl.classList.add('hidden');
-              }
+
+            // Compute initials
+            const nameParts = String(displayLabel || u.username || 'WE').trim().split(/\s+/).filter(Boolean);
+            const initials = nameParts.length >= 2
+              ? (nameParts[0].charAt(0) + nameParts[1].charAt(0)).toUpperCase()
+              : String(displayLabel || 'WE').slice(0, 2).toUpperCase();
+
+            // Render Avatar (header + dropdown)
+            const hasAvatar = Boolean(u.avatar && /^data:image\//i.test(u.avatar));
+            const hImg = document.getElementById('headerAvatarImg');
+            const hInit = document.getElementById('headerAvatarInitials');
+            const mImg = document.getElementById('menuAvatarImg');
+            const mInit = document.getElementById('menuAvatarInitials');
+            const btnRemAv = document.getElementById('btnRemoveAvatar');
+            if (hImg && hInit) {
+              if (hasAvatar) { hImg.src = u.avatar; hImg.classList.remove('hidden'); hInit.classList.add('hidden'); }
+              else { hImg.src = ''; hImg.classList.add('hidden'); hInit.textContent = initials; hInit.classList.remove('hidden'); }
             }
+            if (mImg && mInit) {
+              if (hasAvatar) { mImg.src = u.avatar; mImg.classList.remove('hidden'); mInit.classList.add('hidden'); }
+              else { mImg.src = ''; mImg.classList.add('hidden'); mInit.textContent = initials; mInit.classList.remove('hidden'); }
+            }
+            if (btnRemAv) btnRemAv.classList.toggle('hidden', !hasAvatar);
+
+            // Dropdown user details
+            const mFull = document.getElementById('menuUserFullName');
+            const mTitle = document.getElementById('menuUserTitlePill');
+            const mEmail = document.getElementById('menuUserEmail');
+            const mMeta = document.getElementById('menuUserMeta');
+            if (mFull) mFull.textContent = u.name || displayLabel;
+            if (mTitle) {
+              const roleMap = { gm: 'مدير عام', sector_manager: 'مدير قطاع', supervisor: 'مشرف وحدات', reports: 'متابعة وتقارير', agent: 'موظف مبيعات' };
+              const titleText = u.title || roleMap[String(u.role || 'agent').toLowerCase()] || '';
+              if (titleText) { mTitle.textContent = titleText; mTitle.classList.remove('hidden'); }
+              else { mTitle.classList.add('hidden'); }
+            }
+            if (mEmail) mEmail.textContent = u.email || '';
+            if (mMeta) {
+              const bits = [];
+              if (u.empCode) bits.push('كود الموظف: ' + u.empCode);
+              if (u.sector) bits.push('القطاع: ' + u.sector);
+              mMeta.textContent = bits.join(' • ');
+            }
+
             const tabBtnTrk = document.getElementById('tabBtnTracker');
             if (tabBtnTrk) {
               const rLow = String(u.role || 'agent').toLowerCase();
               const canTrk = !!u.isAdmin || rLow === 'supervisor' || rLow === 'sector_manager' || rLow === 'gm' || rLow === 'reports';
               tabBtnTrk.classList.toggle('hidden', !canTrk);
             }
+
+            const closeProfileMenu = function () {
+              const dd = document.getElementById('profileDropdownMenu');
+              if (dd) dd.classList.add('hidden');
+            };
+
             if (badgesEl) {
               badgesEl.innerHTML = '';
+              let adminCount = 0;
               if (u.canDevices || u.isAdmin) {
+                adminCount++;
                 const b = document.createElement('button');
                 b.type = 'button';
-                b.title = 'إدارة سريالات الأجهزة';
-                b.className = 'w-6 h-6 rounded-full bg-indigo-400/30 hover:bg-indigo-400/50 border border-white/25 text-white text-[11px] flex items-center justify-center transition';
-                b.textContent = '📡';
+                b.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
+                b.innerHTML = '<span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center text-sm shrink-0">📡</span><span>إدارة سريالات الأجهزة</span>';
                 b.addEventListener('click', function () {
+                  closeProfileMenu();
                   if (typeof window.openDevicesAdminModal === 'function') window.openDevicesAdminModal();
                 });
                 badgesEl.appendChild(b);
               }
               if (u.canCatalog || u.isAdmin) {
+                adminCount++;
                 const b2 = document.createElement('button');
                 b2.type = 'button';
-                b2.title = 'تعديل الباقات اللايف';
-                b2.className = 'w-6 h-6 rounded-full bg-fuchsia-400/30 hover:bg-fuchsia-400/50 border border-white/25 text-white text-[11px] flex items-center justify-center transition';
-                b2.textContent = '📚';
+                b2.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
+                b2.innerHTML = '<span class="w-7 h-7 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center text-sm shrink-0">📚</span><span>تعديل دليل الباقات لايف</span>';
                 b2.addEventListener('click', function () {
+                  closeProfileMenu();
                   if (typeof window.openCatalogAdminModal === 'function') window.openCatalogAdminModal('', false);
                 });
                 badgesEl.appendChild(b2);
               }
               if (u.isAdmin) {
+                adminCount++;
                 const b3 = document.createElement('button');
                 b3.type = 'button';
-                b3.title = 'صلاحيات متابعة التقفيل والمستخدمين';
-                b3.className = 'w-6 h-6 rounded-full bg-amber-400/35 hover:bg-amber-400/55 border border-white/30 text-white text-[11px] flex items-center justify-center transition';
-                b3.textContent = '👥';
+                b3.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
+                b3.innerHTML = '<span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm shrink-0">👥</span><span>إدارة المستخدمين والصلاحيات</span>';
                 b3.addEventListener('click', function () {
+                  closeProfileMenu();
                   if (typeof window.__weOpenAdminGate === 'function') window.__weOpenAdminGate();
                 });
                 badgesEl.appendChild(b3);
               }
+              if (adminSec) adminSec.classList.toggle('hidden', adminCount === 0);
             }
           } else {
             document.documentElement.classList.remove('we-auth-authed');
@@ -2744,12 +3161,119 @@
         const btnLogout = document.getElementById('btnAuthLogout');
         if (btnLogout) {
           btnLogout.addEventListener('click', function () {
+            const dd = document.getElementById('profileDropdownMenu');
+            if (dd) dd.classList.add('hidden');
             if (!confirm('تسجيل الخروج من حسابك؟')) return;
             saveSession(null);
             showAuthStep('email');
             setAuthMsg('', '');
           });
         }
+
+        // Profile Dropdown Toggle & 96x96 Compressed Avatar Upload
+        (function initProfileDropdownAndAvatar() {
+          const toggleBtn = document.getElementById('btnProfileMenuToggle');
+          const menuEl = document.getElementById('profileDropdownMenu');
+          const fileInp = document.getElementById('profileAvatarFileInput');
+          const btnUp1 = document.getElementById('btnUploadAvatar');
+          const btnUp2 = document.getElementById('btnChangeAvatarText');
+          const btnRem = document.getElementById('btnRemoveAvatar');
+
+          if (toggleBtn && menuEl) {
+            toggleBtn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              menuEl.classList.toggle('hidden');
+            });
+            document.addEventListener('click', function (ev) {
+              if (!menuEl.classList.contains('hidden') && !menuEl.contains(ev.target) && !toggleBtn.contains(ev.target)) {
+                menuEl.classList.add('hidden');
+              }
+            });
+            document.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Escape' && !menuEl.classList.contains('hidden')) {
+                menuEl.classList.add('hidden');
+              }
+            });
+          }
+
+          function compressImageTo96DataUrl(file, cb) {
+            const reader = new FileReader();
+            reader.onload = function () {
+              const img = new Image();
+              img.onload = function () {
+                const size = 96;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const minSide = Math.min(img.width, img.height);
+                const sx = Math.floor((img.width - minSide) / 2);
+                const sy = Math.floor((img.height - minSide) / 2);
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                let dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                if (dataUrl.length > 22000) dataUrl = canvas.toDataURL('image/jpeg', 0.58);
+                cb(null, dataUrl);
+              };
+              img.onerror = function () { cb(new Error('تعذر قراءة الصورة')); };
+              img.src = reader.result;
+            };
+            reader.onerror = function () { cb(new Error('تعذر تحميل الملف')); };
+            reader.readAsDataURL(file);
+          }
+
+          async function saveAvatarToServer(avatarDataUrl) {
+            const u = window.currentAuthUser;
+            if (!u || !u.email || !u.token) return;
+            // Optimistic UI update
+            saveSession(Object.assign({}, u, { avatar: avatarDataUrl }), true);
+            try {
+              const res = await authPost({
+                action: 'authUpdateAvatar',
+                email: u.email,
+                token: u.token,
+                avatar: avatarDataUrl
+              });
+              if (res && res.ok && res.user) {
+                saveSession(res.user, true);
+                if (typeof showToast === 'function') {
+                  showToast(avatarDataUrl ? '✅ تم حفظ صورتك الشخصية بنجاح' : '🗑️ تم حذف الصورة الشخصية');
+                }
+              } else {
+                if (typeof showToast === 'function') showToast('⚠️ ' + ((res && res.error) || 'تعذر حفظ الصورة على السيرفر'));
+              }
+            } catch (_) {
+              if (typeof showToast === 'function') showToast('⚠️ تعذر الاتصال بالسيرفر لحفظ الصورة');
+            }
+          }
+
+          [btnUp1, btnUp2].forEach(function (b) {
+            if (b && fileInp) {
+              b.addEventListener('click', function () {
+                fileInp.value = '';
+                fileInp.click();
+              });
+            }
+          });
+          if (fileInp) {
+            fileInp.addEventListener('change', function () {
+              const f = fileInp.files && fileInp.files[0];
+              if (!f) return;
+              compressImageTo96DataUrl(f, function (err, dataUrl) {
+                if (err || !dataUrl) {
+                  if (typeof showToast === 'function') showToast('⚠️ ' + (err ? err.message : 'تعذر معالجة الصورة'));
+                  return;
+                }
+                saveAvatarToServer(dataUrl);
+              });
+            });
+          }
+          if (btnRem) {
+            btnRem.addEventListener('click', function () {
+              if (!confirm('حذف الصورة الشخصية؟')) return;
+              saveAvatarToServer('');
+            });
+          }
+        })();
 
         // 3s long-press bypass on Login screen footer so Master Admin can never be locked out
         const bypassBtn = document.getElementById('authAdminSecretBypass');
@@ -3808,6 +4332,9 @@
               if (Array.isArray(cfg.catalog) && cfg.catalog.length > 0) {
                 if (typeof applyLiveCatalogItems === 'function') applyLiveCatalogItems(cfg.catalog, true);
               }
+              if (cfg.appConfig && typeof cfg.appConfig === 'object') {
+                if (typeof applyLiveAppConfig === 'function') applyLiveAppConfig(cfg.appConfig, false);
+              }
               if (typeof renderDevicesTab === 'function') renderDevicesTab();
             })
             .catch(function () {});
@@ -4577,12 +5104,13 @@
 
       function getUnconfirmedInventoryFields() {
         return INVENTORY_FIELDS.filter(function (f) {
+          if (f && f.visible === false) return false;
           return !isInventoryFieldConfirmed(f.key);
         });
       }
 
       function updateInventoryConfirmUI() {
-        const total = INVENTORY_FIELDS.length;
+        const total = INVENTORY_FIELDS.filter(function (f) { return !f || f.visible !== false; }).length;
         const confirmed = total - getUnconfirmedInventoryFields().length;
         const badge = document.getElementById('invConfirmBadge');
         if (badge) {
@@ -4676,10 +5204,103 @@
         return true;
       }
 
+      function autoFixSummaryFromDetails() {
+        const items = computeEmployeeReconciliation();
+        const detailMap = {};
+        items.forEach(function (it) { detailMap[it.key] = it.empVal; });
+        const leafSalesKeys = [
+          'normalLines', 'weGold', 'studentLines', 'takafulLines', 'weAirLines', 'mnp', 'esim',
+          'swap', 'swapEsim', 'wallet', 'landlineReq', 'landlineContract',
+          'internetContract', 'weLife', 'oneHome'
+        ];
+        leafSalesKeys.forEach(function (k) {
+          if (Object.prototype.hasOwnProperty.call(detailMap, k)) {
+            setCounterValue('sales', k, detailMap[k]);
+          }
+        });
+        const devKeyMap = {
+          dev_weAir4g: 'weAir4g',
+          dev_weAir5g: 'weAir5g',
+          dev_ont: 'ont',
+          dev_cpe: 'cpe',
+          dev_mifi: 'mifi'
+        };
+        Object.keys(devKeyMap).forEach(function (k) {
+          if (Object.prototype.hasOwnProperty.call(detailMap, k)) {
+            setCounterValue('devices', devKeyMap[k], detailMap[k]);
+          }
+        });
+        syncZeroAuto();
+        syncRequiredDeviceSlots();
+        renderEmployeeReconciliation();
+        updatePreview();
+      }
+
+      function validateReconciliationBeforeOutput() {
+        const items = computeEmployeeReconciliation();
+        const mismatches = items.filter(function (it) { return it.diff !== 0; });
+        if (mismatches.length === 0) return true;
+
+        const modal = document.getElementById('reconcileBlockModal');
+        const listEl = document.getElementById('reconcileBlockList');
+        if (!modal || !listEl) {
+          showToast('⛔ يوجد فرق بين الإجمالي والتفصيلي — راجع ميزان المطابقة أولاً');
+          return false;
+        }
+        listEl.innerHTML = '';
+        mismatches.forEach(function (it) {
+          const row = document.createElement('div');
+          const isShortTop = it.diff < 0;
+          row.className = isShortTop
+            ? 'rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 flex items-center justify-between gap-2 text-xs'
+            : 'rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 flex items-center justify-between gap-2 text-xs';
+          const left = document.createElement('div');
+          left.className = 'font-extrabold ' + (isShortTop ? 'text-rose-900' : 'text-amber-900');
+          left.textContent = (isShortTop ? '🔴 ' : '🟡 ') + it.label;
+          const right = document.createElement('div');
+          right.className = 'text-[11px] font-bold ' + (isShortTop ? 'text-rose-800' : 'text-amber-800');
+          right.textContent = isShortTop
+            ? ('في التفصيلي ' + it.empVal + ' وفي الإجمالي ' + it.topVal + ' (ناقص ' + Math.abs(it.diff) + ' في الإجمالي)')
+            : ('في الإجمالي ' + it.topVal + ' وفي التفصيلي ' + it.empVal + ' (ناقص ' + it.diff + ' في التفصيلي)');
+          row.appendChild(left);
+          row.appendChild(right);
+          listEl.appendChild(row);
+        });
+        modal.classList.remove('hidden');
+        return false;
+      }
+
+      (function wireReconcileBlockModal() {
+        const modal = document.getElementById('reconcileBlockModal');
+        const btnClose = document.getElementById('btnCloseReconcileModal');
+        const btnManual = document.getElementById('btnReconcileManualEdit');
+        const btnAuto = document.getElementById('btnReconcileAutoFix');
+        if (!modal) return;
+        const closeM = function () { modal.classList.add('hidden'); };
+        if (btnClose) btnClose.addEventListener('click', closeM);
+        modal.addEventListener('click', function (ev) { if (ev.target === modal) closeM(); });
+        if (btnManual) {
+          btnManual.addEventListener('click', function () {
+            closeM();
+            const bar = document.getElementById('empReconcileBar');
+            if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }
+        if (btnAuto) {
+          btnAuto.addEventListener('click', function () {
+            autoFixSummaryFromDetails();
+            closeM();
+            showToast('✅ تم ضبط الإجماليات تلقائياً من التفصيلي — البيان متطابق 100% دلوقتي!');
+          });
+        }
+      })();
+
       function validateBeforeOutput() {
+        const rules = (liveAppConfig && liveAppConfig.rules) ? liveAppConfig.rules : { blockMismatch: true, requireCashbox: true, requireInventoryConfirm: true };
+        if (rules.blockMismatch !== false && !validateReconciliationBeforeOutput()) return false;
         if (!validateDevicesBeforeOutput()) return false;
-        if (!validateEmpCashboxesBeforeOutput()) return false;
-        const unconfirmed = getUnconfirmedInventoryFields();
+        if (rules.requireCashbox !== false && !validateEmpCashboxesBeforeOutput()) return false;
+        const unconfirmed = (rules.requireInventoryConfirm !== false) ? getUnconfirmedInventoryFields() : [];
         if (unconfirmed.length === 0) {
           const cashCountEl = document.getElementById('depCashCount');
           const cashValEl = document.getElementById('depTotalValue');
@@ -4965,6 +5586,7 @@
         const container = document.getElementById(containerId);
         container.innerHTML = '';
         fields.forEach(function (f) {
+          if (f && f.visible === false) return;
           const wrap = document.createElement('div');
           wrap.className = 'flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 transition';
           wrap.id = 'wrap_' + bucketName + '_' + f.key;
@@ -5325,6 +5947,17 @@
           titleTxt.textContent = 'مطابقة تامة ✓ — كل البنود موزعة على الموظفين بدقة';
         }
         titleRow.appendChild(titleTxt);
+        if (exceeded.length > 0 || pending.length > 0) {
+          const quickFixBtn = document.createElement('button');
+          quickFixBtn.type = 'button';
+          quickFixBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition shrink-0';
+          quickFixBtn.textContent = '✅ ظبط الإجمالي من التفصيلي';
+          quickFixBtn.addEventListener('click', function () {
+            autoFixSummaryFromDetails();
+            showToast('✅ تم ضبط الإجماليات تلقائياً من التفصيلي');
+          });
+          titleRow.appendChild(quickFixBtn);
+        }
         bar.appendChild(titleRow);
 
         const pills = document.createElement('div');
@@ -6166,6 +6799,7 @@
         // Section 1: Sales & Contracts
         const sec1Lines = [];
         SALES_FIELDS.forEach(function (f) {
+          if (f && f.visible === false) return;
           const v = parseIntVal(state.sales[f.key]);
           if (v !== null && v > 0) {
             sec1Lines.push(f.label + ': ' + v);
@@ -6181,6 +6815,7 @@
         // Section 2: Devices Sold
         const sec2Lines = [];
         DEVICE_FIELDS.forEach(function (f) {
+          if (f && f.visible === false) return;
           const v = parseIntVal(state.devices[f.key]);
           if (v !== null && v > 0) {
             sec2Lines.push(f.label + ': ' + v);
@@ -6273,6 +6908,7 @@
         // Section 5: Remaining Inventory & Deposits
         const sec5Lines = [];
         INVENTORY_FIELDS.forEach(function (f) {
+          if (f && f.visible === false) return;
           const v = parseIntVal(state.inventory[f.key]);
           if (v !== null && v > 0) {
             sec5Lines.push(f.label + ': ' + v);
@@ -6703,12 +7339,233 @@
               b.className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold ' + (active ? 'bg-white text-purple-900 shadow-xs' : 'text-slate-600 hover:text-slate-900');
             });
             document.getElementById('adminPaneSync').classList.toggle('hidden', tab !== 'sync');
+            const fieldsPane = document.getElementById('adminPaneFields');
+            if (fieldsPane) fieldsPane.classList.toggle('hidden', tab !== 'fields');
             document.getElementById('adminPaneUnits').classList.toggle('hidden', tab !== 'units');
             const usersPane = document.getElementById('adminPaneUsers');
             if (usersPane) usersPane.classList.toggle('hidden', tab !== 'users');
             if (tab === 'users' && typeof loadAdminUsersFromServer === 'function') loadAdminUsersFromServer();
+            if (tab === 'fields' && typeof openFieldsControlEditor === 'function') openFieldsControlEditor();
           });
         });
+
+        // Dynamic Fields & Rules Control Panel Editor (v4.6)
+        let cfgDraft = null;
+        let activeCfgSec = 'sales';
+
+        function setAdminFieldsStatus(msg, isErr) {
+          const el = document.getElementById('adminFieldsStatusMsg');
+          if (!el) return;
+          if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+          el.className = isErr
+            ? 'text-xs font-bold rounded-xl px-3 py-2 bg-rose-50 border border-rose-200 text-rose-800'
+            : 'text-xs font-bold rounded-xl px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+          el.textContent = msg;
+          el.classList.remove('hidden');
+        }
+
+        function renderCfgFieldsList() {
+          const listEl = document.getElementById('cfgFieldsEditorList');
+          const parentSel = document.getElementById('cfgNewFieldParent');
+          if (!listEl || !cfgDraft) return;
+          if (parentSel) parentSel.classList.toggle('hidden', activeCfgSec !== 'sales');
+
+          document.querySelectorAll('.cfg-sec-btn').forEach(function (b) {
+            const on = b.getAttribute('data-cfg-sec') === activeCfgSec;
+            b.className = on
+              ? 'cfg-sec-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-purple-700 text-white transition'
+              : 'cfg-sec-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition';
+          });
+
+          const arr = cfgDraft.fields[activeCfgSec] || [];
+          listEl.innerHTML = '';
+          arr.forEach(function (item, idx) {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-2.5 py-1.5';
+
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.checked = item.visible !== false;
+            chk.title = 'إظهار / إخفاء الحقل';
+            chk.className = 'w-4 h-4 accent-purple-700 rounded shrink-0 cursor-pointer';
+            chk.addEventListener('change', function () {
+              item.visible = chk.checked;
+              row.style.opacity = item.visible ? '1' : '0.55';
+            });
+            row.style.opacity = item.visible !== false ? '1' : '0.55';
+
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.value = item.label || '';
+            inp.className = 'flex-1 min-w-0 rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500';
+            inp.addEventListener('input', function () { item.label = inp.value; });
+
+            const badge = document.createElement('span');
+            badge.className = 'hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0';
+            badge.textContent = item.isCustom ? 'مضاف' : (item.isParent ? 'تلقائي' : (item.parent ? 'فرعي' : 'أساسي'));
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.textContent = '↑';
+            upBtn.title = 'تحريك لأعلى';
+            upBtn.disabled = idx === 0;
+            upBtn.className = 'w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 text-xs font-black flex items-center justify-center shrink-0';
+            upBtn.addEventListener('click', function () {
+              if (idx <= 0) return;
+              const tmp = arr[idx - 1]; arr[idx - 1] = arr[idx]; arr[idx] = tmp;
+              renderCfgFieldsList();
+            });
+
+            const dnBtn = document.createElement('button');
+            dnBtn.type = 'button';
+            dnBtn.textContent = '↓';
+            dnBtn.title = 'تحريك لأسفل';
+            dnBtn.disabled = idx === arr.length - 1;
+            dnBtn.className = 'w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 text-xs font-black flex items-center justify-center shrink-0';
+            dnBtn.addEventListener('click', function () {
+              if (idx >= arr.length - 1) return;
+              const tmp = arr[idx + 1]; arr[idx + 1] = arr[idx]; arr[idx] = tmp;
+              renderCfgFieldsList();
+            });
+
+            row.appendChild(chk);
+            row.appendChild(inp);
+            row.appendChild(badge);
+            row.appendChild(upBtn);
+            row.appendChild(dnBtn);
+
+            if (item.isCustom) {
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.textContent = '🗑️';
+              delBtn.title = 'حذف الحقل المضاف';
+              delBtn.className = 'w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs flex items-center justify-center shrink-0';
+              delBtn.addEventListener('click', function () {
+                arr.splice(idx, 1);
+                renderCfgFieldsList();
+              });
+              row.appendChild(delBtn);
+            }
+            listEl.appendChild(row);
+          });
+        }
+
+        function openFieldsControlEditor() {
+          cfgDraft = JSON.parse(JSON.stringify(liveAppConfig));
+          const titleInp = document.getElementById('cfgAppTitleInput');
+          const annInp = document.getElementById('cfgAnnouncementInput');
+          const rMis = document.getElementById('cfgRuleBlockMismatch');
+          const rCb = document.getElementById('cfgRuleRequireCashbox');
+          const rInv = document.getElementById('cfgRuleRequireInv');
+          if (titleInp) titleInp.value = cfgDraft.appTitle || DEFAULT_APP_TITLE;
+          if (annInp) annInp.value = cfgDraft.announcement || '';
+          if (rMis) rMis.checked = cfgDraft.rules.blockMismatch !== false;
+          if (rCb) rCb.checked = cfgDraft.rules.requireCashbox !== false;
+          if (rInv) rInv.checked = cfgDraft.rules.requireInventoryConfirm !== false;
+          setAdminFieldsStatus('', false);
+          renderCfgFieldsList();
+        }
+
+        document.querySelectorAll('.cfg-sec-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            activeCfgSec = b.getAttribute('data-cfg-sec') || 'sales';
+            renderCfgFieldsList();
+          });
+        });
+
+        const btnCfgAdd = document.getElementById('btnCfgAddField');
+        if (btnCfgAdd) {
+          btnCfgAdd.addEventListener('click', function () {
+            if (!cfgDraft) openFieldsControlEditor();
+            const inp = document.getElementById('cfgNewFieldLabel');
+            const pSel = document.getElementById('cfgNewFieldParent');
+            const lbl = String(inp ? inp.value : '').trim();
+            if (!lbl) { setAdminFieldsStatus('⚠️ اكتب اسم الحقل الجديد أولاً.', true); return; }
+            const key = 'custom_' + Date.now().toString(36);
+            const entry = { key: key, label: lbl, visible: true, isCustom: true };
+            if (activeCfgSec === 'sales' && pSel && pSel.value) {
+              entry.parent = pSel.value;
+              entry.tagText = pSel.value === 'internetTotal' ? '↑ الإنترنت' : '↑ الخطوط';
+            }
+            cfgDraft.fields[activeCfgSec].push(entry);
+            if (inp) inp.value = '';
+            setAdminFieldsStatus('✅ تمت إضافة «' + lbl + '» — اضغط «حفظ ونشر الإعدادات لايف» لتفعيله للجميع.', false);
+            renderCfgFieldsList();
+          });
+        }
+
+        const btnCfgReset = document.getElementById('btnCfgResetDefaults');
+        if (btnCfgReset) {
+          btnCfgReset.addEventListener('click', function () {
+            if (!confirm('استعادة جميع الحقول والإعدادات للافتراضي؟ (لن يُنشر إلا بعد الضغط على حفظ ونشر)')) return;
+            cfgDraft = {
+              appTitle: DEFAULT_APP_TITLE,
+              announcement: '',
+              rules: { blockMismatch: true, requireCashbox: true, requireInventoryConfirm: true },
+              fields: {
+                sales: DEFAULT_SALES_FIELDS.map(function (f) { return Object.assign({}, f); }),
+                devices: DEFAULT_DEVICE_FIELDS.map(function (f) { return Object.assign({}, f); }),
+                inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); })
+              }
+            };
+            const titleInp = document.getElementById('cfgAppTitleInput');
+            const annInp = document.getElementById('cfgAnnouncementInput');
+            if (titleInp) titleInp.value = cfgDraft.appTitle;
+            if (annInp) annInp.value = '';
+            document.getElementById('cfgRuleBlockMismatch').checked = true;
+            document.getElementById('cfgRuleRequireCashbox').checked = true;
+            document.getElementById('cfgRuleRequireInv').checked = true;
+            renderCfgFieldsList();
+            setAdminFieldsStatus('تم تجهيز الإعدادات الافتراضية — اضغط «حفظ ونشر الإعدادات لايف» لتأكيدها.', false);
+          });
+        }
+
+        const btnCfgSave = document.getElementById('btnCfgSaveLive');
+        if (btnCfgSave) {
+          btnCfgSave.addEventListener('click', async function () {
+            if (!cfgDraft) openFieldsControlEditor();
+            const titleInp = document.getElementById('cfgAppTitleInput');
+            const annInp = document.getElementById('cfgAnnouncementInput');
+            cfgDraft.appTitle = String(titleInp ? titleInp.value : '').trim() || DEFAULT_APP_TITLE;
+            cfgDraft.announcement = String(annInp ? annInp.value : '').trim();
+            cfgDraft.rules = {
+              blockMismatch: Boolean(document.getElementById('cfgRuleBlockMismatch').checked),
+              requireCashbox: Boolean(document.getElementById('cfgRuleRequireCashbox').checked),
+              requireInventoryConfirm: Boolean(document.getElementById('cfgRuleRequireInv').checked)
+            };
+
+            const url = getAppsScriptUrl();
+            const pwd = String(adminSessionPassword || '').trim();
+            if (!url || !pwd) {
+              applyLiveAppConfig(cfgDraft, false);
+              setAdminFieldsStatus('⚠️ تم التطبيق محلياً فقط — تأكد من رابط السيرفر وكلمة مرور المشرف للنشر اللايف.', true);
+              return;
+            }
+            const origTxt = btnCfgSave.textContent;
+            btnCfgSave.disabled = true;
+            btnCfgSave.textContent = '⏳ جاري الحفظ والنشر لايف...';
+            try {
+              const resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'adminSaveAppConfig', password: pwd, appConfig: cfgDraft })
+              });
+              const data = await resp.json();
+              if (data && data.ok) {
+                applyLiveAppConfig(data.appConfig || cfgDraft, false);
+                setAdminFieldsStatus(data.message || '✅ تم حفظ ونشر الإعدادات لايف لكل الموظفين!', false);
+                showToast('🚀 تم نشر تعديلات الحقول والإعدادات لايف!');
+              } else {
+                setAdminFieldsStatus('⚠️ ' + ((data && data.error) || 'تعذر الحفظ على السيرفر'), true);
+              }
+            } catch (e) {
+              setAdminFieldsStatus('⚠️ تعذر الاتصال بالسيرفر: ' + String(e && e.message ? e.message : e), true);
+            } finally {
+              btnCfgSave.disabled = false;
+              btnCfgSave.textContent = origTxt;
+            }
+          });
+        }
 
         document.getElementById('btnUnlockAdmin').addEventListener('click', function () {
           const url = String(adminUrlGate.value || '').trim();
