@@ -1747,7 +1747,7 @@
 
           <input id="adminUsersSearch" type="search" placeholder="ابحث بالإيميل أو الاسم..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" />
 
-          <div id="adminUsersListWrap" class="max-h-64 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white"></div>
+          <div id="adminUsersListWrap" class="max-h-80 overflow-y-auto space-y-3 p-2.5 rounded-xl border border-slate-200 bg-slate-100/90"></div>
 
           <p id="adminUsersStatusMsg" class="hidden text-xs font-bold"></p>
 
@@ -3459,14 +3459,23 @@
             return;
           }
 
-          filtered.slice(0, 80).forEach(function (entry) {
+          filtered.slice(0, 80).forEach(function (entry, visIdx) {
             const u = entry.u;
             const idx = entry.idx;
+            const isAlt = (visIdx % 2 === 1);
             const row = document.createElement('div');
-            row.className = 'p-2.5 text-xs space-y-2 ' + (u.status === 'DISABLED' ? 'bg-rose-50/40 opacity-70' : '');
+            row.className = 'rounded-2xl p-3 text-xs space-y-2.5 shadow-sm transition ' + (
+              u.status === 'DISABLED'
+                ? 'bg-rose-50/80 border-2 border-rose-200 border-r-4 border-r-rose-500 opacity-75'
+                : (isAlt
+                  ? 'bg-indigo-50/75 border-2 border-indigo-200/90 border-r-4 border-r-indigo-500'
+                  : 'bg-white border-2 border-purple-200/90 border-r-4 border-r-purple-600')
+            );
 
             const top = document.createElement('div');
-            top.className = 'flex flex-wrap items-center justify-between gap-2';
+            top.className = 'flex flex-wrap items-center justify-between gap-2 pb-2 border-b ' + (
+              u.status === 'DISABLED' ? 'border-rose-200/70' : (isAlt ? 'border-indigo-200/80' : 'border-purple-100')
+            );
             const statusPill = u.status === 'DISABLED'
               ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">موقوف</span>'
               : (u.hasPassword ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">مفعّل</span>'
@@ -3538,7 +3547,11 @@
             metaRow.appendChild(titleInp);
 
             const perms = document.createElement('div');
-            perms.className = 'flex flex-wrap items-center gap-3 pt-0.5 text-[11px] font-bold text-slate-700';
+            perms.className = 'flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-slate-200/90 bg-white/90 px-2.5 py-2 text-[11px] font-bold text-slate-700';
+            const permsLbl = document.createElement('span');
+            permsLbl.className = 'text-[10px] font-black text-slate-500 ml-1';
+            permsLbl.textContent = '🔐 الصلاحيات:';
+            perms.appendChild(permsLbl);
 
             function mkChk(label, checked, onChange) {
               const lbl = document.createElement('label');
