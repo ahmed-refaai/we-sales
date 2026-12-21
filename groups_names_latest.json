@@ -1,54 +1,14 @@
 {
-  "updatedAt": "2026-12-20T20:53:26.251Z",
-  "updatedAtLocal": "٢٠‏/١٢‏/٢٠٢٦، ١٠:٥٣:٢٦ م",
-  "count": 37,
+  "updatedAt": "2026-12-21T10:34:12.630Z",
+  "updatedAtLocal": "٢١‏/١٢‏/٢٠٢٦، ١٢:٣٤:١٢ م",
+  "count": 20,
   "changedCount": 0,
   "groups": [
-    {
-      "num": 1,
-      "id": "201155887607-1517830318@g.us",
-      "unitKey": "596",
-      "name": "ف و ب 596 الاوبرا",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 2,
-      "id": "201225354439-1581352322@g.us",
-      "unitKey": "2347",
-      "name": "أ م ر 2347 رمسيس",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 3,
-      "id": "201550010500-1556798333@g.us",
-      "unitKey": "1896",
-      "name": "أ م ر 1896الشيخ زايد 1",
-      "oldName": "",
-      "changed": false
-    },
     {
       "num": 4,
       "id": "201225354439-1595880538@g.us",
       "unitKey": "8239",
       "name": "أ ل ص 8239 داندي مول",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 5,
-      "id": "201550010500-1572424883@g.us",
-      "unitKey": "2319",
-      "name": "ا م ر 2319 جاردينيا",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 6,
-      "id": "201024633020-1563304978@g.us",
-      "unitKey": "582",
-      "name": "(ا ل ب 582 كمبوند وصال",
       "oldName": "",
       "changed": false
     },
@@ -69,26 +29,10 @@
       "changed": false
     },
     {
-      "num": 9,
-      "id": "201225354439-1597084087@g.us",
-      "unitKey": "2357",
-      "name": "2357  شاليا",
-      "oldName": "",
-      "changed": false
-    },
-    {
       "num": 10,
       "id": "201550010500-1558637171@g.us",
       "unitKey": "526",
       "name": "الوحده 526 ال 800فدان",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 11,
-      "id": "201550010500-1560802298@g.us",
-      "unitKey": "813",
-      "name": "س ف ب 813 ال 1185",
       "oldName": "",
       "changed": false
     },
@@ -101,34 +45,10 @@
       "changed": false
     },
     {
-      "num": 13,
-      "id": "201555700010-1556636671@g.us",
-      "unitKey": "627",
-      "name": "ج ف ب 627 كمبوند دجله بالمز",
-      "oldName": "",
-      "changed": false
-    },
-    {
       "num": 14,
       "id": "201000846965-1478840064@g.us",
       "unitKey": "MU Team",
       "name": "MU Team",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 15,
-      "id": "201155887607-1517922993@g.us",
-      "unitKey": "542",
-      "name": "ا و ب 542 الغربيه",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 16,
-      "id": "201000846965-1551941495@g.us",
-      "unitKey": "231",
-      "name": "( ف ق ب 231 ) المنوفيه",
       "oldName": "",
       "changed": false
     },
@@ -141,14 +61,6 @@
       "changed": false
     },
     {
-      "num": 18,
-      "id": "201225354439-1581352897@g.us",
-      "unitKey": "2349",
-      "name": "أ م ر 2349 (  المنشيه )",
-      "oldName": "",
-      "changed": false
-    },
-    {
       "num": 19,
       "id": "201155887607-1530647063@g.us",
       "unitKey": "768",
@@ -157,34 +69,10 @@
       "changed": false
     },
     {
-      "num": 20,
-      "id": "201155887607-1517830529@g.us",
-      "unitKey": "832",
-      "name": "ط و ب 832  الشرقية",
-      "oldName": "",
-      "changed": false
-    },
-    {
       "num": 21,
       "id": "201550010500-1600940245@g.us",
       "unitKey": "2346",
       "name": "أ م ر 2346 ( الدقهليه)",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 22,
-      "id": "201155887607-1517830651@g.us",
-      "unitKey": "597",
-      "name": "ف و ب 597  الشرقية",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 23,
-      "id": "201225354439-1592591214@g.us",
-      "unitKey": "2356",
-      "name": "(ا م ر 2356 ) قنا",
       "oldName": "",
       "changed": false
     },
@@ -201,14 +89,6 @@
       "id": "201550010500-1557429521@g.us",
       "unitKey": "143",
       "name": "ل ف ب 143 المنيا",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 26,
-      "id": "201550010500-1580288904@g.us",
-      "unitKey": "2341",
-      "name": "ا م ر 2341 ( الفيوم )",
       "oldName": "",
       "changed": false
     },
@@ -240,23 +120,7 @@
       "num": 30,
       "id": "201550010500-1564578627@g.us",
       "unitKey": "487",
-      "name": "أ ل ب 487 ( متوقفه للصيانه)",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 31,
-      "id": "201091910778-1601789866@g.us",
-      "unitKey": "2348",
-      "name": "أ م ر 2348 (   الرابعه الناصريه   )",
-      "oldName": "",
-      "changed": false
-    },
-    {
-      "num": 32,
-      "id": "201550010500-1567242455@g.us",
-      "unitKey": "825",
-      "name": "ر ل ب 825  (بني سويف)",
+      "name": "أ ل ب 487 ( قومبانيه ابوقير)",
       "oldName": "",
       "changed": false
     },
