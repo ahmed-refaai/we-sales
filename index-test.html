@@ -1518,11 +1518,20 @@
 
       <!-- STEP 2: Unlocked Admin Workspace -->
       <div id="adminUnlockedBody" class="hidden space-y-4">
-        <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
-          <button type="button" data-admin-tab="sync" class="admin-tab-btn flex-1 py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-purple-900 shadow-xs whitespace-nowrap">🧹 التفريغ والربط</button>
-          <button type="button" data-admin-tab="fields" class="admin-tab-btn flex-1 py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">🎛️ الحقول والإعدادات</button>
-          <button type="button" data-admin-tab="units" class="admin-tab-btn flex-1 py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">🚐 الوحدات</button>
-          <button type="button" data-admin-tab="users" class="admin-tab-btn flex-1 py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">👥 المستخدمون</button>
+        <div class="relative">
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-100 border border-slate-200 px-2.5 py-2">
+            <button id="btnAdminMenuToggle" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold shadow-xs transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <span>القائمة</span>
+            </button>
+            <div id="adminActiveTabTitle" class="text-xs sm:text-sm font-extrabold text-purple-950 truncate">🧹 التفريغ والربط</div>
+          </div>
+          <div id="adminMenuDrawer" class="hidden mt-2 rounded-xl bg-white border border-purple-200 shadow-lg p-1.5 space-y-1">
+            <button type="button" data-admin-tab="sync" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-extrabold bg-purple-50 text-purple-900 border border-purple-200 transition flex items-center justify-between"><span>🧹 التفريغ والربط</span><span class="text-[10px] text-purple-600">التصفير • الربط • المشرفين</span></button>
+            <button type="button" data-admin-tab="fields" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center justify-between"><span>🎛️ الحقول والإعدادات</span><span class="text-[10px] text-slate-400">أولاً حتى سادساً • القواعد</span></button>
+            <button type="button" data-admin-tab="units" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center justify-between"><span>🚐 الوحدات</span><span class="text-[10px] text-slate-400">القطاعات • إضافة وحدة</span></button>
+            <button type="button" data-admin-tab="users" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center justify-between"><span>👥 المستخدمون</span><span class="text-[10px] text-slate-400">الصلاحيات • المتابعة • @te.eg</span></button>
+          </div>
         </div>
 
         <!-- Tab 1: Clear Sheet & Sync Controls -->
@@ -1625,7 +1634,7 @@
                 <input id="cfgAnnouncementInput" type="text" placeholder="مثال: برجاء تسجيل باقة WE Gold الجديدة في البيان..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
               <label class="flex items-center gap-2 rounded-xl bg-white border border-purple-200/80 px-2.5 py-2 text-[11px] font-bold text-slate-800 cursor-pointer">
                 <input id="cfgRuleBlockMismatch" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
                 <span>قفل النسخ عند فرق التفصيلي</span>
@@ -1638,6 +1647,14 @@
                 <input id="cfgRuleRequireInv" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
                 <span>إلزام تأكيد المتبقي بالوحدة</span>
               </label>
+              <label class="flex items-center gap-2 rounded-xl bg-white border border-indigo-200/90 px-2.5 py-2 text-[11px] font-bold text-indigo-950 cursor-pointer">
+                <input id="cfgRuleEnableDevicesTab" type="checkbox" class="w-4 h-4 accent-indigo-700 rounded" checked />
+                <span>تفعيل تبويب الأجهزة (📡 الأجهزة)</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl bg-white border border-indigo-200/90 px-2.5 py-2 text-[11px] font-bold text-indigo-950 cursor-pointer sm:col-span-2">
+                <input id="cfgRuleRequireDevicesSerials" type="checkbox" class="w-4 h-4 accent-indigo-700 rounded" />
+                <span>إلزام إدخال سريالات الأجهزة عند البيع (اختياري عند الإيقاف)</span>
+              </label>
             </div>
           </div>
 
@@ -1649,9 +1666,16 @@
                 <button type="button" data-cfg-sec="sales" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-purple-700 text-white transition">أولاً: المبيعات</button>
                 <button type="button" data-cfg-sec="devices" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">ثانياً: الأجهزة</button>
                 <button type="button" data-cfg-sec="amounts" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">ثالثاً: المبالغ</button>
+                <button type="button" data-cfg-sec="empPackages" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">رابعاً: التفصيلي</button>
                 <button type="button" data-cfg-sec="inventory" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">خامساً: المتبقي</button>
                 <button type="button" data-cfg-sec="smartNotes" class="cfg-sec-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition">سادساً: أسئلة اليوم</button>
               </div>
+            </div>
+
+            <div id="cfgEmpPkgFilterBar" class="hidden flex flex-wrap items-center gap-2 rounded-xl bg-white border border-purple-200 px-2.5 py-2">
+              <label for="cfgEmpPkgCatSelect" class="text-[11px] font-extrabold text-purple-900 shrink-0">تصنيف الباقة:</label>
+              <select id="cfgEmpPkgCatSelect" class="flex-1 min-w-[160px] rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"></select>
+              <span class="text-[10px] font-semibold text-slate-500">عدّل الاسم أو أخفِ أو أضف أو احذف أي باقة وتسمّع فوراً في رابعاً</span>
             </div>
 
             <div id="cfgFieldsEditorList" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-0.5"></div>
@@ -1739,6 +1763,7 @@
                 <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanFields" type="checkbox" class="accent-purple-700" /><span>🎛️ الحقول</span></label>
                 <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanUnits" type="checkbox" class="accent-purple-700" /><span>🚐 الوحدات</span></label>
                 <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanSync" type="checkbox" class="accent-purple-700" /><span>🧹 التفريغ</span></label>
+                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanTracker" type="checkbox" class="accent-purple-700" /><span>📊 المتابعة</span></label>
                 <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserIsAdmin" type="checkbox" class="accent-purple-700" /><span>👑 أدمن</span></label>
               </div>
               <button id="btnAddUserRow" type="button" class="px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition">+ إضافة للقائمة</button>
@@ -1877,180 +1902,7 @@
         { key: 'cashOut', label: 'كاش أوت WE Pay', visible: true, inputId: 'amt_cashOut' },
         { key: 'barez', label: 'بارز', visible: true, inputId: 'amt_barez' }
       ];
-      const APP_CONFIG_STORAGE_KEY = 'we_live_app_config_v1';
-      const DEFAULT_APP_TITLE = 'البيان اليومي للوحدات المتنقلة';
-      let DEFAULT_SMART_NOTES_SNAPSHOT = null;
-      let liveAppConfig = {
-        appTitle: DEFAULT_APP_TITLE,
-        announcement: '',
-        rules: { blockMismatch: true, requireCashbox: true, requireInventoryConfirm: true },
-        fields: {
-          sales: DEFAULT_SALES_FIELDS.map(function (f) { return Object.assign({}, f); }),
-          devices: DEFAULT_DEVICE_FIELDS.map(function (f) { return Object.assign({}, f); }),
-          amounts: DEFAULT_AMOUNT_FIELDS.map(function (f) { return Object.assign({}, f); }),
-          inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); }),
-          smartNotes: []
-        }
-      };
-
-      function mergeFieldListsWithDefaults(savedList, defaultList) {
-        if (!Array.isArray(savedList) || savedList.length === 0) {
-          return defaultList.map(function (f) { return Object.assign({ visible: true }, f); });
-        }
-        const defMap = {};
-        defaultList.forEach(function (f) { defMap[f.key] = f; });
-        const seen = {};
-        const out = [];
-        savedList.forEach(function (item) {
-          if (!item || !item.key) return;
-          const k = String(item.key).trim();
-          if (!k || seen[k]) return;
-          seen[k] = true;
-          const base = defMap[k] ? Object.assign({}, defMap[k]) : { key: k, isCustom: true };
-          base.label = String(item.label || base.label || k).trim();
-          base.visible = item.visible !== false;
-          if (item.isCustom) base.isCustom = true;
-          if (item.parent !== undefined && base.isCustom) {
-            if (item.parent) base.parent = item.parent;
-            else delete base.parent;
-          }
-          out.push(base);
-        });
-        defaultList.forEach(function (df) {
-          if (!seen[df.key]) out.push(Object.assign({ visible: true }, df));
-        });
-        return out;
-      }
-
-      function applyLiveAppConfig(incomingCfg, skipStorageSave) {
-        const src = (incomingCfg && typeof incomingCfg === 'object') ? incomingCfg : {};
-        const r = (src.rules && typeof src.rules === 'object') ? src.rules : {};
-        const f = (src.fields && typeof src.fields === 'object') ? src.fields : {};
-
-        if (!DEFAULT_SMART_NOTES_SNAPSHOT && typeof SMART_NOTES_QUESTIONS !== 'undefined') {
-          DEFAULT_SMART_NOTES_SNAPSHOT = SMART_NOTES_QUESTIONS.map(function (q) { return Object.assign({ visible: true }, q); });
-        }
-        const mergedSales = mergeFieldListsWithDefaults(f.sales, DEFAULT_SALES_FIELDS);
-        const mergedDevices = mergeFieldListsWithDefaults(f.devices, DEFAULT_DEVICE_FIELDS);
-        const mergedAmounts = mergeFieldListsWithDefaults(f.amounts, DEFAULT_AMOUNT_FIELDS);
-        const mergedInv = mergeFieldListsWithDefaults(f.inventory, DEFAULT_INVENTORY_FIELDS);
-        const baseNotesDef = DEFAULT_SMART_NOTES_SNAPSHOT || [];
-        let mergedNotes = baseNotesDef.map(function (q) { return Object.assign({ visible: true }, q); });
-        if (Array.isArray(f.smartNotes) && f.smartNotes.length > 0) {
-          const nDefMap = {};
-          baseNotesDef.forEach(function (q) { nDefMap[q.key] = q; });
-          const nSeen = {};
-          mergedNotes = [];
-          f.smartNotes.forEach(function (item) {
-            if (!item || !item.key || nSeen[item.key]) return;
-            nSeen[item.key] = true;
-            const b = nDefMap[item.key] ? Object.assign({}, nDefMap[item.key]) : {
-              key: item.key, yesLabel: 'نعم', noLabel: 'لا', preferred: 'yes', isCustom: true
-            };
-            b.question = String(item.question || item.label || b.question || item.key).trim();
-            b.label = b.question;
-            b.yesText = String(item.yesText || b.yesText || (b.question + ': نعم')).trim();
-            b.noText = String(item.noText || b.noText || (b.question + ': لا')).trim();
-            b.visible = item.visible !== false;
-            if (item.isCustom) b.isCustom = true;
-            mergedNotes.push(b);
-          });
-          baseNotesDef.forEach(function (dq) {
-            if (!nSeen[dq.key]) mergedNotes.push(Object.assign({ visible: true }, dq));
-          });
-        }
-
-        liveAppConfig = {
-          appTitle: String(src.appTitle || DEFAULT_APP_TITLE).trim() || DEFAULT_APP_TITLE,
-          announcement: String(src.announcement || '').trim(),
-          rules: {
-            blockMismatch: r.blockMismatch !== false,
-            requireCashbox: r.requireCashbox !== false,
-            requireInventoryConfirm: r.requireInventoryConfirm !== false
-          },
-          fields: {
-            sales: mergedSales,
-            devices: mergedDevices,
-            amounts: mergedAmounts,
-            inventory: mergedInv,
-            smartNotes: mergedNotes
-          }
-        };
-
-        if (!skipStorageSave) {
-          try { localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(liveAppConfig)); } catch (_) {}
-        }
-
-        // Update live SALES_FIELDS, DEVICE_FIELDS, INVENTORY_FIELDS in place
-        SALES_FIELDS.splice(0, SALES_FIELDS.length);
-        mergedSales.forEach(function (it) {
-          SALES_FIELDS.push(it);
-          if (it.parent && it.isCustom) SALES_PARENT_MAP[it.key] = it.parent;
-        });
-        DEVICE_FIELDS.splice(0, DEVICE_FIELDS.length);
-        mergedDevices.forEach(function (it) { DEVICE_FIELDS.push(it); });
-        INVENTORY_FIELDS.splice(0, INVENTORY_FIELDS.length);
-        mergedInv.forEach(function (it) { INVENTORY_FIELDS.push(it); });
-
-        // Apply Header Title
-        const h1El = document.querySelector('header#mainAppHeader h1');
-        if (h1El) h1El.textContent = liveAppConfig.appTitle;
-
-        // Apply Live Announcement Banner
-        const annWrap = document.getElementById('liveAnnouncementBanner');
-        const annTxt = document.getElementById('liveAnnouncementText');
-        if (annWrap && annTxt) {
-          if (liveAppConfig.announcement) {
-            annTxt.textContent = liveAppConfig.announcement;
-            annWrap.classList.remove('hidden');
-          } else {
-            annTxt.textContent = '';
-            annWrap.classList.add('hidden');
-          }
-        }
-
-        // Apply Amounts visibility & labels
-        mergedAmounts.forEach(function (am) {
-          const inp = document.getElementById(am.inputId || ('amt_' + am.key));
-          if (!inp) return;
-          const lbl = document.querySelector('label[for="' + inp.id + '"]');
-          if (lbl && am.label) lbl.textContent = am.label;
-          const wrapDiv = am.isGridWrap ? (inp.closest('.grid') ? inp.closest('.grid').parentElement : inp.parentElement) : inp.parentElement;
-          if (wrapDiv) wrapDiv.classList.toggle('hidden', am.visible === false);
-        });
-
-        // Apply Smart Notes Questions in place
-        if (typeof SMART_NOTES_QUESTIONS !== 'undefined' && mergedNotes.length > 0) {
-          SMART_NOTES_QUESTIONS.splice(0, SMART_NOTES_QUESTIONS.length);
-          mergedNotes.forEach(function (q) { SMART_NOTES_QUESTIONS.push(q); });
-          if (typeof renderSmartNotesChecklist === 'function') renderSmartNotesChecklist();
-        }
-
-        // Rebuild counter grids & refresh preview if UI is already mounted
-        if (typeof buildCounterGrid === 'function' && document.getElementById('salesGrid')) {
-          buildCounterGrid('salesGrid', SALES_FIELDS, 'sales');
-          buildCounterGrid('devicesGrid', DEVICE_FIELDS, 'devices');
-          buildCounterGrid('inventoryGrid', INVENTORY_FIELDS, 'inventory');
-          if (typeof syncZeroAuto === 'function') syncZeroAuto();
-          if (typeof updateInventoryConfirmUI === 'function') updateInventoryConfirmUI();
-          if (typeof updatePreview === 'function') updatePreview();
-        }
-      }
-
-      // Restore cached liveAppConfig immediately on load (zero flicker)
-      try {
-        const cachedAppCfg = localStorage.getItem(APP_CONFIG_STORAGE_KEY);
-        if (cachedAppCfg) applyLiveAppConfig(JSON.parse(cachedAppCfg), true);
-      } catch (_) {}
-      const btnDismissAnn = document.getElementById('btnDismissAnnouncement');
-      if (btnDismissAnn) {
-        btnDismissAnn.addEventListener('click', function () {
-          const b = document.getElementById('liveAnnouncementBanner');
-          if (b) b.classList.add('hidden');
-        });
-      }
-
-      // Smart End-of-Day Checklist Questions (Section 6)
+      // Smart End-of-Day Checklist Questions (Section 6) — declared BEFORE liveAppConfig so it initializes properly
       const SMART_NOTES_QUESTIONS = [
         {
           key: 'upload',
@@ -2090,6 +1942,301 @@
         }
       ];
 
+      const APP_CONFIG_STORAGE_KEY = 'we_live_app_config_v1';
+      const DEFAULT_APP_TITLE = 'البيان اليومي للوحدات المتنقلة';
+      let DEFAULT_SMART_NOTES_SNAPSHOT = SMART_NOTES_QUESTIONS.map(function (q) {
+        return Object.assign({ visible: true, label: q.question }, q);
+      });
+      let DEFAULT_EMP_PACKAGES_SNAPSHOT = null;
+      let _pendingRawEmpPackages = null;
+
+      function emptyDeletedKeysMap() {
+        return { sales: [], devices: [], amounts: [], empPackages: [], inventory: [], smartNotes: [] };
+      }
+
+      function buildDefaultEmpPackagesSnapshot() {
+        if (typeof PACKAGES_DATA === 'undefined' || typeof QUICK_ONLY_ITEMS === 'undefined') return [];
+        const out = [];
+        const seen = {};
+        function addItem(p, idxHint) {
+          if (!p || !p.cat || !p.shortName) return;
+          const normKey = 'ep_' + String(p.cat) + '_' + String(p.shortName).replace(/\s+/g, '_').replace(/[^\u0600-\u06FFa-zA-Z0-9_+()-]/g, '').slice(0, 40);
+          let key = normKey;
+          if (seen[key]) key = normKey + '_' + idxHint;
+          seen[key] = true;
+          out.push({
+            key: key,
+            cat: String(p.cat),
+            label: String(p.shortName),
+            orderGroup: p.orderGroup || 1,
+            visible: true
+          });
+        }
+        QUICK_ONLY_ITEMS.forEach(function (p, i) { if (p.cat === 'landline') addItem(p, 'ql' + i); });
+        PACKAGES_DATA.forEach(function (p, i) { addItem(p, 'p' + i); });
+        QUICK_ONLY_ITEMS.forEach(function (p, i) { if (p.cat !== 'landline') addItem(p, 'q' + i); });
+        return out;
+      }
+
+      function ensureDefaultEmpPackagesSnapshot() {
+        if (!DEFAULT_EMP_PACKAGES_SNAPSHOT && typeof PACKAGES_DATA !== 'undefined' && typeof QUICK_ONLY_ITEMS !== 'undefined') {
+          DEFAULT_EMP_PACKAGES_SNAPSHOT = buildDefaultEmpPackagesSnapshot();
+        }
+        return DEFAULT_EMP_PACKAGES_SNAPSHOT || [];
+      }
+
+      let liveAppConfig = {
+        appTitle: DEFAULT_APP_TITLE,
+        announcement: '',
+        rules: {
+          blockMismatch: true,
+          requireCashbox: true,
+          requireInventoryConfirm: true,
+          enableDevicesTab: true,
+          requireDevicesSerials: false
+        },
+        deletedKeys: emptyDeletedKeysMap(),
+        fields: {
+          sales: DEFAULT_SALES_FIELDS.map(function (f) { return Object.assign({}, f); }),
+          devices: DEFAULT_DEVICE_FIELDS.map(function (f) { return Object.assign({}, f); }),
+          amounts: DEFAULT_AMOUNT_FIELDS.map(function (f) { return Object.assign({}, f); }),
+          empPackages: [],
+          inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); }),
+          smartNotes: DEFAULT_SMART_NOTES_SNAPSHOT.map(function (q) { return Object.assign({}, q); })
+        }
+      };
+
+      function mergeFieldListsWithDefaults(savedList, defaultList, deletedKeysArr) {
+        const delSet = {};
+        (Array.isArray(deletedKeysArr) ? deletedKeysArr : []).forEach(function (k) {
+          if (k) delSet[String(k).trim()] = true;
+        });
+        if (!Array.isArray(savedList)) {
+          return defaultList
+            .filter(function (f) { return !delSet[f.key]; })
+            .map(function (f) { return Object.assign({ visible: true }, f); });
+        }
+        if (savedList.length === 0 && Object.keys(delSet).length === 0) {
+          return defaultList.map(function (f) { return Object.assign({ visible: true }, f); });
+        }
+        const defMap = {};
+        defaultList.forEach(function (f) { defMap[f.key] = f; });
+        const seen = {};
+        const out = [];
+        savedList.forEach(function (item) {
+          if (!item || !item.key) return;
+          const k = String(item.key).trim();
+          if (!k || seen[k] || delSet[k]) return;
+          seen[k] = true;
+          const base = defMap[k] ? Object.assign({}, defMap[k]) : { key: k, isCustom: true };
+          base.label = String(item.label || base.label || k).trim();
+          base.visible = item.visible !== false;
+          if (item.cat !== undefined) base.cat = item.cat;
+          if (item.orderGroup !== undefined) base.orderGroup = item.orderGroup;
+          if (item.isCustom) base.isCustom = true;
+          if (item.parent !== undefined && base.isCustom) {
+            if (item.parent) base.parent = item.parent;
+            else delete base.parent;
+          }
+          out.push(base);
+        });
+        defaultList.forEach(function (df) {
+          if (!seen[df.key] && !delSet[df.key]) out.push(Object.assign({ visible: true }, df));
+        });
+        return out;
+      }
+
+      function getLiveEmpPackagesForCategory(catId) {
+        ensureDefaultEmpPackagesSnapshot();
+        const srcList = (liveAppConfig && liveAppConfig.fields && Array.isArray(liveAppConfig.fields.empPackages) && liveAppConfig.fields.empPackages.length > 0)
+          ? liveAppConfig.fields.empPackages
+          : (DEFAULT_EMP_PACKAGES_SNAPSHOT || []);
+        if (srcList.length > 0) {
+          return srcList
+            .filter(function (p) { return p && p.cat === catId && p.visible !== false; })
+            .map(function (p) { return { key: p.key, cat: p.cat, shortName: p.label, orderGroup: p.orderGroup || 1 }; });
+        }
+        const quickExtras = (typeof QUICK_ONLY_ITEMS !== 'undefined' ? QUICK_ONLY_ITEMS : []).filter(function (p) { return p.cat === catId; });
+        const pkgItems = (typeof PACKAGES_DATA !== 'undefined' ? PACKAGES_DATA : []).filter(function (p) { return p.cat === catId; });
+        return catId === 'landline' ? quickExtras.concat(pkgItems) : pkgItems.concat(quickExtras);
+      }
+
+      function applyLiveAppConfig(incomingCfg, skipStorageSave) {
+        const src = (incomingCfg && typeof incomingCfg === 'object') ? incomingCfg : {};
+        const r = (src.rules && typeof src.rules === 'object') ? src.rules : {};
+        const f = (src.fields && typeof src.fields === 'object') ? src.fields : {};
+        const dkSrc = (src.deletedKeys && typeof src.deletedKeys === 'object') ? src.deletedKeys : {};
+        const normDeletedKeys = {
+          sales: Array.isArray(dkSrc.sales) ? dkSrc.sales.slice() : [],
+          devices: Array.isArray(dkSrc.devices) ? dkSrc.devices.slice() : [],
+          amounts: Array.isArray(dkSrc.amounts) ? dkSrc.amounts.slice() : [],
+          empPackages: Array.isArray(dkSrc.empPackages) ? dkSrc.empPackages.slice() : [],
+          inventory: Array.isArray(dkSrc.inventory) ? dkSrc.inventory.slice() : [],
+          smartNotes: Array.isArray(dkSrc.smartNotes) ? dkSrc.smartNotes.slice() : []
+        };
+
+        const mergedSales = mergeFieldListsWithDefaults(f.sales, DEFAULT_SALES_FIELDS, normDeletedKeys.sales);
+        const mergedDevices = mergeFieldListsWithDefaults(f.devices, DEFAULT_DEVICE_FIELDS, normDeletedKeys.devices);
+        const mergedAmounts = mergeFieldListsWithDefaults(f.amounts, DEFAULT_AMOUNT_FIELDS, normDeletedKeys.amounts);
+        const mergedInv = mergeFieldListsWithDefaults(f.inventory, DEFAULT_INVENTORY_FIELDS, normDeletedKeys.inventory);
+
+        const defaultEmpPkgs = ensureDefaultEmpPackagesSnapshot();
+        let mergedEmpPkgs = [];
+        if (defaultEmpPkgs.length > 0) {
+          mergedEmpPkgs = mergeFieldListsWithDefaults(
+            Array.isArray(f.empPackages) ? f.empPackages : _pendingRawEmpPackages,
+            defaultEmpPkgs,
+            normDeletedKeys.empPackages
+          );
+          _pendingRawEmpPackages = null;
+        } else {
+          if (Array.isArray(f.empPackages)) _pendingRawEmpPackages = f.empPackages.slice();
+          mergedEmpPkgs = Array.isArray(f.empPackages) ? f.empPackages.slice() : [];
+        }
+
+        const baseNotesDef = DEFAULT_SMART_NOTES_SNAPSHOT || [];
+        const notesDelSet = {};
+        normDeletedKeys.smartNotes.forEach(function (k) { if (k) notesDelSet[String(k).trim()] = true; });
+        let mergedNotes = baseNotesDef
+          .filter(function (q) { return !notesDelSet[q.key]; })
+          .map(function (q) { return Object.assign({ visible: true, label: q.question }, q); });
+        if (Array.isArray(f.smartNotes) && (f.smartNotes.length > 0 || normDeletedKeys.smartNotes.length > 0)) {
+          const nDefMap = {};
+          baseNotesDef.forEach(function (q) { nDefMap[q.key] = q; });
+          const nSeen = {};
+          mergedNotes = [];
+          f.smartNotes.forEach(function (item) {
+            if (!item || !item.key || nSeen[item.key] || notesDelSet[item.key]) return;
+            nSeen[item.key] = true;
+            const b = nDefMap[item.key] ? Object.assign({}, nDefMap[item.key]) : {
+              key: item.key, yesLabel: 'نعم', noLabel: 'لا', preferred: 'yes', isCustom: true
+            };
+            b.question = String(item.question || item.label || b.question || item.key).trim();
+            b.label = b.question;
+            b.yesText = String(item.yesText || b.yesText || (b.question + ': نعم')).trim();
+            b.noText = String(item.noText || b.noText || (b.question + ': لا')).trim();
+            b.visible = item.visible !== false;
+            if (item.isCustom) b.isCustom = true;
+            mergedNotes.push(b);
+          });
+          baseNotesDef.forEach(function (dq) {
+            if (!nSeen[dq.key] && !notesDelSet[dq.key]) {
+              mergedNotes.push(Object.assign({ visible: true, label: dq.question }, dq));
+            }
+          });
+        }
+
+        liveAppConfig = {
+          appTitle: String(src.appTitle || DEFAULT_APP_TITLE).trim() || DEFAULT_APP_TITLE,
+          announcement: String(src.announcement || '').trim(),
+          rules: {
+            blockMismatch: r.blockMismatch !== false,
+            requireCashbox: r.requireCashbox !== false,
+            requireInventoryConfirm: r.requireInventoryConfirm !== false,
+            enableDevicesTab: r.enableDevicesTab !== false,
+            requireDevicesSerials: r.requireDevicesSerials === true
+          },
+          deletedKeys: normDeletedKeys,
+          fields: {
+            sales: mergedSales,
+            devices: mergedDevices,
+            amounts: mergedAmounts,
+            empPackages: mergedEmpPkgs,
+            inventory: mergedInv,
+            smartNotes: mergedNotes
+          }
+        };
+
+        if (!skipStorageSave) {
+          try { localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(liveAppConfig)); } catch (_) {}
+        }
+
+        // Update live SALES_FIELDS, DEVICE_FIELDS, INVENTORY_FIELDS in place
+        SALES_FIELDS.splice(0, SALES_FIELDS.length);
+        mergedSales.forEach(function (it) {
+          SALES_FIELDS.push(it);
+          if (it.parent && it.isCustom) SALES_PARENT_MAP[it.key] = it.parent;
+        });
+        DEVICE_FIELDS.splice(0, DEVICE_FIELDS.length);
+        mergedDevices.forEach(function (it) { DEVICE_FIELDS.push(it); });
+        INVENTORY_FIELDS.splice(0, INVENTORY_FIELDS.length);
+        mergedInv.forEach(function (it) { INVENTORY_FIELDS.push(it); });
+
+        // Apply Devices Tab visibility rule
+        const btnDevTab = document.getElementById('tabBtnDevices');
+        if (btnDevTab) {
+          const devEnabled = liveAppConfig.rules.enableDevicesTab !== false;
+          btnDevTab.classList.toggle('hidden', !devEnabled);
+          const viewDev = document.getElementById('viewDevices');
+          if (!devEnabled && viewDev && !viewDev.classList.contains('hidden') && typeof switchTab === 'function') {
+            switchTab('report');
+          }
+        }
+
+        // Apply Header Title
+        const h1El = document.querySelector('header#mainAppHeader h1');
+        if (h1El) h1El.textContent = liveAppConfig.appTitle;
+
+        // Apply Live Announcement Banner
+        const annWrap = document.getElementById('liveAnnouncementBanner');
+        const annTxt = document.getElementById('liveAnnouncementText');
+        if (annWrap && annTxt) {
+          if (liveAppConfig.announcement) {
+            annTxt.textContent = liveAppConfig.announcement;
+            annWrap.classList.remove('hidden');
+          } else {
+            annTxt.textContent = '';
+            annWrap.classList.add('hidden');
+          }
+        }
+
+        // Apply Amounts visibility & labels (including hiding deleted default amount fields)
+        const activeAmtMap = {};
+        mergedAmounts.forEach(function (am) { activeAmtMap[am.key] = am; });
+        DEFAULT_AMOUNT_FIELDS.forEach(function (defAm) {
+          const am = activeAmtMap[defAm.key];
+          const inp = document.getElementById(defAm.inputId || ('amt_' + defAm.key));
+          if (!inp) return;
+          const wrapDiv = defAm.isGridWrap ? (inp.closest('.grid') ? inp.closest('.grid').parentElement : inp.parentElement) : inp.parentElement;
+          if (!am) {
+            if (wrapDiv) wrapDiv.classList.add('hidden');
+            return;
+          }
+          const lbl = document.querySelector('label[for="' + inp.id + '"]');
+          if (lbl && am.label) lbl.textContent = am.label;
+          if (wrapDiv) wrapDiv.classList.toggle('hidden', am.visible === false);
+        });
+
+        // Apply Smart Notes Questions in place
+        SMART_NOTES_QUESTIONS.splice(0, SMART_NOTES_QUESTIONS.length);
+        mergedNotes.forEach(function (q) { SMART_NOTES_QUESTIONS.push(q); });
+        if (typeof renderSmartNotesChecklist === 'function') renderSmartNotesChecklist();
+
+        // Rebuild counter grids, Section 4 employees picker & refresh preview if UI is already mounted
+        if (typeof buildCounterGrid === 'function' && document.getElementById('salesGrid')) {
+          buildCounterGrid('salesGrid', SALES_FIELDS, 'sales');
+          buildCounterGrid('devicesGrid', DEVICE_FIELDS, 'devices');
+          buildCounterGrid('inventoryGrid', INVENTORY_FIELDS, 'inventory');
+          if (typeof renderEmployees === 'function') renderEmployees();
+          if (typeof syncZeroAuto === 'function') syncZeroAuto();
+          if (typeof updateInventoryConfirmUI === 'function') updateInventoryConfirmUI();
+          if (typeof updatePreview === 'function') updatePreview();
+        }
+      }
+
+      // Restore cached liveAppConfig immediately on load (zero flicker)
+      try {
+        const cachedAppCfg = localStorage.getItem(APP_CONFIG_STORAGE_KEY);
+        if (cachedAppCfg) applyLiveAppConfig(JSON.parse(cachedAppCfg), true);
+      } catch (_) {}
+      const btnDismissAnn = document.getElementById('btnDismissAnnouncement');
+      if (btnDismissAnn) {
+        btnDismissAnn.addEventListener('click', function () {
+          const b = document.getElementById('liveAnnouncementBanner');
+          if (b) b.classList.add('hidden');
+        });
+      }
+
       // Quick-picker visual groups for Section 4
       const QUICK_GROUPS = [
         { id: 'mobile', label: 'خطوط الموبايل', badgeCls: 'text-purple-800 bg-purple-50 border-purple-200' },
@@ -2108,7 +2255,7 @@
         { id: 'wegold_standalone', label: 'WE Gold Standalone', group: 'mobile' },
         { id: 'mobile_data', label: 'نت موبايل', group: 'mobile' },
         { id: 'special_lines', label: 'طلبة / تكافل / MNP', group: 'mobile' },
-        { id: 'esim_direct', label: '+ E-SIM', group: 'mobile', directItem: 'E-SIM' },
+        { id: 'esim_picker', label: 'E-SIM (اختر الباقة)', group: 'mobile' },
         { id: 'wespace', label: 'WE Space', group: 'internet' },
         { id: 'sonic', label: 'WE Sonic', group: 'internet' },
         { id: 'onehome', label: 'OneHome', group: 'internet' },
@@ -2881,7 +3028,7 @@
             const tabBtnTrk = document.getElementById('tabBtnTracker');
             if (tabBtnTrk) {
               const rLow = String(u.role || 'agent').toLowerCase();
-              const canTrk = !!u.isAdmin || rLow === 'supervisor' || rLow === 'sector_manager' || rLow === 'gm' || rLow === 'reports';
+              const canTrk = !!u.canTracker || !!u.isAdmin || rLow === 'supervisor' || rLow === 'sector_manager' || rLow === 'gm' || rLow === 'reports';
               tabBtnTrk.classList.toggle('hidden', !canTrk);
             }
 
@@ -3573,6 +3720,7 @@
             perms.appendChild(mkChk('🎛️ الحقول', u.canFields, function (v) { adminUsersDraft[idx].canFields = v; }));
             perms.appendChild(mkChk('🚐 الوحدات', u.canUnits, function (v) { adminUsersDraft[idx].canUnits = v; }));
             perms.appendChild(mkChk('🧹 التفريغ', u.canSync, function (v) { adminUsersDraft[idx].canSync = v; }));
+            perms.appendChild(mkChk('📊 المتابعة', u.canTracker, function (v) { adminUsersDraft[idx].canTracker = v; }));
             perms.appendChild(mkChk('👑 أدمن', u.isAdmin, function (v) { adminUsersDraft[idx].isAdmin = v; }));
             perms.appendChild(mkChk('نشط', u.status !== 'DISABLED', function (v) {
               adminUsersDraft[idx].status = v ? (u.hasPassword ? 'ACTIVE' : 'PENDING') : 'DISABLED';
@@ -3700,6 +3848,7 @@
               canFields: !!((document.getElementById('newUserCanFields') || {}).checked),
               canUnits: !!((document.getElementById('newUserCanUnits') || {}).checked),
               canSync: !!((document.getElementById('newUserCanSync') || {}).checked),
+              canTracker: !!((document.getElementById('newUserCanTracker') || {}).checked),
               isAdmin: !!((document.getElementById('newUserIsAdmin') || {}).checked)
             });
             document.getElementById('newUserEmail').value = '';
@@ -3925,6 +4074,19 @@
         { cat: 'wemix', orderGroup: 1, name: 'WE Mix 250', shortName: 'WE Mix 250', spec: '150GB منزلي + 3.5GB + 1,500 دق', preVat: '250 ج.م', incVat: '357.15 ج.م', code: 'Mix' },
         { cat: 'wemix', orderGroup: 1, name: 'WE Mix 355', shortName: 'WE Mix 355', spec: '190GB منزلي + 6GB + 2,000 دق', preVat: '355 ج.م', incVat: '507.15 ج.م', code: 'Mix' }
       ];
+
+      // Initialize Section 4 empPackages snapshot once PACKAGES_DATA is ready
+      (function initEmpPackagesLiveConfig() {
+        const defs = ensureDefaultEmpPackagesSnapshot();
+        if (defs.length > 0 && liveAppConfig && liveAppConfig.fields) {
+          const dk = (liveAppConfig.deletedKeys && Array.isArray(liveAppConfig.deletedKeys.empPackages)) ? liveAppConfig.deletedKeys.empPackages : [];
+          const rawSaved = _pendingRawEmpPackages !== null
+            ? _pendingRawEmpPackages
+            : (Array.isArray(liveAppConfig.fields.empPackages) && liveAppConfig.fields.empPackages.length > 0 ? liveAppConfig.fields.empPackages : null);
+          liveAppConfig.fields.empPackages = mergeFieldListsWithDefaults(rawSaved, defs, dk);
+          _pendingRawEmpPackages = null;
+        }
+      })();
 
       const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
       const STORAGE_KEY = 'we_unified_report_prefs_v2';
@@ -5439,9 +5601,9 @@
       })();
 
       function validateBeforeOutput() {
-        const rules = (liveAppConfig && liveAppConfig.rules) ? liveAppConfig.rules : { blockMismatch: true, requireCashbox: true, requireInventoryConfirm: true };
+        const rules = (liveAppConfig && liveAppConfig.rules) ? liveAppConfig.rules : { blockMismatch: true, requireCashbox: true, requireInventoryConfirm: true, enableDevicesTab: true, requireDevicesSerials: false };
         if (rules.blockMismatch !== false && !validateReconciliationBeforeOutput()) return false;
-        if (!validateDevicesBeforeOutput()) return false;
+        if (rules.enableDevicesTab !== false && rules.requireDevicesSerials === true && !validateDevicesBeforeOutput()) return false;
         if (rules.requireCashbox !== false && !validateEmpCashboxesBeforeOutput()) return false;
         const unconfirmed = (rules.requireInventoryConfirm !== false) ? getUnconfirmedInventoryFields() : [];
         if (unconfirmed.length === 0) {
@@ -5939,8 +6101,14 @@
       function classifyDetailLineBuckets(lineText) {
         const n = normalizeArabic(lineText);
         const buckets = [];
-        // Specific mobile sub-types & SIM swaps
-        if (/(طلبه|طلبة|student)/.test(n)) {
+        // Specific mobile sub-types & SIM swaps (check Swap E-SIM & E-SIM FIRST so "سوبر كيكس 52 (E-SIM)" or "خط طلبة (E-SIM)" counts as E-SIM + Mobile with 0 Zero!)
+        if (/(swap|استبدال).*(e-?sim|ايسيم)|(e-?sim|ايسيم).*(swap|استبدال)/.test(n)) {
+          buckets.push('swapEsim');
+        } else if (/swap|استبدال/.test(n)) {
+          buckets.push('swap');
+        } else if (/e-?sim|ايسيم/.test(n)) {
+          buckets.push('esim', 'mobile');
+        } else if (/(طلبه|طلبة|student)/.test(n)) {
           buckets.push('studentLines', 'mobile');
         } else if (/(تكافل|takaful)/.test(n)) {
           buckets.push('takafulLines', 'mobile');
@@ -5948,12 +6116,6 @@
           buckets.push('weAirLines', 'mobile');
         } else if (/\bmnp\b|تحويل/.test(n)) {
           buckets.push('mnp', 'mobile');
-        } else if (/(swap|استبدال).*(e-?sim|ايسيم)|(e-?sim|ايسيم).*(swap|استبدال)/.test(n)) {
-          buckets.push('swapEsim');
-        } else if (/swap|استبدال/.test(n)) {
-          buckets.push('swap');
-        } else if (/e-?sim|ايسيم/.test(n)) {
-          buckets.push('esim', 'mobile');
         } else if (/we\s*gold|جولد/.test(n)) {
           buckets.push('weGold', 'mobile');
         } else if (/wallet|محفظه/.test(n)) {
@@ -6467,12 +6629,68 @@
 
           const parsedItems = parseEmployeeDetailItems(emp.details);
 
-          if (emp.openCat) {
-            const quickExtras = QUICK_ONLY_ITEMS.filter(function (p) { return p.cat === emp.openCat; });
-            const pkgItems = PACKAGES_DATA.filter(function (p) { return p.cat === emp.openCat; });
-            const pkgs = emp.openCat === 'landline'
-              ? quickExtras.concat(pkgItems)
-              : pkgItems.concat(quickExtras);
+          if (emp.openCat === 'esim_picker') {
+            const pkgBox = document.createElement('div');
+            pkgBox.className = 'p-2.5 rounded-lg bg-emerald-50/60 border border-emerald-300 space-y-2';
+
+            const esimHdr = document.createElement('div');
+            esimHdr.className = 'flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-emerald-200';
+            esimHdr.innerHTML = '<span class="text-[11px] font-extrabold text-emerald-950">📱 اختر الباقة أو نوع الخط المنفّذ على E-SIM (يُحتسب E-SIM + إجمالي خطوط بدون خصم Zero):</span>';
+            pkgBox.appendChild(esimHdr);
+
+            const esimCatIds = [
+              { id: 'prepaid', label: 'Prepaid' },
+              { id: 'kix', label: 'كيكس' },
+              { id: 'tazbeet', label: 'تظبيط' },
+              { id: 'club', label: 'WE Club' },
+              { id: 'wemix', label: 'WE Mix' },
+              { id: 'wegold', label: 'WE Gold' },
+              { id: 'wegold_standalone', label: 'WE Gold Standalone' },
+              { id: 'special_lines', label: 'طلبة / تكافل / MNP' }
+            ];
+            if (!emp.esimSubCat) emp.esimSubCat = 'kix';
+
+            const subTabs = document.createElement('div');
+            subTabs.className = 'flex flex-wrap gap-1';
+            esimCatIds.forEach(function (sc) {
+              const sb = document.createElement('button');
+              sb.type = 'button';
+              const isAct = emp.esimSubCat === sc.id;
+              sb.className = isAct
+                ? 'px-2 py-1 rounded-md bg-emerald-700 text-white text-[11px] font-bold transition'
+                : 'px-2 py-1 rounded-md bg-white border border-emerald-200 hover:bg-emerald-100 text-emerald-900 text-[11px] font-semibold transition';
+              sb.textContent = sc.label;
+              sb.addEventListener('click', function () {
+                emp.esimSubCat = sc.id;
+                renderEmployees();
+              });
+              subTabs.appendChild(sb);
+            });
+            pkgBox.appendChild(subTabs);
+
+            const esimPkgs = getLiveEmpPackagesForCategory(emp.esimSubCat);
+            const chipsWrap = document.createElement('div');
+            chipsWrap.className = 'flex flex-wrap gap-1.5';
+            esimPkgs.forEach(function (p) {
+              const pBtn = document.createElement('button');
+              pBtn.type = 'button';
+              pBtn.className = 'px-2.5 py-1 rounded-md bg-white border border-emerald-300 hover:bg-emerald-700 hover:text-white text-emerald-950 text-[11px] font-bold transition';
+              pBtn.textContent = '+ ' + p.shortName + ' (E-SIM)';
+              pBtn.addEventListener('click', function () {
+                appendPackageToEmployee(emp.id, p.shortName + ' (E-SIM)');
+              });
+              chipsWrap.appendChild(pBtn);
+            });
+            if (esimPkgs.length === 0) {
+              const emptyE = document.createElement('div');
+              emptyE.className = 'text-[11px] text-slate-500';
+              emptyE.textContent = 'لا توجد باقات مفعّلة في هذا التصنيف.';
+              chipsWrap.appendChild(emptyE);
+            }
+            pkgBox.appendChild(chipsWrap);
+            pickerWrap.appendChild(pkgBox);
+          } else if (emp.openCat) {
+            const pkgs = getLiveEmpPackagesForCategory(emp.openCat);
             const pkgBox = document.createElement('div');
             pkgBox.className = 'p-2 rounded-lg bg-white border border-purple-200 space-y-2';
 
@@ -6908,7 +7126,8 @@
         btnR.className = (isReport ? 'tab-btn-active' : 'tab-btn-idle') + ' px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition';
         btnP.className = (isPackages ? 'tab-btn-active' : 'tab-btn-idle') + ' px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition';
         if (btnD) {
-          btnD.className = (isDevices ? 'tab-btn-active' : 'tab-btn-idle') + ' px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5';
+          const devEnabled = !(liveAppConfig && liveAppConfig.rules && liveAppConfig.rules.enableDevicesTab === false);
+          btnD.className = (isDevices ? 'tab-btn-active' : 'tab-btn-idle') + ' px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5' + (devEnabled ? '' : ' hidden');
         }
         if (btnT && !btnT.classList.contains('hidden')) {
           btnT.className = (isTracker ? 'tab-btn-active' : 'tab-btn-idle') + ' px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-300/40 text-[11px] sm:text-xs font-bold transition whitespace-nowrap';
@@ -7625,13 +7844,33 @@
           }
         } catch (_) {}
 
+        const ADMIN_TAB_TITLES = {
+          sync: '🧹 التفريغ والربط',
+          fields: '🎛️ الحقول والإعدادات',
+          units: '🚐 الوحدات',
+          users: '👥 المستخدمون'
+        };
+        const btnAdminMenuToggle = document.getElementById('btnAdminMenuToggle');
+        const adminMenuDrawer = document.getElementById('adminMenuDrawer');
+        const adminActiveTabTitle = document.getElementById('adminActiveTabTitle');
+        if (btnAdminMenuToggle && adminMenuDrawer) {
+          btnAdminMenuToggle.addEventListener('click', function () {
+            adminMenuDrawer.classList.toggle('hidden');
+          });
+        }
+
         document.querySelectorAll('.admin-tab-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const tab = btn.getAttribute('data-admin-tab');
             document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
               const active = b.getAttribute('data-admin-tab') === tab;
-              b.className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold ' + (active ? 'bg-white text-purple-900 shadow-xs' : 'text-slate-600 hover:text-slate-900');
+              const isHidden = b.classList.contains('hidden');
+              b.className = 'admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs transition flex items-center justify-between ' +
+                (active ? 'font-extrabold bg-purple-50 text-purple-900 border border-purple-200' : 'font-bold text-slate-700 hover:bg-slate-50') +
+                (isHidden ? ' hidden' : '');
             });
+            if (adminActiveTabTitle) adminActiveTabTitle.textContent = ADMIN_TAB_TITLES[tab] || tab;
+            if (adminMenuDrawer) adminMenuDrawer.classList.add('hidden');
             document.getElementById('adminPaneSync').classList.toggle('hidden', tab !== 'sync');
             const fieldsPane = document.getElementById('adminPaneFields');
             if (fieldsPane) fieldsPane.classList.toggle('hidden', tab !== 'fields');
@@ -7643,9 +7882,31 @@
           });
         });
 
-        // Dynamic Fields & Rules Control Panel Editor (v4.6)
+        // Dynamic Fields & Rules Control Panel Editor (v4.8)
         let cfgDraft = null;
         let activeCfgSec = 'sales';
+        let activeEmpPkgCat = 'kix';
+
+        function populateEmpPkgCatSelect() {
+          const sel = document.getElementById('cfgEmpPkgCatSelect');
+          if (!sel) return;
+          if (sel.options.length > 0) {
+            sel.value = activeEmpPkgCat;
+            return;
+          }
+          QUICK_CATEGORIES.forEach(function (c) {
+            if (c.directItem || c.id === 'esim_picker') return;
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.label;
+            sel.appendChild(opt);
+          });
+          sel.value = activeEmpPkgCat;
+          sel.addEventListener('change', function () {
+            activeEmpPkgCat = sel.value || 'kix';
+            renderCfgFieldsList();
+          });
+        }
 
         function setAdminFieldsStatus(msg, isErr) {
           const el = document.getElementById('adminFieldsStatusMsg');
@@ -7663,13 +7924,20 @@
           const parentSel = document.getElementById('cfgNewFieldParent');
           const addWrap = document.getElementById('cfgAddFieldWrap');
           const addInp = document.getElementById('cfgNewFieldLabel');
+          const empFilterBar = document.getElementById('cfgEmpPkgFilterBar');
           if (!listEl || !cfgDraft) return;
           if (parentSel) parentSel.classList.toggle('hidden', activeCfgSec !== 'sales');
+          if (empFilterBar) empFilterBar.classList.toggle('hidden', activeCfgSec !== 'empPackages');
           if (addWrap) addWrap.classList.toggle('hidden', activeCfgSec === 'amounts');
+          if (activeCfgSec === 'empPackages') populateEmpPkgCatSelect();
           if (addInp) {
-            addInp.placeholder = activeCfgSec === 'smartNotes'
-              ? 'اكتب السؤال الجديد (مثال: هل تم تسليم جهاز الفيزا؟)...'
-              : 'اسم الحقل الجديد (مثال: راوتر 5G جديد)...';
+            if (activeCfgSec === 'smartNotes') {
+              addInp.placeholder = 'اكتب السؤال الجديد (مثال: هل تم تسليم جهاز الفيزا؟)...';
+            } else if (activeCfgSec === 'empPackages') {
+              addInp.placeholder = 'اسم الباقة الجديدة داخل هذا التصنيف (مثال: سوبر كيكس 35)...';
+            } else {
+              addInp.placeholder = 'اسم الحقل الجديد (مثال: راوتر 5G جديد)...';
+            }
           }
 
           document.querySelectorAll('.cfg-sec-btn').forEach(function (b) {
@@ -7679,11 +7947,32 @@
               : 'cfg-sec-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-purple-900 transition';
           });
 
-          const arr = cfgDraft.fields[activeCfgSec] || [];
+          if (!cfgDraft.deletedKeys) cfgDraft.deletedKeys = emptyDeletedKeysMap();
+          if (!Array.isArray(cfgDraft.deletedKeys[activeCfgSec])) cfgDraft.deletedKeys[activeCfgSec] = [];
+          const fullArr = cfgDraft.fields[activeCfgSec] || [];
+
+          const viewEntries = [];
+          fullArr.forEach(function (item, realIdx) {
+            if (activeCfgSec === 'empPackages' && item.cat !== activeEmpPkgCat) return;
+            viewEntries.push({ item: item, realIdx: realIdx });
+          });
+
           listEl.innerHTML = '';
-          arr.forEach(function (item, idx) {
+          if (viewEntries.length === 0) {
+            listEl.innerHTML = '<div class="rounded-xl bg-white border border-slate-200 p-4 text-center text-xs text-slate-400 font-semibold">لا توجد عناصر في هذا القسم — يمكنك الإضافة من الأسفل أو استعادة الافتراضي.</div>';
+            return;
+          }
+
+          viewEntries.forEach(function (entry, vIdx) {
+            const item = entry.item;
+            const realIdx = entry.realIdx;
             const row = document.createElement('div');
-            row.className = 'flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-2.5 py-1.5';
+            row.className = activeCfgSec === 'smartNotes'
+              ? 'rounded-xl bg-white border border-slate-200 px-2.5 py-2 space-y-1.5'
+              : 'flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-2.5 py-1.5';
+
+            const topLine = activeCfgSec === 'smartNotes' ? document.createElement('div') : row;
+            if (activeCfgSec === 'smartNotes') topLine.className = 'flex items-center gap-2';
 
             const chk = document.createElement('input');
             chk.type = 'checkbox';
@@ -7713,11 +8002,12 @@
             upBtn.type = 'button';
             upBtn.textContent = '↑';
             upBtn.title = 'تحريك لأعلى';
-            upBtn.disabled = idx === 0;
+            upBtn.disabled = vIdx === 0;
             upBtn.className = 'w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 text-xs font-black flex items-center justify-center shrink-0';
             upBtn.addEventListener('click', function () {
-              if (idx <= 0) return;
-              const tmp = arr[idx - 1]; arr[idx - 1] = arr[idx]; arr[idx] = tmp;
+              if (vIdx <= 0) return;
+              const prevReal = viewEntries[vIdx - 1].realIdx;
+              const tmp = fullArr[prevReal]; fullArr[prevReal] = fullArr[realIdx]; fullArr[realIdx] = tmp;
               renderCfgFieldsList();
             });
 
@@ -7725,48 +8015,88 @@
             dnBtn.type = 'button';
             dnBtn.textContent = '↓';
             dnBtn.title = 'تحريك لأسفل';
-            dnBtn.disabled = idx === arr.length - 1;
+            dnBtn.disabled = vIdx === viewEntries.length - 1;
             dnBtn.className = 'w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 text-xs font-black flex items-center justify-center shrink-0';
             dnBtn.addEventListener('click', function () {
-              if (idx >= arr.length - 1) return;
-              const tmp = arr[idx + 1]; arr[idx + 1] = arr[idx]; arr[idx] = tmp;
+              if (vIdx >= viewEntries.length - 1) return;
+              const nextReal = viewEntries[vIdx + 1].realIdx;
+              const tmp = fullArr[nextReal]; fullArr[nextReal] = fullArr[realIdx]; fullArr[realIdx] = tmp;
               renderCfgFieldsList();
             });
 
-            row.appendChild(chk);
-            row.appendChild(inp);
-            row.appendChild(badge);
-            row.appendChild(upBtn);
-            row.appendChild(dnBtn);
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.textContent = '🗑️';
+            delBtn.title = 'حذف الحقل';
+            delBtn.className = 'w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs flex items-center justify-center shrink-0';
+            delBtn.addEventListener('click', function () {
+              const nm = (activeCfgSec === 'smartNotes' ? (item.question || item.label) : item.label) || item.key;
+              if (!item.isCustom && !confirm('حذف الحقل الأساسي «' + nm + '»؟ (يمكنك إرجاعه في أي وقت من «استعادة الافتراضي»)')) return;
+              if (item.key && cfgDraft.deletedKeys[activeCfgSec].indexOf(item.key) === -1) {
+                cfgDraft.deletedKeys[activeCfgSec].push(item.key);
+              }
+              fullArr.splice(realIdx, 1);
+              renderCfgFieldsList();
+            });
 
-            if (item.isCustom) {
-              const delBtn = document.createElement('button');
-              delBtn.type = 'button';
-              delBtn.textContent = '🗑️';
-              delBtn.title = 'حذف الحقل المضاف';
-              delBtn.className = 'w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs flex items-center justify-center shrink-0';
-              delBtn.addEventListener('click', function () {
-                arr.splice(idx, 1);
-                renderCfgFieldsList();
-              });
-              row.appendChild(delBtn);
+            topLine.appendChild(chk);
+            topLine.appendChild(inp);
+            topLine.appendChild(badge);
+            topLine.appendChild(upBtn);
+            topLine.appendChild(dnBtn);
+            topLine.appendChild(delBtn);
+
+            if (activeCfgSec === 'smartNotes') {
+              row.appendChild(topLine);
+              const subRow = document.createElement('div');
+              subRow.className = 'grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-6';
+              const yesInp = document.createElement('input');
+              yesInp.type = 'text';
+              yesInp.value = item.yesText || '';
+              yesInp.placeholder = 'النص عند اختيار (نعم)...';
+              yesInp.className = 'rounded-lg border border-emerald-200 bg-emerald-50/40 px-2 py-1 text-[11px] font-semibold text-emerald-950 focus:outline-none focus:ring-1 focus:ring-emerald-500';
+              yesInp.addEventListener('input', function () { item.yesText = yesInp.value; });
+
+              const noInp = document.createElement('input');
+              noInp.type = 'text';
+              noInp.value = item.noText || '';
+              noInp.placeholder = 'النص عند اختيار (لا)...';
+              noInp.className = 'rounded-lg border border-rose-200 bg-rose-50/40 px-2 py-1 text-[11px] font-semibold text-rose-950 focus:outline-none focus:ring-1 focus:ring-rose-500';
+              noInp.addEventListener('input', function () { item.noText = noInp.value; });
+
+              subRow.appendChild(yesInp);
+              subRow.appendChild(noInp);
+              row.appendChild(subRow);
             }
+
             listEl.appendChild(row);
           });
         }
 
         function openFieldsControlEditor() {
+          ensureDefaultEmpPackagesSnapshot();
           cfgDraft = JSON.parse(JSON.stringify(liveAppConfig));
+          if (!cfgDraft.deletedKeys) cfgDraft.deletedKeys = emptyDeletedKeysMap();
+          if (!Array.isArray(cfgDraft.fields.empPackages) || (cfgDraft.fields.empPackages.length === 0 && (cfgDraft.deletedKeys.empPackages || []).length === 0)) {
+            cfgDraft.fields.empPackages = ensureDefaultEmpPackagesSnapshot().map(function (p) { return Object.assign({}, p); });
+          }
+          if (!Array.isArray(cfgDraft.fields.smartNotes) || (cfgDraft.fields.smartNotes.length === 0 && (cfgDraft.deletedKeys.smartNotes || []).length === 0)) {
+            cfgDraft.fields.smartNotes = (DEFAULT_SMART_NOTES_SNAPSHOT || SMART_NOTES_QUESTIONS).map(function (q) { return Object.assign({ visible: true, label: q.question }, q); });
+          }
           const titleInp = document.getElementById('cfgAppTitleInput');
           const annInp = document.getElementById('cfgAnnouncementInput');
           const rMis = document.getElementById('cfgRuleBlockMismatch');
           const rCb = document.getElementById('cfgRuleRequireCashbox');
           const rInv = document.getElementById('cfgRuleRequireInv');
+          const rDevTab = document.getElementById('cfgRuleEnableDevicesTab');
+          const rDevSer = document.getElementById('cfgRuleRequireDevicesSerials');
           if (titleInp) titleInp.value = cfgDraft.appTitle || DEFAULT_APP_TITLE;
           if (annInp) annInp.value = cfgDraft.announcement || '';
           if (rMis) rMis.checked = cfgDraft.rules.blockMismatch !== false;
           if (rCb) rCb.checked = cfgDraft.rules.requireCashbox !== false;
           if (rInv) rInv.checked = cfgDraft.rules.requireInventoryConfirm !== false;
+          if (rDevTab) rDevTab.checked = cfgDraft.rules.enableDevicesTab !== false;
+          if (rDevSer) rDevSer.checked = cfgDraft.rules.requireDevicesSerials === true;
           setAdminFieldsStatus('', false);
           renderCfgFieldsList();
         }
@@ -7787,13 +8117,21 @@
             const lbl = String(inp ? inp.value : '').trim();
             if (!lbl) { setAdminFieldsStatus('⚠️ اكتب اسم الحقل الجديد أولاً.', true); return; }
             const key = 'custom_' + Date.now().toString(36);
-            const entry = (activeCfgSec === 'smartNotes')
-              ? { key: key, question: lbl, label: lbl, yesLabel: 'نعم', noLabel: 'لا', yesText: lbl + ': نعم', noText: lbl + ': لا', preferred: 'yes', visible: true, isCustom: true }
-              : { key: key, label: lbl, visible: true, isCustom: true };
+            let entry;
+            if (activeCfgSec === 'smartNotes') {
+              entry = { key: key, question: lbl, label: lbl, yesLabel: 'نعم', noLabel: 'لا', yesText: lbl + ': نعم', noText: lbl + ': لا', preferred: 'yes', visible: true, isCustom: true };
+            } else if (activeCfgSec === 'empPackages') {
+              const catObj = QUICK_CATEGORIES.find(function (c) { return c.id === activeEmpPkgCat; });
+              const og = catObj && catObj.group === 'internet' ? 2 : (catObj && catObj.group === 'other' ? 3 : 1);
+              entry = { key: key, cat: activeEmpPkgCat, label: lbl, orderGroup: og, visible: true, isCustom: true };
+            } else {
+              entry = { key: key, label: lbl, visible: true, isCustom: true };
+            }
             if (activeCfgSec === 'sales' && pSel && pSel.value) {
               entry.parent = pSel.value;
               entry.tagText = pSel.value === 'internetTotal' ? '↑ الإنترنت' : '↑ الخطوط';
             }
+            if (!Array.isArray(cfgDraft.fields[activeCfgSec])) cfgDraft.fields[activeCfgSec] = [];
             cfgDraft.fields[activeCfgSec].push(entry);
             if (inp) inp.value = '';
             setAdminFieldsStatus('✅ تمت إضافة «' + lbl + '» — اضغط «حفظ ونشر الإعدادات لايف» لتفعيله للجميع.', false);
@@ -7808,13 +8146,21 @@
             cfgDraft = {
               appTitle: DEFAULT_APP_TITLE,
               announcement: '',
-              rules: { blockMismatch: true, requireCashbox: true, requireInventoryConfirm: true },
+              rules: {
+                blockMismatch: true,
+                requireCashbox: true,
+                requireInventoryConfirm: true,
+                enableDevicesTab: true,
+                requireDevicesSerials: false
+              },
+              deletedKeys: emptyDeletedKeysMap(),
               fields: {
                 sales: DEFAULT_SALES_FIELDS.map(function (f) { return Object.assign({}, f); }),
                 devices: DEFAULT_DEVICE_FIELDS.map(function (f) { return Object.assign({}, f); }),
                 amounts: DEFAULT_AMOUNT_FIELDS.map(function (f) { return Object.assign({}, f); }),
+                empPackages: ensureDefaultEmpPackagesSnapshot().map(function (p) { return Object.assign({}, p); }),
                 inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); }),
-                smartNotes: (DEFAULT_SMART_NOTES_SNAPSHOT || SMART_NOTES_QUESTIONS).map(function (q) { return Object.assign({ visible: true }, q); })
+                smartNotes: (DEFAULT_SMART_NOTES_SNAPSHOT || SMART_NOTES_QUESTIONS).map(function (q) { return Object.assign({ visible: true, label: q.question }, q); })
               }
             };
             const titleInp = document.getElementById('cfgAppTitleInput');
@@ -7824,6 +8170,10 @@
             document.getElementById('cfgRuleBlockMismatch').checked = true;
             document.getElementById('cfgRuleRequireCashbox').checked = true;
             document.getElementById('cfgRuleRequireInv').checked = true;
+            const rDevTab = document.getElementById('cfgRuleEnableDevicesTab');
+            const rDevSer = document.getElementById('cfgRuleRequireDevicesSerials');
+            if (rDevTab) rDevTab.checked = true;
+            if (rDevSer) rDevSer.checked = false;
             renderCfgFieldsList();
             setAdminFieldsStatus('تم تجهيز الإعدادات الافتراضية — اضغط «حفظ ونشر الإعدادات لايف» لتأكيدها.', false);
           });
@@ -7840,7 +8190,9 @@
             cfgDraft.rules = {
               blockMismatch: Boolean(document.getElementById('cfgRuleBlockMismatch').checked),
               requireCashbox: Boolean(document.getElementById('cfgRuleRequireCashbox').checked),
-              requireInventoryConfirm: Boolean(document.getElementById('cfgRuleRequireInv').checked)
+              requireInventoryConfirm: Boolean(document.getElementById('cfgRuleRequireInv').checked),
+              enableDevicesTab: Boolean((document.getElementById('cfgRuleEnableDevicesTab') || { checked: true }).checked),
+              requireDevicesSerials: Boolean((document.getElementById('cfgRuleRequireDevicesSerials') || { checked: false }).checked)
             };
 
             const url = getAppsScriptUrl();
