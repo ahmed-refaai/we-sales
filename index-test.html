@@ -4410,29 +4410,33 @@
               if (res && res.ok) {
                 adminUsersDraft = Array.isArray(res.users) ? res.users : adminUsersDraft;
                 authRequiredFlag = (res.authRequired !== false);
-                if (currentAuthUser && currentAuthUser.email) {
-                  const meEmail = String(currentAuthUser.email).trim().toLowerCase();
-                  const updatedMe = adminUsersDraft.find(function (row) {
-                    return row && String(row.email || '').trim().toLowerCase() === meEmail;
-                  });
-                  if (updatedMe) {
-                    currentAuthUser = Object.assign({}, currentAuthUser, {
-                      canDevices: !!updatedMe.canDevices,
-                      canCatalog: !!updatedMe.canCatalog,
-                      canTracker: !!updatedMe.canTracker,
-                      allowedSheets: String(updatedMe.allowedSheets || '').trim(),
-                      canFields: !!updatedMe.canFields,
-                      canUnits: !!updatedMe.canUnits,
-                      isAdmin: !!updatedMe.isAdmin,
-                      role: updatedMe.role || currentAuthUser.role || 'agent',
-                      sector: updatedMe.sector !== undefined ? updatedMe.sector : currentAuthUser.sector,
-                      assignedUnits: updatedMe.assignedUnits !== undefined ? updatedMe.assignedUnits : currentAuthUser.assignedUnits,
-                      nickname: updatedMe.nickname !== undefined ? updatedMe.nickname : currentAuthUser.nickname,
-                      title: updatedMe.title !== undefined ? updatedMe.title : currentAuthUser.title
+                try {
+                  const curU = window.currentAuthUser;
+                  if (curU && curU.email) {
+                    const meEmail = String(curU.email).trim().toLowerCase();
+                    const updatedMe = adminUsersDraft.find(function (row) {
+                      return row && String(row.email || '').trim().toLowerCase() === meEmail;
                     });
-                    saveAuthSession(currentAuthUser);
+                    if (updatedMe) {
+                      const nextU = Object.assign({}, curU, {
+                        canDevices: !!updatedMe.canDevices,
+                        canCatalog: !!updatedMe.canCatalog,
+                        canTracker: !!updatedMe.canTracker,
+                        allowedSheets: String(updatedMe.allowedSheets || '').trim(),
+                        canFields: !!updatedMe.canFields,
+                        canUnits: !!updatedMe.canUnits,
+                        isAdmin: !!updatedMe.isAdmin,
+                        role: updatedMe.role || curU.role || 'agent',
+                        sector: updatedMe.sector !== undefined ? updatedMe.sector : curU.sector,
+                        assignedUnits: updatedMe.assignedUnits !== undefined ? updatedMe.assignedUnits : curU.assignedUnits,
+                        nickname: updatedMe.nickname !== undefined ? updatedMe.nickname : curU.nickname,
+                        title: updatedMe.title !== undefined ? updatedMe.title : curU.title
+                      });
+                      window.currentAuthUser = nextU;
+                      if (typeof saveSession === 'function') saveSession(nextU, true);
+                    }
                   }
-                }
+                } catch (_) {}
                 renderAdminUsersList();
                 renderAuthState();
                 setUsersStatus(res.message || 'تم الحفظ بنجاح ✓', false);
