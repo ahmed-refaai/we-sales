@@ -408,9 +408,12 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
-              <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <label for="unitSelect" class="block text-xs font-semibold text-slate-600">القطاع والوحدة المتنقلة</label>
-                <span id="liveUnitsBadge" class="hidden text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"></span>
+                <div class="flex items-center gap-1.5">
+                  <a id="btnOpenActiveSectorSheet" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 text-[10px] font-extrabold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2.5 py-0.5 rounded-full transition">📊 فتح شيت القطاع ↗</a>
+                  <span id="liveUnitsBadge" class="hidden text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"></span>
+                </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <select id="unitSectorFilter" aria-label="اختر القطاع" class="w-full rounded-xl border border-purple-300 bg-purple-50/40 px-3 py-2.5 text-xs sm:text-sm font-bold text-purple-950 focus:outline-none focus:ring-2 focus:ring-purple-500">
@@ -1436,6 +1439,33 @@
           <button id="btnAuthQuickForgot" type="button" class="w-full py-1.5 rounded-xl text-slate-500 hover:text-purple-700 text-xs font-bold transition">🔑 Forgot password?</button>
         </div>
 
+        <!-- STEP 1B: Request Access Form for Unregistered @te.eg Employees (4 Fields Only) -->
+        <div id="authStepRequestAccess" class="hidden space-y-2.5" dir="rtl">
+          <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-950 font-bold">
+            هذا الحساب غير مسجل بالقائمة بعد — املأ بياناتك الرسمية لإرسال طلب إضافة للمشرف وسيصلك إيميل فور التفعيل:
+          </div>
+          <div>
+            <label for="reqAccEmail" class="block text-[11px] font-bold text-slate-700 mb-1">البريد الإلكتروني الرسمي (@te.eg إجباري) <span class="text-rose-600">*</span></label>
+            <input id="reqAccEmail" type="email" dir="ltr" placeholder="name@te.eg" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-left font-mono focus:outline-none focus:ring-2 focus:ring-purple-600" />
+          </div>
+          <div>
+            <label for="reqAccName" class="block text-[11px] font-bold text-slate-700 mb-1">الاسم بالكامل <span class="text-rose-600">*</span></label>
+            <input id="reqAccName" type="text" placeholder="اكتب اسمك الرباعي..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-600" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="reqAccEmpCode" class="block text-[11px] font-bold text-slate-700 mb-1">رقم العامل <span class="text-rose-600">*</span></label>
+              <input id="reqAccEmpCode" type="text" inputmode="numeric" dir="ltr" placeholder="113976" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono text-center focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            </div>
+            <div>
+              <label for="reqAccTitle" class="block text-[11px] font-bold text-slate-700 mb-1">المسمى الوظيفي <span class="text-rose-600">*</span></label>
+              <input id="reqAccTitle" type="text" placeholder="مثال: أخصائي مبيعات" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            </div>
+          </div>
+          <button id="btnSubmitRequestAccess" type="button" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold shadow-sm transition">📨 إرسال طلب الإضافة</button>
+          <button id="btnBackFromRequestAccess" type="button" class="w-full py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">← رجوع</button>
+        </div>
+
         <!-- STEP 2A: Returning User (Password Only — NO OTP!) -->
         <div id="authStepPassword" class="hidden space-y-3.5">
           <div class="rounded-2xl bg-purple-50 border border-purple-200 px-4 py-3 text-xs text-purple-950 flex items-center justify-between gap-2">
@@ -1864,6 +1894,18 @@
             </label>
           </div>
 
+          <!-- Pending Registration Requests Queue -->
+          <div id="adminPendingRequestsCard" class="hidden rounded-xl border-2 border-amber-300 bg-amber-50/80 p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-amber-950 flex items-center gap-1.5">
+                <span>🔔 طلبات إضافة حسابات جديدة معلّقة</span>
+                <span id="adminPendingCountBadge" class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black">0</span>
+              </div>
+              <span class="text-[10px] font-bold text-amber-800">راجع البيانات واضغط موافقة لإرسال إيميل التفعيل</span>
+            </div>
+            <div id="adminPendingRequestsList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+          </div>
+
           <!-- Quick Add User -->
           <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2 text-xs">
             <div class="font-bold text-slate-700">+ إضافة موظف جديد للقائمة المسموح بها (@te.eg فقط)</div>
@@ -1905,6 +1947,26 @@
           <button id="btnLogoutAdmin" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">قفل لوحة المشرف</button>
           <button id="btnCancelAdmin" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">إغلاق</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centralized Sheet Links Directory Modal -->
+  <div id="sheetLinksModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-purple-200 w-full max-w-lg overflow-hidden">
+      <div class="bg-gradient-to-l from-purple-900 to-purple-700 px-5 py-3.5 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔗</span>
+          <div>
+            <h3 class="text-sm font-black">روابط شيتات المنظومة</h3>
+            <p class="text-[11px] text-purple-100">تظهر الروابط المصرح بها لحسابك فقط</p>
+          </div>
+        </div>
+        <button id="btnCloseSheetLinksModal" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+      <div id="sheetLinksModalBody" class="p-4 space-y-2.5 max-h-[70vh] overflow-y-auto"></div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button id="btnCloseSheetLinksFooter" type="button" class="px-4 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">إغلاق</button>
       </div>
     </div>
   </div>
@@ -3094,9 +3156,56 @@
         }
         if (btnFallbackEmp) btnFallbackEmp.addEventListener('click', function () { setVerifyMethod('empcode'); if (empCodeInp) empCodeInp.focus(); });
         if (btnBackOtp) btnBackOtp.addEventListener('click', function () { setVerifyMethod('otp'); if (otpInp) otpInp.focus(); });
+        const btnBackReqAcc = document.getElementById('btnBackFromRequestAccess');
+        const btnSubmitReqAcc = document.getElementById('btnSubmitRequestAccess');
+        if (btnBackReqAcc) {
+          btnBackReqAcc.addEventListener('click', function () {
+            setAuthMsg('', '');
+            showAuthStep('email');
+          });
+        }
+        if (btnSubmitReqAcc) {
+          btnSubmitReqAcc.addEventListener('click', function () {
+            const url = getAppsScriptUrl();
+            const em = String((document.getElementById('reqAccEmail') || {}).value || '').trim().toLowerCase();
+            const nm = String((document.getElementById('reqAccName') || {}).value || '').trim();
+            const cd = sanitizeDigitsOnly((document.getElementById('reqAccEmpCode') || {}).value || '');
+            const tt = String((document.getElementById('reqAccTitle') || {}).value || '').trim();
+            setAuthMsg('', '');
+            if (!em || em.indexOf('@') === -1 || !/^[a-z0-9._%+-]+@te\.eg$/.test(em)) {
+              setAuthMsg('يجب إدخال البريد الإلكتروني الرسمي للشركة كاملاً وينتهي بـ @te.eg', '');
+              return;
+            }
+            if (!nm || nm.length < 3) { setAuthMsg('يرجى كتابة الاسم بالكامل.', ''); return; }
+            if (!cd) { setAuthMsg('يرجى كتابة رقم العامل.', ''); return; }
+            if (!tt) { setAuthMsg('يرجى كتابة المسمى الوظيفي.', ''); return; }
+            btnSubmitReqAcc.disabled = true;
+            btnSubmitReqAcc.textContent = 'جاري إرسال الطلب...';
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'authRequestAccess', email: em, name: nm, empCode: cd, title: tt })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              btnSubmitReqAcc.disabled = false;
+              btnSubmitReqAcc.textContent = '📨 إرسال طلب الإضافة';
+              if (res && res.ok) {
+                showAuthStep('email');
+                setAuthMsg('', res.message || 'تم إرسال طلب الإضافة بنجاح ✓ سيصلك إيميل فور تفعيل حسابك.');
+              } else {
+                setAuthMsg((res && res.error) ? res.error : 'تعذر إرسال الطلب.', '');
+              }
+            }).catch(function () {
+              btnSubmitReqAcc.disabled = false;
+              btnSubmitReqAcc.textContent = '📨 إرسال طلب الإضافة';
+              setAuthMsg('تعذر الاتصال بالسيرفر.', '');
+            });
+          });
+        }
 
+        const stepReqAcc = document.getElementById('authStepRequestAccess');
         function showAuthStep(step) {
           if (stepEmail) stepEmail.classList.toggle('hidden', step !== 'email');
+          if (stepReqAcc) stepReqAcc.classList.toggle('hidden', step !== 'request');
           if (stepPwd) stepPwd.classList.toggle('hidden', step !== 'password');
           if (stepOtp) stepOtp.classList.toggle('hidden', step !== 'otp');
         }
@@ -3287,6 +3396,20 @@
                 });
                 badgesEl.appendChild(bS);
               }
+              // 🔗 روابط الشيتات (تظهر للأدمن بكل الروابط، أو للمستخدم حسب allowedSheets المحددة له)
+              const allowedList = (typeof getUserAllowedSheetItems === 'function') ? getUserAllowedSheetItems(u) : [];
+              if (allowedList.length > 0) {
+                adminCount++;
+                const bLinks = document.createElement('button');
+                bLinks.type = 'button';
+                bLinks.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
+                bLinks.innerHTML = '<span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center text-sm shrink-0">🔗</span><span>روابط الشيتات (' + allowedList.length + ')</span>';
+                bLinks.addEventListener('click', function () {
+                  closeProfileMenu();
+                  if (typeof window.openSheetLinksModal === 'function') window.openSheetLinksModal();
+                });
+                badgesEl.appendChild(bLinks);
+              }
               if (adminSec) adminSec.classList.toggle('hidden', adminCount === 0);
             }
           } else {
@@ -3452,6 +3575,21 @@
               btnContinue.disabled = false;
               btnContinue.textContent = 'Verify Account';
               if (!res || !res.ok) {
+                if (res && res.notRegistered) {
+                  const reqEm = document.getElementById('reqAccEmail');
+                  const reqNm = document.getElementById('reqAccName');
+                  const reqCd = document.getElementById('reqAccEmpCode');
+                  const reqTt = document.getElementById('reqAccTitle');
+                  const suggested = res.suggestedEmail || (rawId.indexOf('@') === -1 ? (rawId + '@te.eg') : rawId);
+                  if (reqEm) reqEm.value = suggested;
+                  if (reqNm) reqNm.value = '';
+                  if (reqCd) reqCd.value = '';
+                  if (reqTt) reqTt.value = '';
+                  setAuthMsg('', '');
+                  showAuthStep('request');
+                  if (reqNm) setTimeout(function () { reqNm.focus(); }, 60);
+                  return;
+                }
                 setAuthMsg((res && res.error) ? res.error : 'هذا اليوزر غير مسجل في القائمة.', '');
                 return;
               }
@@ -4089,9 +4227,45 @@
             roleGrid.appendChild(unitsInp);
             roleRow.appendChild(roleGrid);
 
+            // 🔗 صلاحية روابط الشيتات لكل مستخدم
+            const sheetsRow = document.createElement('div');
+            sheetsRow.className = 'rounded-xl border border-slate-200 bg-slate-50/90 px-2.5 py-1.5 flex flex-wrap items-center gap-2 text-[10px]';
+            const shLbl = document.createElement('span');
+            shLbl.className = 'font-black text-purple-900';
+            shLbl.textContent = '🔗 الشيتات المسموحة:';
+            sheetsRow.appendChild(shLbl);
+            const curSet = {};
+            String(u.allowedSheets || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (k) { curSet[k] = true; });
+            [
+              ['master', 'الماستر'],
+              ['stock', 'المتبقي'],
+              ['agents', 'التجميعة'],
+              ['cairo', 'القاهرة'],
+              ['delta', 'الدلتا'],
+              ['upper', 'الصعيد']
+            ].forEach(function (pair) {
+              const lbl = document.createElement('label');
+              lbl.className = 'inline-flex items-center gap-1 cursor-pointer font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2 py-0.5 hover:border-purple-300';
+              const cb = document.createElement('input');
+              cb.type = 'checkbox';
+              cb.className = 'accent-purple-700';
+              cb.checked = !!curSet[pair[0]];
+              cb.addEventListener('change', function () {
+                if (cb.checked) curSet[pair[0]] = true;
+                else delete curSet[pair[0]];
+                u.allowedSheets = Object.keys(curSet).join(',');
+              });
+              const sp = document.createElement('span');
+              sp.textContent = pair[1];
+              lbl.appendChild(cb);
+              lbl.appendChild(sp);
+              sheetsRow.appendChild(lbl);
+            });
+
             row.appendChild(top);
             row.appendChild(metaRow);
             row.appendChild(roleRow);
+            row.appendChild(sheetsRow);
             row.appendChild(perms);
             usersListWrap.appendChild(row);
           });
@@ -4117,6 +4291,9 @@
               adminUsersDraft = Array.isArray(res.users) ? res.users : [];
               if (authReqToggle) authReqToggle.checked = (res.authRequired !== false);
               renderAdminUsersList();
+              if (typeof renderAdminPendingRequests === 'function') {
+                renderAdminPendingRequests(Array.isArray(res.pendingRequests) ? res.pendingRequests : []);
+              }
               setUsersStatus('', false);
             } else {
               setUsersStatus((res && res.error) ? res.error : 'تعذر تحميل المستخدمين.', true);
@@ -4243,6 +4420,7 @@
                       canDevices: !!updatedMe.canDevices,
                       canCatalog: !!updatedMe.canCatalog,
                       canTracker: !!updatedMe.canTracker,
+                      allowedSheets: String(updatedMe.allowedSheets || '').trim(),
                       canFields: !!updatedMe.canFields,
                       canUnits: !!updatedMe.canUnits,
                       isAdmin: !!updatedMe.isAdmin,
@@ -10744,7 +10922,239 @@
           a.click();
         });
       }
-    })();
+    
+      // =========================================================================
+      // Centralized Sheet Links Directory + Auto Sector Sheet + Pending Requests
+      // =========================================================================
+      const SHEET_LINKS_CATALOG = [
+        {
+          key: 'master',
+          icon: '🏛️',
+          title: 'الشيت الماستر (النموذج الموحد)',
+          desc: 'كل الـ 36 وحدة + المكتب + قاعدة البيانات والإعدادات',
+          url: 'https://docs.google.com/spreadsheets/d/1tdp8PEUtn_fgzbh0Pyen-CjViyesPy6gQZ4Tek12rsY/edit'
+        },
+        {
+          key: 'stock',
+          icon: '📦',
+          title: 'شيت المتبقي والتوريدات اليومية',
+          desc: 'تاب يومية أوتوماتيك لمتبقي الأجهزة والتوريدات لكل الوحدات',
+          url: 'https://docs.google.com/spreadsheets/d/1_ZMD40_K2psqGWasbteNMDN_-NLMmCxvc0vPAtu9o8k/edit'
+        },
+        {
+          key: 'agents',
+          icon: '👥',
+          title: 'شيت تجميعة مبيعات الموظفين',
+          desc: 'لوحة مبيعات المناديب اليومية والتاريخية',
+          url: 'https://docs.google.com/spreadsheets/d/1fCgXLCSGxzoPdR8fw8_nadLFNczM8CRtsi7nmNghnXs/edit'
+        },
+        {
+          key: 'cairo',
+          icon: '🏙️',
+          title: 'شيت قطاع القاهرة الكبرى',
+          desc: 'الشيت الرئيسي لوحدات قطاع القاهرة الكبرى',
+          sector: 'القاهرة الكبرى',
+          url: 'https://docs.google.com/spreadsheets/d/1-llOyH4Y3Fb71rI28C5BneJK9wndB_2XSi0sAd0ii54/edit?gid=1607854515#gid=1607854515'
+        },
+        {
+          key: 'delta',
+          icon: '🌊',
+          title: 'شيت قطاع الدلتا والإسكندرية',
+          desc: 'الشيت الرئيسي لوحدات قطاع الدلتا والإسكندرية',
+          sector: 'الدلتا وإسكندرية',
+          url: 'https://docs.google.com/spreadsheets/d/1X3oN1OIEIJ9cPLVZ1znOG8yqp99l4DAiDtcUN3UDRZM/edit?gid=585213508#gid=585213508'
+        },
+        {
+          key: 'upper',
+          icon: '☀️',
+          title: 'شيت قطاع الصعيد والقناة',
+          desc: 'الشيت الرئيسي لوحدات قطاع الصعيد والقناة',
+          sector: 'الصعيد والقناة',
+          url: 'https://docs.google.com/spreadsheets/d/10vgz8k9BYNIHfEWA7aCDdTss4IXdRdfie-n8QWP3_nk/edit?gid=1984028803#gid=1984028803'
+        }
+      ];
+
+      function getUserAllowedSheetItems(userObj) {
+        const u = userObj || window.currentAuthUser || null;
+        if (!u) return [];
+        if (u.isAdmin) return SHEET_LINKS_CATALOG.slice();
+        const raw = String(u.allowedSheets || '').trim();
+        if (!raw) return [];
+        const allowedKeys = raw.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+        if (allowedKeys.indexOf('all') !== -1) return SHEET_LINKS_CATALOG.slice();
+        return SHEET_LINKS_CATALOG.filter(function (item) {
+          return allowedKeys.indexOf(item.key) !== -1;
+        });
+      }
+
+      window.openSheetLinksModal = function () {
+        const modal = document.getElementById('sheetLinksModal');
+        const body = document.getElementById('sheetLinksModalBody');
+        if (!modal || !body) return;
+        const items = getUserAllowedSheetItems(window.currentAuthUser);
+        body.innerHTML = '';
+        if (items.length === 0) {
+          body.innerHTML = '<div class="text-center py-6 text-xs font-bold text-slate-500">لا توجد روابط شيتات مفعّلة لحسابك حالياً.</div>';
+        } else {
+          items.forEach(function (it) {
+            const card = document.createElement('div');
+            card.className = 'rounded-xl border border-slate-200 hover:border-purple-300 bg-slate-50/70 p-3 flex items-center justify-between gap-3 transition';
+            card.innerHTML = '<div class="flex items-center gap-2.5 min-w-0">'
+              + '<span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center text-base shrink-0">' + it.icon + '</span>'
+              + '<div class="min-w-0"><div class="text-xs font-black text-slate-800 truncate">' + it.title + '</div>'
+              + '<div class="text-[11px] text-slate-500 truncate">' + it.desc + '</div></div></div>'
+              + '<a href="' + it.url + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-extrabold shrink-0 transition">فتح الشيت ↗</a>';
+            body.appendChild(card);
+          });
+        }
+        modal.classList.remove('hidden');
+      };
+
+      (function wireSheetLinksModalClose() {
+        const modal = document.getElementById('sheetLinksModal');
+        const b1 = document.getElementById('btnCloseSheetLinksModal');
+        const b2 = document.getElementById('btnCloseSheetLinksFooter');
+        [b1, b2].forEach(function (b) {
+          if (b && modal) b.addEventListener('click', function () { modal.classList.add('hidden'); });
+        });
+        if (modal) {
+          modal.addEventListener('click', function (ev) {
+            if (ev.target === modal) modal.classList.add('hidden');
+          });
+        }
+      })();
+
+      function updateActiveSectorSheetButton() {
+        const btn = document.getElementById('btnOpenActiveSectorSheet');
+        if (!btn) return;
+        const secFilter = document.getElementById('unitSectorFilter');
+        let sec = secFilter ? String(secFilter.value || '').trim() : '';
+        if (!sec && typeof detectUnitSector === 'function' && typeof getActiveUnitCode === 'function') {
+          const uCode = getActiveUnitCode();
+          if (uCode) {
+            const detected = detectUnitSector(uCode, (state && state.workLocation) || '');
+            if (detected === 'cairo') sec = 'القاهرة الكبرى';
+            else if (detected === 'delta_alex') sec = 'الدلتا وإسكندرية';
+            else if (detected === 'upper_canal') sec = 'الصعيد والقناة';
+          }
+        }
+        const matched = SHEET_LINKS_CATALOG.find(function (it) { return it.sector && it.sector === sec; });
+        if (matched) {
+          btn.href = matched.url;
+          btn.textContent = '📊 فتح شيت ' + matched.sector + ' ↗';
+          btn.classList.remove('hidden');
+        } else {
+          btn.classList.add('hidden');
+        }
+      }
+
+      (function wireActiveSectorSheetUpdates() {
+        const secEl = document.getElementById('unitSectorFilter');
+        const unitEl = document.getElementById('unitSelect');
+        if (secEl) secEl.addEventListener('change', function () { setTimeout(updateActiveSectorSheetButton, 30); });
+        if (unitEl) unitEl.addEventListener('change', function () { setTimeout(updateActiveSectorSheetButton, 30); });
+        setTimeout(updateActiveSectorSheetButton, 400);
+      })();
+
+      function renderAdminPendingRequests(list) {
+        const card = document.getElementById('adminPendingRequestsCard');
+        const wrap = document.getElementById('adminPendingRequestsList');
+        const badge = document.getElementById('adminPendingCountBadge');
+        if (!card || !wrap) return;
+        const arr = Array.isArray(list) ? list : [];
+        if (badge) badge.textContent = String(arr.length);
+        if (arr.length === 0) {
+          card.classList.add('hidden');
+          wrap.innerHTML = '';
+          return;
+        }
+        card.classList.remove('hidden');
+        wrap.innerHTML = '';
+        arr.forEach(function (req) {
+          const item = document.createElement('div');
+          item.className = 'rounded-xl border border-amber-200 bg-white p-2.5 flex flex-wrap items-center justify-between gap-2';
+          const info = document.createElement('div');
+          info.className = 'min-w-0 space-y-0.5';
+          info.innerHTML = '<div class="font-black text-slate-800 text-xs">' + (req.name || req.email) + ' <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-full">' + (req.title || 'موظف') + '</span></div>'
+            + '<div class="text-[11px] font-mono text-slate-600" dir="ltr">' + req.email + ' • كود: ' + (req.empCode || '—') + '</div>'
+            + (req.timestamp ? ('<div class="text-[10px] text-slate-400">وقت الطلب: ' + req.timestamp + '</div>') : '');
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1.5 shrink-0';
+
+          const btnOk = document.createElement('button');
+          btnOk.type = 'button';
+          btnOk.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition';
+          btnOk.textContent = '✅ موافقة وتفعيل';
+          btnOk.addEventListener('click', function () {
+            const url = getAppsScriptUrl();
+            if (!url || !adminSessionPassword) return;
+            btnOk.disabled = true;
+            btnOk.textContent = 'جاري التفعيل...';
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'adminApprovePendingRequest',
+                password: adminSessionPassword,
+                email: req.email,
+                appUrl: window.location.href.split('#')[0]
+              })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              if (res && res.ok) {
+                if (Array.isArray(res.users)) {
+                  adminUsersDraft = res.users;
+                  renderAdminUsersList();
+                }
+                renderAdminPendingRequests(res.pendingRequests || []);
+                setUsersStatus(res.message || 'تمت الموافقة وإرسال إيميل التفعيل ✓', false);
+              } else {
+                btnOk.disabled = false;
+                btnOk.textContent = '✅ موافقة وتفعيل';
+                setUsersStatus((res && res.error) ? res.error : 'تعذر تنفيذ الموافقة.', true);
+              }
+            }).catch(function () {
+              btnOk.disabled = false;
+              btnOk.textContent = '✅ موافقة وتفعيل';
+              setUsersStatus('تعذر الاتصال بالسيرفر.', true);
+            });
+          });
+
+          const btnNo = document.createElement('button');
+          btnNo.type = 'button';
+          btnNo.className = 'px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition';
+          btnNo.textContent = '✕ رفض';
+          btnNo.addEventListener('click', function () {
+            const url = getAppsScriptUrl();
+            if (!url || !adminSessionPassword) return;
+            btnNo.disabled = true;
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'adminRejectPendingRequest',
+                password: adminSessionPassword,
+                email: req.email
+              })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              if (res && res.ok) {
+                renderAdminPendingRequests(res.pendingRequests || []);
+                setUsersStatus('تم رفض الطلب.', false);
+              } else {
+                btnNo.disabled = false;
+              }
+            }).catch(function () { btnNo.disabled = false; });
+          });
+
+          actions.appendChild(btnOk);
+          actions.appendChild(btnNo);
+          item.appendChild(info);
+          item.appendChild(actions);
+          wrap.appendChild(item);
+        });
+      }
+
+})();
 
   </script>
 </body>
