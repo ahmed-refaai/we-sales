@@ -3214,6 +3214,21 @@
                 });
                 badgesEl.appendChild(b2);
               }
+              const rLowMenu = String(u.role || 'agent').toLowerCase();
+              const canTrkMenu = !!u.canTracker || rLowMenu === 'supervisor' || rLowMenu === 'sector_manager' || rLowMenu === 'gm' || rLowMenu === 'reports';
+              if (canTrkMenu) {
+                adminCount++;
+                const bTrk = document.createElement('button');
+                bTrk.type = 'button';
+                bTrk.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
+                bTrk.innerHTML = '<span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm shrink-0">📊</span><span>شاشة متابعة التقفيل</span>';
+                bTrk.addEventListener('click', function () {
+                  closeProfileMenu();
+                  const tBtn = document.getElementById('tabBtnTracker');
+                  if (tBtn) tBtn.click();
+                });
+                badgesEl.appendChild(bTrk);
+              }
               if (u.canFields) {
                 adminCount++;
                 const bF = document.createElement('button');
@@ -4206,6 +4221,28 @@
               if (res && res.ok) {
                 adminUsersDraft = Array.isArray(res.users) ? res.users : adminUsersDraft;
                 authRequiredFlag = (res.authRequired !== false);
+                if (currentAuthUser && currentAuthUser.email) {
+                  const meEmail = String(currentAuthUser.email).trim().toLowerCase();
+                  const updatedMe = adminUsersDraft.find(function (row) {
+                    return row && String(row.email || '').trim().toLowerCase() === meEmail;
+                  });
+                  if (updatedMe) {
+                    currentAuthUser = Object.assign({}, currentAuthUser, {
+                      canDevices: !!updatedMe.canDevices,
+                      canCatalog: !!updatedMe.canCatalog,
+                      canTracker: !!updatedMe.canTracker,
+                      canFields: !!updatedMe.canFields,
+                      canUnits: !!updatedMe.canUnits,
+                      isAdmin: !!updatedMe.isAdmin,
+                      role: updatedMe.role || currentAuthUser.role || 'agent',
+                      sector: updatedMe.sector !== undefined ? updatedMe.sector : currentAuthUser.sector,
+                      assignedUnits: updatedMe.assignedUnits !== undefined ? updatedMe.assignedUnits : currentAuthUser.assignedUnits,
+                      nickname: updatedMe.nickname !== undefined ? updatedMe.nickname : currentAuthUser.nickname,
+                      title: updatedMe.title !== undefined ? updatedMe.title : currentAuthUser.title
+                    });
+                    saveAuthSession(currentAuthUser);
+                  }
+                }
                 renderAdminUsersList();
                 renderAuthState();
                 setUsersStatus(res.message || 'تم الحفظ بنجاح ✓', false);
