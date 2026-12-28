@@ -440,7 +440,7 @@
                   <span>🚐</span><span id="btnChooseUnitLabel">الوحدة</span>
                 </button>
                 <button id="btnChooseOfficeMode" type="button" class="px-3 py-2 rounded-xl border border-purple-300 bg-white hover:bg-purple-100 text-purple-900 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-                  <span>🏢</span><span id="btnChooseOfficeLabel">المكتب (FTTH VIP)</span>
+                  <span>🏢</span><span id="btnChooseOfficeLabel">المكتب</span>
                 </button>
               </div>
             </div>
@@ -1701,7 +1701,7 @@
           <!-- Live Office (FTTH VIP) Linked Unit Config -->
           <div class="rounded-xl border border-purple-200 bg-purple-50/50 p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-purple-950">🏢 ربط المكتب (FTTH VIP) بكود وحدة محدد</div>
+              <div class="text-xs font-extrabold text-purple-950">🏢 ربط المكتب بكود وحدة محدد</div>
               <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-900 cursor-pointer">
                 <input id="cfgOfficeEnabled" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
                 <span>تفعيل سؤال (الوحدة أم المكتب)</span>
@@ -1715,7 +1715,7 @@
               </div>
               <div>
                 <label for="cfgOfficeTabName" class="block text-[11px] font-bold text-slate-700 mb-1">اسم تاب المكتب في الشيت</label>
-                <input id="cfgOfficeTabName" type="text" dir="ltr" placeholder="FTTH VIP" class="w-full rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                <input id="cfgOfficeTabName" type="text" dir="ltr" placeholder="المكتب" class="w-full rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
               </div>
             </div>
           </div>
@@ -1999,12 +1999,12 @@
 
       const INVENTORY_FIELDS = [
         { key: 'remZero', label: 'Zero' },
-        { key: 'remZyxel', label: 'VDSL Zyxel' },
-        { key: 'remHuawei', label: 'VDSL Huawei' },
+        { key: 'remVdsl', label: 'VDSL' },
         { key: 'remMifi', label: 'Mi-Fi' },
         { key: 'remWeAir4g', label: 'WE Air 4G' },
         { key: 'remWeAir5g', label: 'WE Air 5G' },
         { key: 'remOnt', label: 'ONT' },
+        { key: 'remMesh', label: 'Nokia Mesh' },
         { key: 'remContracts', label: 'دفاتر عقود' }
       ];
 
@@ -2118,7 +2118,7 @@
         officeConfig: {
           enabled: true,
           linkedUnitCode: '596',
-          tabName: 'FTTH VIP'
+          tabName: 'المكتب'
         },
         deletedKeys: emptyDeletedKeysMap(),
         fields: {
@@ -2203,7 +2203,9 @@
         const mergedSales = mergeFieldListsWithDefaults(f.sales, DEFAULT_SALES_FIELDS, normDeletedKeys.sales);
         const mergedDevices = mergeFieldListsWithDefaults(f.devices, DEFAULT_DEVICE_FIELDS, normDeletedKeys.devices);
         const mergedAmounts = mergeFieldListsWithDefaults(f.amounts, DEFAULT_AMOUNT_FIELDS, normDeletedKeys.amounts);
-        const mergedInv = mergeFieldListsWithDefaults(f.inventory, DEFAULT_INVENTORY_FIELDS, normDeletedKeys.inventory);
+        const legacyRemovedInvKeys = ['remZyxel', 'remHuawei'];
+        const effectiveInvDeleted = normDeletedKeys.inventory.concat(legacyRemovedInvKeys);
+        const mergedInv = mergeFieldListsWithDefaults(f.inventory, DEFAULT_INVENTORY_FIELDS, effectiveInvDeleted);
 
         const defaultEmpPkgs = ensureDefaultEmpPackagesSnapshot();
         let mergedEmpPkgs = [];
@@ -2267,7 +2269,7 @@
           officeConfig: {
             enabled: offSrc.enabled !== false,
             linkedUnitCode: String(offSrc.linkedUnitCode !== undefined ? offSrc.linkedUnitCode : '596').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).trim(),
-            tabName: String(offSrc.tabName || 'FTTH VIP').trim() || 'FTTH VIP'
+            tabName: String(offSrc.tabName || 'المكتب').trim() || 'المكتب'
           },
           rules: {
             blockMismatch: r.blockMismatch !== false,
@@ -2506,6 +2508,16 @@
           lineType: 'Mi-Fi CAT6',
           code: 'ZTE MF971R',
           deviceKey: 'mifi'
+        },
+        {
+          cat: 'devices_guide',
+          name: 'راوتر نوكيا اللاسلكي بتكنولوجيا Mesh AC1200',
+          shortName: 'Nokia Mesh',
+          spec: 'Dual-band AC1200 (2.4GHz حتى 300Mbps + 5GHz حتى 867Mbps) • 1x WAN + 2x LAN Gigabit • Seamless Roaming & Band Steering • ضمان سنة • متاح لعملاء WE Space / WE Sonic / WE Life / Indigo / WE Gold',
+          preVat: '1,753.51 ج.م',
+          incVat: '1,999 ج.م',
+          lineType: 'Mesh AC1200',
+          code: 'Model: Nokia Wi-Fi Mesh Beacon (B1.1)'
         }
       ];
       const LIVE_CATALOG_STORAGE_KEY = 'we_live_catalog_v1';
@@ -4857,8 +4869,8 @@
           };
         });
         const offActive = (typeof isOfficeModeActive === 'function') && isOfficeModeActive();
-        const offCfg = (liveAppConfig && liveAppConfig.officeConfig) ? liveAppConfig.officeConfig : { tabName: 'FTTH VIP' };
-        const effectiveTab = offActive ? (String(offCfg.tabName || 'FTTH VIP').trim() || 'FTTH VIP') : (activeUnit || '2319');
+        const offCfg = (liveAppConfig && liveAppConfig.officeConfig) ? liveAppConfig.officeConfig : { tabName: 'المكتب' };
+        const effectiveTab = offActive ? (String(offCfg.tabName || 'المكتب').trim() || 'المكتب') : (activeUnit || '2319');
         return {
           action: 'submitReport',
           date: state.reportDate || getTodayISO(),
@@ -4883,6 +4895,21 @@
           },
           sales: Object.assign({}, state.sales || {}),
           devices: Object.assign({}, state.devices || {}),
+          inventory: {
+            remZero: parseIntVal((state.inventory || {}).remZero) || 0,
+            remVdsl: parseIntVal((state.inventory || {}).remVdsl) || 0,
+            remMifi: parseIntVal((state.inventory || {}).remMifi) || 0,
+            remWeAir4g: parseIntVal((state.inventory || {}).remWeAir4g) || 0,
+            remWeAir5g: parseIntVal((state.inventory || {}).remWeAir5g) || 0,
+            remOnt: parseIntVal((state.inventory || {}).remOnt) || 0,
+            remMesh: parseIntVal((state.inventory || {}).remMesh) || 0,
+            remContracts: parseIntVal((state.inventory || {}).remContracts) || 0
+          },
+          deposits: {
+            cashCount: parseIntVal(state.depCashCount) || 0,
+            cashValue: parseNum(state.depTotalValue) || 0,
+            visaCount: parseIntVal(state.depVisaCount) || 0
+          },
           employees: employeesPayload,
           deviceSales: deviceSalesPayload,
           submittedByEmail: (window.currentAuthUser && window.currentAuthUser.email) ? window.currentAuthUser.email : '',
@@ -5149,6 +5176,7 @@
       let isHydratingDraft = false;
 
       const INV_TO_DEVICE_MAP = {
+        remVdsl: 'cpe',
         remMifi: 'mifi',
         remWeAir4g: 'weAir4g',
         remWeAir5g: 'weAir5g',
@@ -5636,12 +5664,12 @@
 
         const invMatchers = [
           { key: 'remZero', re: /^(?:[•\-*]\s*)?(?:zero|زيرو|شرا[يئ]ح\s*زيرو)\s*[:\-–—]?\s*(\d+)/i },
-          { key: 'remZyxel', re: /^(?:[•\-*]\s*)?(?:vdsl\s*zyxel|zyxel|زيكسل|زايكسل)\s*[:\-–—]?\s*(\d+)/i },
-          { key: 'remHuawei', re: /^(?:[•\-*]\s*)?(?:vdsl\s*huawei|huawei|هواوي)\s*[:\-–—]?\s*(\d+)/i },
+          { key: 'remVdsl', sum: true, re: /^(?:[•\-*]\s*)?(?:vdsl(?:\s*(?:zyxel|huawei|زيكسل|زايكسل|هواوي))?|zyxel|huawei|زيكسل|زايكسل|هواوي)\s*[:\-–—]?\s*(\d+)/i },
           { key: 'remMifi', re: /^(?:[•\-*]\s*)?(?:mi[\-\s]?fi|ماي\s*فاي)\s*[:\-–—]?\s*(\d+)/i },
           { key: 'remWeAir4g', re: /^(?:[•\-*]\s*)?(?:we\s*air\s*4g|air\s*4g|4g)\s*[:\-–—]?\s*(\d+)/i },
           { key: 'remWeAir5g', re: /^(?:[•\-*]\s*)?(?:we\s*air\s*5g|air\s*5g|5g)\s*[:\-–—]?\s*(\d+)/i },
           { key: 'remOnt', re: /^(?:[•\-*]\s*)?(?:ont|فايبر\s*ont)\s*[:\-–—]?\s*(\d+)/i },
+          { key: 'remMesh', re: /^(?:[•\-*]\s*)?(?:nokia\s*mesh|mesh(?:\s*ac\s*1200)?|نوكيا\s*ميش|ميش)\s*[:\-–—]?\s*(\d+)/i },
           { key: 'remContracts', re: /^(?:[•\-*]\s*)?(?:دفات?ر\s*عقود|عقود)\s*[:\-–—]?\s*(\d+)/i }
         ];
 
@@ -5669,7 +5697,12 @@
           for (let i = 0; i < invMatchers.length; i++) {
             const m = line.match(invMatchers[i].re);
             if (m) {
-              inv[invMatchers[i].key] = parseInt(m[1], 10);
+              const v = parseInt(m[1], 10) || 0;
+              if (invMatchers[i].sum && inv[invMatchers[i].key] !== undefined) {
+                inv[invMatchers[i].key] = inv[invMatchers[i].key] + v;
+              } else {
+                inv[invMatchers[i].key] = v;
+              }
               break;
             }
           }
@@ -5940,11 +5973,11 @@
       function getActiveOfficeConfig() {
         const cfg = (liveAppConfig && liveAppConfig.officeConfig && typeof liveAppConfig.officeConfig === 'object')
           ? liveAppConfig.officeConfig
-          : { enabled: true, linkedUnitCode: '596', tabName: 'FTTH VIP' };
+          : { enabled: true, linkedUnitCode: '596', tabName: 'المكتب' };
         return {
           enabled: cfg.enabled !== false,
           linkedUnitCode: String(cfg.linkedUnitCode || '').trim(),
-          tabName: String(cfg.tabName || 'FTTH VIP').trim() || 'FTTH VIP'
+          tabName: String(cfg.tabName || 'المكتب').trim() || 'المكتب'
         };
       }
 
@@ -8659,7 +8692,7 @@
           const offTab = document.getElementById('cfgOfficeTabName');
           const offObj = (cfgDraft.officeConfig && typeof cfgDraft.officeConfig === 'object')
             ? cfgDraft.officeConfig
-            : { enabled: true, linkedUnitCode: '596', tabName: 'FTTH VIP' };
+            : { enabled: true, linkedUnitCode: '596', tabName: 'المكتب' };
           if (titleInp) titleInp.value = cfgDraft.appTitle || DEFAULT_APP_TITLE;
           if (annInp) annInp.value = cfgDraft.announcement || '';
           if (rMis) rMis.checked = cfgDraft.rules.blockMismatch !== false;
@@ -8670,7 +8703,7 @@
           if (rDevSer) rDevSer.checked = cfgDraft.rules.requireDevicesSerials === true;
           if (offEn) offEn.checked = offObj.enabled !== false;
           if (offUnit) offUnit.value = String(offObj.linkedUnitCode !== undefined ? offObj.linkedUnitCode : '596');
-          if (offTab) offTab.value = String(offObj.tabName || 'FTTH VIP');
+          if (offTab) offTab.value = String(offObj.tabName || 'المكتب');
           populateCreatorCardEditorFields(cfgDraft.creatorCard);
           setAdminFieldsStatus('', false);
           renderCfgFieldsList();
@@ -8817,7 +8850,7 @@
               enableDevicesTab: true,
               requireDevicesSerials: false
             };
-            cfgDraft.officeConfig = { enabled: true, linkedUnitCode: '596', tabName: 'FTTH VIP' };
+            cfgDraft.officeConfig = { enabled: true, linkedUnitCode: '596', tabName: 'المكتب' };
             cfgDraft.creatorCard = { photo: '', badge: CREATOR_CONTACT.badge, name: CREATOR_CONTACT.name, subtitle: CREATOR_CONTACT.subtitle, email: CREATOR_CONTACT.email, phone: CREATOR_CONTACT.phone };
             const titleInp = document.getElementById('cfgAppTitleInput');
             const annInp = document.getElementById('cfgAnnouncementInput');
@@ -8837,7 +8870,7 @@
             if (rDevSer) rDevSer.checked = false;
             if (offEn) offEn.checked = true;
             if (offUnit) offUnit.value = '596';
-            if (offTab) offTab.value = 'FTTH VIP';
+            if (offTab) offTab.value = 'المكتب';
             populateCreatorCardEditorFields(cfgDraft.creatorCard);
             setAdminFieldsStatus('تم تجهيز الإعدادات العامة الافتراضية — اضغط «حفظ ونشر الإعدادات لايف» لتأكيدها.', false);
           });
@@ -8897,14 +8930,14 @@
               cfgDraft.officeConfig = {
                 enabled: Boolean((document.getElementById('cfgOfficeEnabled') || { checked: true }).checked),
                 linkedUnitCode: String((document.getElementById('cfgOfficeLinkedUnit') || {}).value || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).trim(),
-                tabName: String((document.getElementById('cfgOfficeTabName') || {}).value || '').trim() || 'FTTH VIP'
+                tabName: String((document.getElementById('cfgOfficeTabName') || {}).value || '').trim() || 'المكتب'
               };
             } else {
               // Fields-only user: strictly preserve live General Settings, Office Config & Creator Card
               cfgDraft.appTitle = liveAppConfig.appTitle || DEFAULT_APP_TITLE;
               cfgDraft.announcement = liveAppConfig.announcement || '';
               cfgDraft.rules = JSON.parse(JSON.stringify(liveAppConfig.rules || {}));
-              cfgDraft.officeConfig = JSON.parse(JSON.stringify(liveAppConfig.officeConfig || { enabled: true, linkedUnitCode: '596', tabName: 'FTTH VIP' }));
+              cfgDraft.officeConfig = JSON.parse(JSON.stringify(liveAppConfig.officeConfig || { enabled: true, linkedUnitCode: '596', tabName: 'المكتب' }));
               cfgDraft.creatorCard = JSON.parse(JSON.stringify(liveAppConfig.creatorCard || {}));
             }
 
