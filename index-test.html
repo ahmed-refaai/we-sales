@@ -429,6 +429,22 @@
               <input id="customUnitInput" type="text" placeholder="مثال: 231" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
             </div>
 
+            <!-- Dynamic Office (FTTH VIP) vs Unit Choice — shown ONLY when selected unit matches officeConfig.linkedUnitCode -->
+            <div id="officeModeChoiceWrap" class="sm:col-span-2 hidden rounded-xl border-2 border-purple-300 bg-purple-50/70 p-3 transition">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div id="officeModeChoiceTitle" class="text-xs font-extrabold text-purple-950">🏢 الكود مرتبط بالمكتب — هل تقصد الوحدة أم المكتب؟</div>
+                <span id="officeModeChoiceBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">اختر الوجهة</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnChooseUnitMode" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-purple-50 text-slate-800 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                  <span>🚐</span><span id="btnChooseUnitLabel">الوحدة</span>
+                </button>
+                <button id="btnChooseOfficeMode" type="button" class="px-3 py-2 rounded-xl border border-purple-300 bg-white hover:bg-purple-100 text-purple-900 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                  <span>🏢</span><span id="btnChooseOfficeLabel">المكتب (FTTH VIP)</span>
+                </button>
+              </div>
+            </div>
+
             <div>
               <label for="reportDate" class="block text-xs font-semibold text-slate-600 mb-1">التاريخ والوقت (تلقائي)</label>
               <div class="flex items-center gap-2">
@@ -1092,7 +1108,7 @@
     <button id="adminSecretFooter" type="button" dir="ltr" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 cursor-pointer py-1.5 px-3.5 rounded-full transition select-none" title="Created by Ahmed Refaai">
       <span>Created by <strong class="font-extrabold text-slate-500 hover:text-purple-800">Ahmed Refaai</strong></span>
       <span class="text-slate-300">•</span>
-      <span class="text-[10px] text-slate-400/80">v4.7-test</span>
+      <span class="text-[10px] text-slate-400/80">v4.9-test</span>
     </button>
   </footer>
 
@@ -1102,11 +1118,14 @@
       <div class="bg-gradient-to-l from-purple-900 via-purple-800 to-indigo-800 px-5 pt-5 pb-6 text-white relative">
         <button id="btnCloseCreatorCard" type="button" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center transition">×</button>
         <div class="flex items-center gap-3.5">
-          <div class="w-13 h-13 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-lg font-black tracking-wide shadow-inner shrink-0" style="width:52px;height:52px;">AR</div>
+          <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-lg font-black tracking-wide shadow-inner shrink-0 overflow-hidden" style="width:56px;height:56px;">
+            <img id="creatorCardAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
+            <span id="creatorCardAvatarInitials">AR</span>
+          </div>
           <div class="min-w-0">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-purple-200">System Developer</div>
+            <div id="creatorCardBadge" class="text-[10px] font-bold uppercase tracking-wider text-purple-200">System Developer</div>
             <h3 id="creatorCardName" class="text-lg font-extrabold leading-tight truncate">Ahmed Refaai</h3>
-            <p class="text-[11px] text-purple-100/90 mt-0.5">منظومة التقارير اليومية — الوحدات المتنقلة WE</p>
+            <p id="creatorCardSubtitle" class="text-[11px] text-purple-100/90 mt-0.5">منظومة التقارير اليومية — الوحدات المتنقلة WE</p>
           </div>
         </div>
       </div>
@@ -1290,55 +1309,67 @@
       </div>
     </div>
   </div>
-  <!-- Profile Avatar Dropdown (Mounted cleanly inside Top Header when authenticated) -->
-  <div id="loggedInUserBar" class="hidden relative shrink-0">
-    <button id="btnProfileMenuToggle" type="button" class="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 pl-2.5 pr-1 py-1 text-white text-xs transition cursor-pointer focus:outline-none">
-      <span id="headerAvatarWrap" class="w-7 h-7 rounded-full bg-gradient-to-br from-fuchsia-500 to-indigo-600 text-white font-black text-[11px] flex items-center justify-center overflow-hidden border border-white/40 shrink-0 shadow-xs">
-        <img id="headerAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
-        <span id="headerAvatarInitials">WE</span>
-      </span>
-      <span class="font-extrabold text-white truncate max-w-[95px] sm:max-w-[140px]" id="authUserDisplayName">—</span>
-      <span id="authUserTitleBadge" class="hidden"></span>
-      <span class="text-[10px] text-white/80">▾</span>
-    </button>
+  <!-- Top Header Auth Controls: Profile Pill + Separate Admin Tools (☰) Button -->
+  <div id="loggedInUserBar" class="hidden items-center gap-1.5 relative shrink-0">
+    <!-- Profile Dropdown Container (Strictly Personal Info + Sign Out) -->
+    <div class="relative">
+      <button id="btnProfileMenuToggle" type="button" class="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 pl-2.5 pr-1 py-1 text-white text-xs transition cursor-pointer focus:outline-none">
+        <span id="headerAvatarWrap" class="w-7 h-7 rounded-full bg-gradient-to-br from-fuchsia-500 to-indigo-600 text-white font-black text-[11px] flex items-center justify-center overflow-hidden border border-white/40 shrink-0 shadow-xs">
+          <img id="headerAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
+          <span id="headerAvatarInitials">WE</span>
+        </span>
+        <span class="font-extrabold text-white truncate max-w-[95px] sm:max-w-[140px]" id="authUserDisplayName">—</span>
+        <span id="authUserTitleBadge" class="hidden"></span>
+        <span class="text-[10px] text-white/80">▾</span>
+      </button>
 
-    <!-- Dropdown Menu -->
-    <div id="profileDropdownMenu" class="hidden fixed sm:absolute left-3 sm:left-0 top-14 sm:top-full sm:mt-2 w-[290px] sm:w-[310px] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden z-50 text-right text-slate-800">
-      <div class="p-4 bg-slate-50 border-b border-slate-200">
-        <div class="flex items-center gap-3">
-          <div class="relative shrink-0">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-700 text-white font-black text-lg flex items-center justify-center overflow-hidden border-2 border-purple-300 shadow-sm">
-              <img id="menuAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
-              <span id="menuAvatarInitials">WE</span>
+      <!-- Personal Profile Dropdown Menu -->
+      <div id="profileDropdownMenu" class="hidden fixed sm:absolute left-3 sm:left-0 top-14 sm:top-full sm:mt-2 w-[290px] sm:w-[310px] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden z-50 text-right text-slate-800">
+        <div class="p-4 bg-slate-50 border-b border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="relative shrink-0">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-700 text-white font-black text-lg flex items-center justify-center overflow-hidden border-2 border-purple-300 shadow-sm">
+                <img id="menuAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
+                <span id="menuAvatarInitials">WE</span>
+              </div>
+              <button id="btnUploadAvatar" type="button" title="تغيير الصورة الشخصية" class="absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-purple-700 hover:bg-purple-800 text-white text-[11px] flex items-center justify-center shadow border border-white transition">📷</button>
             </div>
-            <button id="btnUploadAvatar" type="button" title="تغيير الصورة الشخصية" class="absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-purple-700 hover:bg-purple-800 text-white text-[11px] flex items-center justify-center shadow border border-white transition">📷</button>
+            <div class="min-w-0 flex-1">
+              <div id="menuUserFullName" class="text-sm font-extrabold text-slate-900 truncate">—</div>
+              <div id="menuUserTitlePill" class="hidden inline-block mt-0.5 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold"></div>
+              <div id="menuUserEmail" class="text-[11px] text-slate-500 truncate mt-0.5" dir="ltr">—</div>
+              <div id="menuUserMeta" class="text-[10.5px] text-slate-500 font-semibold mt-0.5"></div>
+            </div>
           </div>
-          <div class="min-w-0 flex-1">
-            <div id="menuUserFullName" class="text-sm font-extrabold text-slate-900 truncate">—</div>
-            <div id="menuUserTitlePill" class="hidden inline-block mt-0.5 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold"></div>
-            <div id="menuUserEmail" class="text-[11px] text-slate-500 truncate mt-0.5" dir="ltr">—</div>
-            <div id="menuUserMeta" class="text-[10.5px] text-slate-500 font-semibold mt-0.5"></div>
+          <div class="mt-2.5 flex items-center gap-2">
+            <button id="btnChangeAvatarText" type="button" class="flex-1 px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-[11px] font-bold transition">📷 تغيير الصورة</button>
+            <button id="btnRemoveAvatar" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-700 text-[11px] font-bold transition">حذف</button>
           </div>
+          <input id="profileAvatarFileInput" type="file" accept="image/*" class="hidden" />
         </div>
-        <div class="mt-2.5 flex items-center gap-2">
-          <button id="btnChangeAvatarText" type="button" class="flex-1 px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-[11px] font-bold transition">📷 تغيير الصورة</button>
-          <button id="btnRemoveAvatar" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-700 text-[11px] font-bold transition">حذف</button>
+
+        <!-- Footer Sign Out -->
+        <div class="p-2.5">
+          <button id="btnAuthLogout" type="button" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold flex items-center justify-center gap-2 transition" dir="ltr">
+            <span>🚪</span>
+            <span>Sign Out</span>
+          </button>
         </div>
-        <input id="profileAvatarFileInput" type="file" accept="image/*" class="hidden" />
       </div>
+    </div>
 
-      <!-- Admin & Permissions Shortcuts -->
-      <div id="profileAdminSection" class="hidden p-2 border-b border-slate-200 space-y-1">
-        <div class="px-2 py-1 text-[10px] font-extrabold text-slate-400">أدوات الإدارة والصلاحيات</div>
-        <div id="authUserRoleBadges" class="space-y-1"></div>
-      </div>
-
-      <!-- Footer Sign Out -->
-      <div class="p-2.5">
-        <button id="btnAuthLogout" type="button" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold flex items-center justify-center gap-2 transition" dir="ltr">
-          <span>🚪</span>
-          <span>Sign Out</span>
-        </button>
+    <!-- Separate Admin & Permissions Shortcuts Button (☰ — visible ONLY if user has >= 1 admin permission) -->
+    <div id="profileAdminSection" class="hidden relative">
+      <button id="btnAdminShortcutsToggle" type="button" title="أدوات الإدارة والصلاحيات" aria-label="أدوات الإدارة والصلاحيات" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition cursor-pointer focus:outline-none">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div id="adminShortcutsDropdown" class="hidden fixed sm:absolute left-3 sm:left-0 top-14 sm:top-full sm:mt-2 w-[265px] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden z-50 text-right text-slate-800">
+        <div class="px-3.5 py-2.5 bg-purple-50/80 border-b border-purple-100 flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-purple-950">⚙️ أدوات الإدارة والصلاحيات</span>
+        </div>
+        <div id="authUserRoleBadges" class="p-2 space-y-1"></div>
       </div>
     </div>
   </div>
@@ -1476,7 +1507,7 @@
         <p id="authSuccessMsg" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-700"></p>
 
         <div class="pt-2 border-t border-slate-100 text-center">
-          <button id="authAdminSecretBypass" type="button" dir="ltr" class="text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 rounded-full cursor-pointer select-none py-1 px-3 transition">Created by <strong class="font-extrabold text-slate-500">Ahmed Refaai</strong> <span class="text-slate-300">•</span> <span class="text-[10px] text-slate-400/80">v4.7-test</span></button>
+          <button id="authAdminSecretBypass" type="button" dir="ltr" class="text-[11px] font-semibold text-slate-400 hover:text-purple-700 hover:bg-purple-50/80 rounded-full cursor-pointer select-none py-1 px-3 transition">Created by <strong class="font-extrabold text-slate-500">Ahmed Refaai</strong> <span class="text-slate-300">•</span> <span class="text-[10px] text-slate-400/80">v4.9-test</span></button>
         </div>
       </div>
     </div>
@@ -1509,6 +1540,10 @@
           <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-600 mb-1">كلمة مرور المشرف</label>
           <input id="adminPasswordInput" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
         </div>
+        <label class="flex items-center gap-2 rounded-xl bg-purple-50/70 border border-purple-200/80 px-3 py-2 text-xs font-bold text-purple-950 cursor-pointer select-none">
+          <input id="adminRememberSessionChk" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" />
+          <span>تذكر دخولي تلقائياً طوال هذه الجلسة (بدون إعادة إدخال كلمة المرور حتى قفل اللوحة)</span>
+        </label>
         <p id="adminAuthError" class="text-xs font-semibold text-rose-600 hidden"></p>
         <div class="flex items-center justify-end gap-2 pt-1">
           <button id="btnCancelAdminLock" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">إغلاق</button>
@@ -1528,7 +1563,8 @@
           </div>
           <div id="adminMenuDrawer" class="hidden mt-2 rounded-xl bg-white border border-purple-200 shadow-lg p-1.5 space-y-1">
             <button type="button" data-admin-tab="sync" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-extrabold bg-purple-50 text-purple-900 border border-purple-200 transition flex items-center justify-between"><span>🧹 التفريغ والربط</span><span class="text-[10px] text-purple-600">التصفير • الربط • المشرفين</span></button>
-            <button type="button" data-admin-tab="fields" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center justify-between"><span>🎛️ الحقول والإعدادات</span><span class="text-[10px] text-slate-400">أولاً حتى سادساً • القواعد</span></button>
+            <button type="button" data-admin-tab="settings" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center justify-between"><span>⚙️ الإعدادات العامة</span><span class="text-[10px] text-slate-400">العنوان • القواعد • بطاقة المطوّر</span></button>
+            <button type="button" data-admin-tab="fields" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center justify-between"><span>🧩 التحكم في الحقول</span><span class="text-[10px] text-slate-400">أولاً حتى سادساً • إضافة وحذف</span></button>
             <button type="button" data-admin-tab="units" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center justify-between"><span>🚐 الوحدات</span><span class="text-[10px] text-slate-400">القطاعات • إضافة وحدة</span></button>
             <button type="button" data-admin-tab="users" class="admin-tab-btn w-full text-right py-2.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center justify-between"><span>👥 المستخدمون</span><span class="text-[10px] text-slate-400">الصلاحيات • المتابعة • @te.eg</span></button>
           </div>
@@ -1617,8 +1653,8 @@
         </div>
 
         <!-- Tab 2: Units & Sectors (Auto-synced from Server) -->
-        <!-- Tab 2: Dynamic Fields & Live App Rules Control Panel -->
-        <div id="adminPaneFields" class="hidden space-y-3.5">
+        <!-- Tab 2A: General Settings, Rules & Creator Card -->
+        <div id="adminPaneSettings" class="hidden space-y-3.5">
           <div class="rounded-xl border border-purple-200 bg-purple-50/70 p-3.5 space-y-3">
             <div>
               <h4 class="text-xs font-extrabold text-purple-950">⚙️ الإعدادات العامة والتنبيه اللايف للموظفين</h4>
@@ -1651,13 +1687,93 @@
                 <input id="cfgRuleEnableDevicesTab" type="checkbox" class="w-4 h-4 accent-indigo-700 rounded" checked />
                 <span>تفعيل تبويب الأجهزة (📡 الأجهزة)</span>
               </label>
-              <label class="flex items-center gap-2 rounded-xl bg-white border border-indigo-200/90 px-2.5 py-2 text-[11px] font-bold text-indigo-950 cursor-pointer sm:col-span-2">
+              <label class="flex items-center gap-2 rounded-xl bg-white border border-indigo-200/90 px-2.5 py-2 text-[11px] font-bold text-indigo-950 cursor-pointer">
                 <input id="cfgRuleRequireDevicesSerials" type="checkbox" class="w-4 h-4 accent-indigo-700 rounded" />
-                <span>إلزام إدخال سريالات الأجهزة عند البيع (اختياري عند الإيقاف)</span>
+                <span>إلزام سريالات الأجهزة عند البيع</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl bg-white border border-purple-200/80 px-2.5 py-2 text-[11px] font-bold text-purple-950 cursor-pointer">
+                <input id="cfgRuleRequireEndOfDay" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
+                <span>إلزام مهام نهاية اليوم (القسم 5)</span>
               </label>
             </div>
           </div>
 
+          <!-- Live Office (FTTH VIP) Linked Unit Config -->
+          <div class="rounded-xl border border-purple-200 bg-purple-50/50 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-purple-950">🏢 ربط المكتب (FTTH VIP) بكود وحدة محدد</div>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-900 cursor-pointer">
+                <input id="cfgOfficeEnabled" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
+                <span>تفعيل سؤال (الوحدة أم المكتب)</span>
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">يظهر سؤال الاختيار فقط عند اختيار الكود المحدد أدناه، فيُرحَّل بيان المكتب إلى تابته المنفصلة بدون أي خلط مع باقي الوحدات، وتقدر تغيّر الكود في أي وقت.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="cfgOfficeLinkedUnit" class="block text-[11px] font-bold text-slate-700 mb-1">كود الوحدة المرتبط بالمكتب حالياً</label>
+                <input id="cfgOfficeLinkedUnit" type="text" dir="ltr" placeholder="596" class="w-full rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              </div>
+              <div>
+                <label for="cfgOfficeTabName" class="block text-[11px] font-bold text-slate-700 mb-1">اسم تاب المكتب في الشيت</label>
+                <input id="cfgOfficeTabName" type="text" dir="ltr" placeholder="FTTH VIP" class="w-full rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live-Editable Creator Card Section (Synced via liveAppConfig.creatorCard) -->
+          <details class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5 group">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-extrabold text-indigo-950 select-none">
+              <span>🪪 بطاقة مطوّر المنظومة (Created by) — تعديل لايف</span>
+              <span class="text-[10px] font-bold text-indigo-700 bg-white border border-indigo-200 px-2 py-0.5 rounded-lg">صورة • اسم • بيانات التواصل ▾</span>
+            </summary>
+            <div class="mt-3 pt-3 border-t border-indigo-200/70 space-y-2.5">
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-700 to-indigo-700 text-white font-black text-sm flex items-center justify-center overflow-hidden border-2 border-indigo-200 shadow-xs shrink-0">
+                  <img id="cfgCreatorPhotoPreview" src="" alt="" class="hidden w-full h-full object-cover" />
+                  <span id="cfgCreatorPhotoInitials">AR</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label for="cfgCreatorPhotoFile" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-extrabold transition">📷 رفع صورة شخصية</label>
+                  <input id="cfgCreatorPhotoFile" type="file" accept="image/*" class="hidden" />
+                  <button id="btnCfgCreatorRemovePhoto" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold transition">🗑️ حذف الصورة</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="cfgCreatorNameInput" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">الاسم</label>
+                  <input id="cfgCreatorNameInput" type="text" placeholder="Ahmed Refaai" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="cfgCreatorBadgeInput" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">المسمى / الرتبة</label>
+                  <input id="cfgCreatorBadgeInput" type="text" placeholder="System Developer" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="cfgCreatorSubtitleInput" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">الوصف أسفل الاسم</label>
+                  <input id="cfgCreatorSubtitleInput" type="text" placeholder="منظومة التقارير اليومية — الوحدات المتنقلة WE" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="cfgCreatorEmailInput" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">البريد الإلكتروني</label>
+                  <input id="cfgCreatorEmailInput" type="email" dir="ltr" placeholder="ahmed.refaai@te.eg" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="cfgCreatorPhoneInput" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">رقم التليفون / واتساب</label>
+                  <input id="cfgCreatorPhoneInput" type="text" dir="ltr" placeholder="01550007010" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <p class="text-[10.5px] text-indigo-800/80">تُحفظ وتُنشر تلقائياً مع زر «حفظ ونشر الإعدادات لايف لكل الموظفين» بالأسفل.</p>
+            </div>
+          </details>
+
+          <p id="adminSettingsStatusMsg" class="hidden text-xs font-bold rounded-xl px-3 py-2"></p>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btnCfgResetSettings" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">↩️ استعادة الافتراضي</button>
+            <button id="btnCfgSaveSettingsLive" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">🚀 حفظ ونشر الإعدادات لايف لكل الموظفين</button>
+          </div>
+        </div>
+
+        <!-- Tab 2B: Dynamic Report Fields Control Panel -->
+        <div id="adminPaneFields" class="hidden space-y-3.5">
           <!-- Fields Editor Section -->
           <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1713,6 +1829,10 @@
           </div>
           <span id="adminFileStatus" class="hidden text-xs font-semibold text-emerald-700 block"></span>
           <input id="adminUnitsSearch" type="text" placeholder="🔍 ابحث برقم أو اسم الوحدة..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="adminUnitsFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+            <span id="adminUnitsCountBadge" class="text-[11px] font-bold text-slate-500"></span>
+          </div>
           <div id="adminUnitsEditorList" class="space-y-1.5 max-h-[290px] overflow-y-auto pr-0.5"></div>
           <!-- Quick Add Unit Row -->
           <div class="rounded-xl bg-slate-50 border border-dashed border-purple-300 p-2.5 flex flex-wrap items-center gap-2">
@@ -1757,14 +1877,13 @@
               <input id="newUserTitle" type="text" placeholder="المسمى / التايتل (اختياري: مشرف القاهرة، مسؤول الستوك...)" class="rounded-lg border border-purple-200 bg-white px-2.5 py-1.5" />
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div class="flex flex-wrap items-center gap-3">
-                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanDev" type="checkbox" class="accent-purple-700" /><span>📡 الأجهزة</span></label>
-                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanCat" type="checkbox" class="accent-purple-700" /><span>📚 الباقات</span></label>
-                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanFields" type="checkbox" class="accent-purple-700" /><span>🎛️ الحقول</span></label>
-                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanUnits" type="checkbox" class="accent-purple-700" /><span>🚐 الوحدات</span></label>
-                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanSync" type="checkbox" class="accent-purple-700" /><span>🧹 التفريغ</span></label>
-                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanTracker" type="checkbox" class="accent-purple-700" /><span>📊 المتابعة</span></label>
-                <label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserIsAdmin" type="checkbox" class="accent-purple-700" /><span>👑 أدمن</span></label>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="inline-flex items-center gap-1"><label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanDev" type="checkbox" class="accent-purple-700" /><span>📡 الأجهزة</span></label><button type="button" data-perm-help="canDevices" title="شرح صلاحية الأجهزة" class="perm-help-btn w-4 h-4 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-[10px] font-black inline-flex items-center justify-center transition">?</button></span>
+                <span class="inline-flex items-center gap-1"><label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanCat" type="checkbox" class="accent-purple-700" /><span>📚 الباقات</span></label><button type="button" data-perm-help="canCatalog" title="شرح صلاحية الباقات" class="perm-help-btn w-4 h-4 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-[10px] font-black inline-flex items-center justify-center transition">?</button></span>
+                <span class="inline-flex items-center gap-1"><label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanTracker" type="checkbox" class="accent-purple-700" /><span>📊 المتابعة</span></label><button type="button" data-perm-help="canTracker" title="شرح صلاحية المتابعة" class="perm-help-btn w-4 h-4 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-[10px] font-black inline-flex items-center justify-center transition">?</button></span>
+                <span class="inline-flex items-center gap-1"><label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanFields" type="checkbox" class="accent-purple-700" /><span>🧩 الحقول</span></label><button type="button" data-perm-help="canFields" title="شرح صلاحية الحقول" class="perm-help-btn w-4 h-4 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-[10px] font-black inline-flex items-center justify-center transition">?</button></span>
+                <span class="inline-flex items-center gap-1"><label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserCanUnits" type="checkbox" class="accent-purple-700" /><span>🚐 الوحدات</span></label><button type="button" data-perm-help="canUnits" title="شرح صلاحية الوحدات" class="perm-help-btn w-4 h-4 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-[10px] font-black inline-flex items-center justify-center transition">?</button></span>
+                <span class="inline-flex items-center gap-1"><label class="inline-flex items-center gap-1 font-bold text-slate-700 cursor-pointer"><input id="newUserIsAdmin" type="checkbox" class="accent-purple-700" /><span>👑 أدمن</span></label><button type="button" data-perm-help="isAdmin" title="شرح صلاحية أدمن" class="perm-help-btn w-4 h-4 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-[10px] font-black inline-flex items-center justify-center transition">?</button></span>
               </div>
               <button id="btnAddUserRow" type="button" class="px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition">+ إضافة للقائمة</button>
             </div>
@@ -1992,8 +2111,14 @@
           blockMismatch: true,
           requireCashbox: true,
           requireInventoryConfirm: true,
+          requireEndOfDayTasks: true,
           enableDevicesTab: true,
           requireDevicesSerials: false
+        },
+        officeConfig: {
+          enabled: true,
+          linkedUnitCode: '596',
+          tabName: 'FTTH VIP'
         },
         deletedKeys: emptyDeletedKeysMap(),
         fields: {
@@ -2126,13 +2251,29 @@
           });
         }
 
+        const ccSrc = (src.creatorCard && typeof src.creatorCard === 'object') ? src.creatorCard : {};
+        const offSrc = (src.officeConfig && typeof src.officeConfig === 'object') ? src.officeConfig : {};
         liveAppConfig = {
           appTitle: String(src.appTitle || DEFAULT_APP_TITLE).trim() || DEFAULT_APP_TITLE,
           announcement: String(src.announcement || '').trim(),
+          creatorCard: {
+            photo: String(ccSrc.photo || '').trim(),
+            badge: String(ccSrc.badge || '').trim(),
+            name: String(ccSrc.name || '').trim(),
+            subtitle: String(ccSrc.subtitle || '').trim(),
+            email: String(ccSrc.email || '').trim(),
+            phone: String(ccSrc.phone || '').trim()
+          },
+          officeConfig: {
+            enabled: offSrc.enabled !== false,
+            linkedUnitCode: String(offSrc.linkedUnitCode !== undefined ? offSrc.linkedUnitCode : '596').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).trim(),
+            tabName: String(offSrc.tabName || 'FTTH VIP').trim() || 'FTTH VIP'
+          },
           rules: {
             blockMismatch: r.blockMismatch !== false,
             requireCashbox: r.requireCashbox !== false,
             requireInventoryConfirm: r.requireInventoryConfirm !== false,
+            requireEndOfDayTasks: r.requireEndOfDayTasks !== false,
             enableDevicesTab: r.enableDevicesTab !== false,
             requireDevicesSerials: r.requireDevicesSerials === true
           },
@@ -2146,6 +2287,12 @@
             smartNotes: mergedNotes
           }
         };
+        if (typeof window.__weRenderCreatorCard === 'function') {
+          try { window.__weRenderCreatorCard(); } catch (_) {}
+        }
+        if (typeof window.__weSyncOfficeChoiceUI === 'function') {
+          try { window.__weSyncOfficeChoiceUI(); } catch (_) {}
+        }
 
         if (!skipStorageSave) {
           try { localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(liveAppConfig)); } catch (_) {}
@@ -2645,7 +2792,7 @@
           modal.classList.remove('hidden');
           modal.classList.add('flex');
 
-          const roleCatAuth = window.currentAuthUser && (window.currentAuthUser.canCatalog || window.currentAuthUser.isAdmin) && window.currentAuthUser.token;
+          const roleCatAuth = window.currentAuthUser && window.currentAuthUser.canCatalog && window.currentAuthUser.token;
           if (catalogAdminPwd || roleCatAuth) {
             lockEl.classList.add('hidden');
             bodyEl.classList.remove('hidden');
@@ -2820,7 +2967,7 @@
 
         document.getElementById('btnSaveCatalogLive').addEventListener('click', function () {
           const url = getAppsScriptUrl();
-          const roleCatOk = window.currentAuthUser && (window.currentAuthUser.canCatalog || window.currentAuthUser.isAdmin) && window.currentAuthUser.token;
+          const roleCatOk = window.currentAuthUser && window.currentAuthUser.canCatalog && window.currentAuthUser.token;
           if (!url || (!catalogAdminPwd && !roleCatOk)) return;
           const btn = document.getElementById('btnSaveCatalogLive');
           btn.disabled = true;
@@ -2971,6 +3118,7 @@
             if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
             if (userBar) {
               userBar.classList.remove('hidden');
+              userBar.classList.add('inline-flex');
               const hdrFlex = document.querySelector('header > div');
               if (hdrFlex && userBar.parentNode !== hdrFlex) {
                 hdrFlex.appendChild(userBar);
@@ -3012,7 +3160,7 @@
             const mMeta = document.getElementById('menuUserMeta');
             if (mFull) mFull.textContent = u.name || displayLabel;
             if (mTitle) {
-              const roleMap = { gm: 'مدير عام', sector_manager: 'مدير قطاع', supervisor: 'مشرف وحدات', reports: 'متابعة وتقارير', agent: 'موظف مبيعات' };
+              const roleMap = { gm: 'مدير عام', sector_manager: 'مدير قطاع', supervisor: 'مشرف وحدات', reports: 'متابعة وتقارير', admin_office: 'فريق الإدارة', agent: 'موظف مبيعات' };
               const titleText = u.title || roleMap[String(u.role || 'agent').toLowerCase()] || '';
               if (titleText) { mTitle.textContent = titleText; mTitle.classList.remove('hidden'); }
               else { mTitle.classList.add('hidden'); }
@@ -3028,19 +3176,21 @@
             const tabBtnTrk = document.getElementById('tabBtnTracker');
             if (tabBtnTrk) {
               const rLow = String(u.role || 'agent').toLowerCase();
-              const canTrk = !!u.canTracker || !!u.isAdmin || rLow === 'supervisor' || rLow === 'sector_manager' || rLow === 'gm' || rLow === 'reports';
+              const canTrk = !!u.canTracker || rLow === 'supervisor' || rLow === 'sector_manager' || rLow === 'gm' || rLow === 'reports';
               tabBtnTrk.classList.toggle('hidden', !canTrk);
             }
 
             const closeProfileMenu = function () {
               const dd = document.getElementById('profileDropdownMenu');
               if (dd) dd.classList.add('hidden');
+              const admDd = document.getElementById('adminShortcutsDropdown');
+              if (admDd) admDd.classList.add('hidden');
             };
 
             if (badgesEl) {
               badgesEl.innerHTML = '';
               let adminCount = 0;
-              if (u.canDevices || u.isAdmin) {
+              if (u.canDevices) {
                 adminCount++;
                 const b = document.createElement('button');
                 b.type = 'button';
@@ -3052,7 +3202,7 @@
                 });
                 badgesEl.appendChild(b);
               }
-              if (u.canCatalog || u.isAdmin) {
+              if (u.canCatalog) {
                 adminCount++;
                 const b2 = document.createElement('button');
                 b2.type = 'button';
@@ -3064,19 +3214,19 @@
                 });
                 badgesEl.appendChild(b2);
               }
-              if (u.canFields || u.isAdmin) {
+              if (u.canFields) {
                 adminCount++;
                 const bF = document.createElement('button');
                 bF.type = 'button';
                 bF.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
-                bF.innerHTML = '<span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-sm shrink-0">🎛️</span><span>الحقول والإعدادات لايف</span>';
+                bF.innerHTML = '<span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-sm shrink-0">🧩</span><span>التحكم في الحقول لايف</span>';
                 bF.addEventListener('click', function () {
                   closeProfileMenu();
                   if (typeof window.__weOpenAdminSectionDirect === 'function') window.__weOpenAdminSectionDirect('fields');
                 });
                 badgesEl.appendChild(bF);
               }
-              if (u.canUnits || u.isAdmin) {
+              if (u.canUnits) {
                 adminCount++;
                 const bU = document.createElement('button');
                 bU.type = 'button';
@@ -3088,8 +3238,18 @@
                 });
                 badgesEl.appendChild(bU);
               }
-              if (u.canSync || u.isAdmin) {
+              if (u.isAdmin) {
                 adminCount++;
+                const bSet = document.createElement('button');
+                bSet.type = 'button';
+                bSet.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
+                bSet.innerHTML = '<span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center text-sm shrink-0">⚙️</span><span>الإعدادات العامة لايف</span>';
+                bSet.addEventListener('click', function () {
+                  closeProfileMenu();
+                  if (typeof window.__weOpenAdminSectionDirect === 'function') window.__weOpenAdminSectionDirect('settings');
+                });
+                badgesEl.appendChild(bSet);
+
                 const bS = document.createElement('button');
                 bS.type = 'button';
                 bS.className = 'w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2.5 text-right transition';
@@ -3439,22 +3599,36 @@
           const btnUp2 = document.getElementById('btnChangeAvatarText');
           const btnRem = document.getElementById('btnRemoveAvatar');
 
+          const admToggleBtn = document.getElementById('btnAdminShortcutsToggle');
+          const admMenuEl = document.getElementById('adminShortcutsDropdown');
           if (toggleBtn && menuEl) {
             toggleBtn.addEventListener('click', function (ev) {
               ev.stopPropagation();
+              if (admMenuEl) admMenuEl.classList.add('hidden');
               menuEl.classList.toggle('hidden');
             });
-            document.addEventListener('click', function (ev) {
-              if (!menuEl.classList.contains('hidden') && !menuEl.contains(ev.target) && !toggleBtn.contains(ev.target)) {
-                menuEl.classList.add('hidden');
-              }
-            });
-            document.addEventListener('keydown', function (ev) {
-              if (ev.key === 'Escape' && !menuEl.classList.contains('hidden')) {
-                menuEl.classList.add('hidden');
-              }
+          }
+          if (admToggleBtn && admMenuEl) {
+            admToggleBtn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              if (menuEl) menuEl.classList.add('hidden');
+              admMenuEl.classList.toggle('hidden');
             });
           }
+          document.addEventListener('click', function (ev) {
+            if (menuEl && !menuEl.classList.contains('hidden') && !menuEl.contains(ev.target) && (!toggleBtn || !toggleBtn.contains(ev.target))) {
+              menuEl.classList.add('hidden');
+            }
+            if (admMenuEl && !admMenuEl.classList.contains('hidden') && !admMenuEl.contains(ev.target) && (!admToggleBtn || !admToggleBtn.contains(ev.target))) {
+              admMenuEl.classList.add('hidden');
+            }
+          });
+          document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') {
+              if (menuEl && !menuEl.classList.contains('hidden')) menuEl.classList.add('hidden');
+              if (admMenuEl && !admMenuEl.classList.contains('hidden')) admMenuEl.classList.add('hidden');
+            }
+          });
 
           function compressImageTo96DataUrl(file, cb) {
             const reader = new FileReader();
@@ -3586,11 +3760,99 @@
           usersStatus.classList.toggle('hidden', !msg);
         }
 
+        const PERM_HELP_META = {
+          canDevices: {
+            title: '📡 صلاحية الأجهزة',
+            desc: 'تتيح إدارة سريالات الأجهزة والمخزون (إضافة أو تعديل أو حذف سريالات الراوترات والـ MiFi) من لوحة مسؤول الأجهزة.'
+          },
+          canCatalog: {
+            title: '📚 صلاحية الباقات (تعديل لايف)',
+            desc: 'ملاحظة مهمة: عرض وتصفح دليل الباقات مفتوح تلقائياً لكل الموظفين. هذه الصلاحية خاصة بتعديل الباقات وتحديث الأسعار لايف فقط.'
+          },
+          canTracker: {
+            title: '📊 صلاحية المتابعة',
+            desc: 'تفتح تبويب «📊 المتابعة» لمتابعة الوحدات التي أغلقت تقاريرها اليومية ومراقبة حالة القطاعات حسب الدور والقطاع المحدد.'
+          },
+          canFields: {
+            title: '🧩 صلاحية الحقول فقط',
+            desc: 'تتيح التحكم في حقول البيان فقط (تعديل أو إخفاء أو ترتيب أو إضافة حقول من أولاً حتى سادساً) — بدون الإعدادات العامة أو بطاقة المطوّر.'
+          },
+          canUnits: {
+            title: '🚐 صلاحية الوحدات والقطاعات',
+            desc: 'تتيح إضافة أو حذف الوحدات، تعديل أسمائها، وتغيير تصنيف القطاع (القاهرة الكبرى / الدلتا وإسكندرية / الصعيد والقناة).'
+          },
+          isAdmin: {
+            title: '👑 صلاحية أدمن (الإعدادات الأساسية)',
+            desc: 'مخصصة لصاحب المنظومة فقط — تفتح بندي «🧹 التفريغ والربط» و«⚙️ الإعدادات العامة» فقط لا غير (ولا تفعّل باقي الصلاحيات تلقائياً).'
+          }
+        };
+
+        let _permHelpPopupEl = null;
+        function closePermHelpPopup() {
+          if (_permHelpPopupEl) {
+            _permHelpPopupEl.remove();
+            _permHelpPopupEl = null;
+          }
+        }
+        function showPermHelpPopup(permKey, anchorBtn) {
+          const info = PERM_HELP_META[permKey];
+          if (!info) return;
+          const alreadySame = _permHelpPopupEl && _permHelpPopupEl.getAttribute('data-perm-key') === permKey && _permHelpPopupEl._anchor === anchorBtn;
+          closePermHelpPopup();
+          if (alreadySame) return;
+
+          const pop = document.createElement('div');
+          pop.setAttribute('data-perm-key', permKey);
+          pop._anchor = anchorBtn;
+          pop.className = 'fixed z-[90] max-w-[270px] rounded-2xl bg-slate-900 text-white shadow-2xl border border-purple-400/40 p-3 text-right text-[11.5px] leading-relaxed';
+          pop.innerHTML =
+            '<div class="flex items-center justify-between gap-2 mb-1">' +
+              '<span class="font-extrabold text-purple-200">' + escapeHtml(info.title) + '</span>' +
+              '<button type="button" class="perm-pop-close w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs flex items-center justify-center">×</button>' +
+            '</div>' +
+            '<p class="text-slate-100/95 font-medium">' + escapeHtml(info.desc) + '</p>';
+          document.body.appendChild(pop);
+          pop.querySelector('.perm-pop-close').addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            closePermHelpPopup();
+          });
+          pop.addEventListener('click', function (ev) { ev.stopPropagation(); });
+
+          const rect = anchorBtn.getBoundingClientRect();
+          const popRect = pop.getBoundingClientRect();
+          let top = rect.bottom + 6;
+          if (top + popRect.height > window.innerHeight - 10) {
+            top = Math.max(10, rect.top - popRect.height - 6);
+          }
+          let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+          left = Math.max(10, Math.min(left, window.innerWidth - popRect.width - 10));
+          pop.style.top = Math.round(top) + 'px';
+          pop.style.left = Math.round(left) + 'px';
+          _permHelpPopupEl = pop;
+        }
+        document.addEventListener('click', function (ev) {
+          const btn = ev.target && ev.target.closest ? ev.target.closest('.perm-help-btn') : null;
+          if (btn) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            showPermHelpPopup(btn.getAttribute('data-perm-help'), btn);
+            return;
+          }
+          closePermHelpPopup();
+        });
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') closePermHelpPopup();
+        });
+        // Add hover tooltip descriptions on static Add-User help buttons
+        document.querySelectorAll('.perm-help-btn[data-perm-help]').forEach(function (b) {
+          const k = b.getAttribute('data-perm-help');
+          if (PERM_HELP_META[k]) b.title = PERM_HELP_META[k].title + ': ' + PERM_HELP_META[k].desc;
+        });
+
         function renderAdminUsersList() {
           if (!usersListWrap) return;
           const q = normalizeArabic(usersSearch ? usersSearch.value : '');
           usersListWrap.innerHTML = '';
-          if (usersCount) usersCount.textContent = adminUsersDraft.length + ' مستخدم مسجل (@te.eg)';
 
           const filtered = [];
           adminUsersDraft.forEach(function (u, idx) {
@@ -3601,14 +3863,21 @@
             filtered.push({ u: u, idx: idx });
           });
 
+          if (usersCount) {
+            usersCount.textContent = q
+              ? ('عرض ' + filtered.length + ' من أصل ' + adminUsersDraft.length + ' مستخدم (@te.eg)')
+              : (adminUsersDraft.length + ' مستخدم مسجل (@te.eg)');
+          }
+
           if (filtered.length === 0) {
             usersListWrap.innerHTML = '<div class="p-5 text-center text-xs text-slate-400">لا يوجد مستخدمون مطابقون للبحث.</div>';
             return;
           }
 
-          filtered.slice(0, 80).forEach(function (entry, visIdx) {
+          filtered.slice(0, 300).forEach(function (entry, visIdx) {
             const u = entry.u;
             const idx = entry.idx;
+            const seqNum = visIdx + 1;
             const isAlt = (visIdx % 2 === 1);
             const row = document.createElement('div');
             row.className = 'rounded-2xl p-3 text-xs space-y-2.5 shadow-sm transition ' + (
@@ -3628,9 +3897,12 @@
               : (u.hasPassword ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">مفعّل</span>'
                 : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">بانتظار أول دخول</span>');
             top.innerHTML =
-              '<div class="min-w-0">' +
-                '<span class="font-extrabold text-slate-900">' + escapeHtml(u.name || u.email.split('@')[0]) + '</span> ' + statusPill +
-                '<div class="text-[11px] font-mono text-slate-500" dir="ltr">' + escapeHtml(u.username || u.email.split('@')[0]) + ' • ' + escapeHtml(u.email) + (u.empCode ? (' • #' + escapeHtml(u.empCode)) : '') + '</div>' +
+              '<div class="flex items-start gap-2 min-w-0">' +
+                '<span class="inline-flex items-center justify-center min-w-[26px] h-6 px-1.5 rounded-lg bg-purple-700 text-white font-mono text-[10.5px] font-black shrink-0 mt-0.5">' + seqNum + '</span>' +
+                '<div class="min-w-0">' +
+                  '<span class="font-extrabold text-slate-900">' + escapeHtml(u.name || u.email.split('@')[0]) + '</span> ' + statusPill +
+                  '<div class="text-[11px] font-mono text-slate-500" dir="ltr">' + escapeHtml(u.username || u.email.split('@')[0]) + ' • ' + escapeHtml(u.email) + (u.empCode ? (' • #' + escapeHtml(u.empCode)) : '') + '</div>' +
+                '</div>' +
               '</div>';
 
             const btns = document.createElement('div');
@@ -3700,7 +3972,9 @@
             permsLbl.textContent = '🔐 الصلاحيات:';
             perms.appendChild(permsLbl);
 
-            function mkChk(label, checked, onChange) {
+            function mkChk(label, checked, onChange, helpKey) {
+              const wrap = document.createElement('span');
+              wrap.className = 'inline-flex items-center gap-1';
               const lbl = document.createElement('label');
               lbl.className = 'inline-flex items-center gap-1 cursor-pointer';
               const cb = document.createElement('input');
@@ -3712,20 +3986,29 @@
               sp.textContent = label;
               lbl.appendChild(cb);
               lbl.appendChild(sp);
-              return lbl;
+              wrap.appendChild(lbl);
+              if (helpKey && PERM_HELP_META[helpKey]) {
+                const hb = document.createElement('button');
+                hb.type = 'button';
+                hb.setAttribute('data-perm-help', helpKey);
+                hb.title = PERM_HELP_META[helpKey].title + ': ' + PERM_HELP_META[helpKey].desc;
+                hb.className = 'perm-help-btn w-4 h-4 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-[9.5px] font-black inline-flex items-center justify-center transition';
+                hb.textContent = '?';
+                wrap.appendChild(hb);
+              }
+              return wrap;
             }
 
-            perms.appendChild(mkChk('📡 الأجهزة', u.canDevices, function (v) { adminUsersDraft[idx].canDevices = v; }));
-            perms.appendChild(mkChk('📚 الباقات', u.canCatalog, function (v) { adminUsersDraft[idx].canCatalog = v; }));
-            perms.appendChild(mkChk('🎛️ الحقول', u.canFields, function (v) { adminUsersDraft[idx].canFields = v; }));
-            perms.appendChild(mkChk('🚐 الوحدات', u.canUnits, function (v) { adminUsersDraft[idx].canUnits = v; }));
-            perms.appendChild(mkChk('🧹 التفريغ', u.canSync, function (v) { adminUsersDraft[idx].canSync = v; }));
-            perms.appendChild(mkChk('📊 المتابعة', u.canTracker, function (v) { adminUsersDraft[idx].canTracker = v; }));
-            perms.appendChild(mkChk('👑 أدمن', u.isAdmin, function (v) { adminUsersDraft[idx].isAdmin = v; }));
+            perms.appendChild(mkChk('📡 الأجهزة', u.canDevices, function (v) { adminUsersDraft[idx].canDevices = v; }, 'canDevices'));
+            perms.appendChild(mkChk('📚 الباقات', u.canCatalog, function (v) { adminUsersDraft[idx].canCatalog = v; }, 'canCatalog'));
+            perms.appendChild(mkChk('📊 المتابعة', u.canTracker, function (v) { adminUsersDraft[idx].canTracker = v; }, 'canTracker'));
+            perms.appendChild(mkChk('🧩 الحقول', u.canFields, function (v) { adminUsersDraft[idx].canFields = v; }, 'canFields'));
+            perms.appendChild(mkChk('🚐 الوحدات', u.canUnits, function (v) { adminUsersDraft[idx].canUnits = v; }, 'canUnits'));
+            perms.appendChild(mkChk('👑 أدمن', u.isAdmin, function (v) { adminUsersDraft[idx].isAdmin = v; }, 'isAdmin'));
             perms.appendChild(mkChk('نشط', u.status !== 'DISABLED', function (v) {
               adminUsersDraft[idx].status = v ? (u.hasPassword ? 'ACTIVE' : 'PENDING') : 'DISABLED';
               renderAdminUsersList();
-            }));
+            }, null));
 
             // v4.3.2 Highlighted Role, Sector & Supervisor Units controls
             const roleRow = document.createElement('div');
@@ -3745,7 +4028,8 @@
               ['supervisor', 'الدور: مشرف وحدات'],
               ['sector_manager', 'الدور: مدير قطاع'],
               ['gm', 'الدور: المدير العام'],
-              ['reports', 'الدور: فريق التقارير']
+              ['reports', 'الدور: فريق التقارير'],
+              ['admin_office', 'الدور: فريق الإدارة']
             ].forEach(function (opt) {
               const o = document.createElement('option');
               o.value = opt[0];
@@ -3757,7 +4041,7 @@
 
             const secSel = document.createElement('select');
             secSel.className = 'rounded-lg border border-purple-200 px-2 py-1.5 text-[11px] font-bold text-slate-800 bg-white';
-            ['', 'الكل', 'القاهرة الكبرى', 'الدلتا وإسكندرية', 'الصعيد والقناة'].forEach(function (sVal) {
+            ['', 'الكل', 'الإدارة', 'القاهرة الكبرى', 'الدلتا وإسكندرية', 'الصعيد والقناة'].forEach(function (sVal) {
               const o = document.createElement('option');
               o.value = sVal;
               o.textContent = sVal ? ('القطاع: ' + sVal) : 'القطاع: (غير محدد)';
@@ -3785,10 +4069,10 @@
             usersListWrap.appendChild(row);
           });
 
-          if (filtered.length > 80) {
+          if (filtered.length > 300) {
             const more = document.createElement('div');
             more.className = 'p-2.5 text-center text-[11px] font-bold text-purple-700 bg-purple-50/50';
-            more.textContent = 'يظهر أول 80 نتيجة من ' + filtered.length + ' — استخدم خانة البحث فوق للوصول لأي موظف فوراً.';
+            more.textContent = 'يظهر أول 300 نتيجة من ' + filtered.length + ' — استخدم خانة البحث فوق للوصول لأي موظف فوراً.';
             usersListWrap.appendChild(more);
           }
         }
@@ -3847,7 +4131,7 @@
               canCatalog: !!((document.getElementById('newUserCanCat') || {}).checked),
               canFields: !!((document.getElementById('newUserCanFields') || {}).checked),
               canUnits: !!((document.getElementById('newUserCanUnits') || {}).checked),
-              canSync: !!((document.getElementById('newUserCanSync') || {}).checked),
+              canSync: false,
               canTracker: !!((document.getElementById('newUserCanTracker') || {}).checked),
               isAdmin: !!((document.getElementById('newUserIsAdmin') || {}).checked)
             });
@@ -4152,7 +4436,16 @@
         const p = sanitizePhoneOnly(phone);
         return /^01[0125]\d{8}$/.test(p);
       }
+      const ADMIN_SESSION_PWD_KEY = 'we_admin_session_pwd_v1';
       let adminSessionPassword = '';
+      let adminRememberSession = false;
+      try {
+        const savedAdminPwd = sessionStorage.getItem(ADMIN_SESSION_PWD_KEY);
+        if (savedAdminPwd) {
+          adminSessionPassword = savedAdminPwd;
+          adminRememberSession = true;
+        }
+      } catch (_) {}
       let devicesAdminSessionPassword = '';
       let pendingDevicesMatrix = null;
       let unitSectorsMap = {};
@@ -4526,10 +4819,16 @@
             customerPhone: String(d.customerPhone || '').trim()
           };
         });
+        const offActive = (typeof isOfficeModeActive === 'function') && isOfficeModeActive();
+        const offCfg = (liveAppConfig && liveAppConfig.officeConfig) ? liveAppConfig.officeConfig : { tabName: 'FTTH VIP' };
+        const effectiveTab = offActive ? (String(offCfg.tabName || 'FTTH VIP').trim() || 'FTTH VIP') : (activeUnit || '2319');
         return {
           action: 'submitReport',
           date: state.reportDate || getTodayISO(),
-          unitCode: activeUnit || '2319',
+          unitCode: effectiveTab,
+          targetTabName: effectiveTab,
+          isOffice: offActive,
+          officeLinkedUnit: offActive ? activeUnit : '',
           sector: detectUnitSector(activeUnit, state.workLocation),
           location: String(state.workLocation || '').trim(),
           treasury: String(state.treasuryName || '').trim(),
@@ -4713,6 +5012,7 @@
         depCashCount: '',
         depVisaCount: '',
         depTotalValue: '',
+        officeModeChoice: null,
         smartNotes: {},
         autoLocationBase: '',
         notes: '',
@@ -5600,8 +5900,101 @@
         }
       })();
 
+      function getActiveOfficeConfig() {
+        const cfg = (liveAppConfig && liveAppConfig.officeConfig && typeof liveAppConfig.officeConfig === 'object')
+          ? liveAppConfig.officeConfig
+          : { enabled: true, linkedUnitCode: '596', tabName: 'FTTH VIP' };
+        return {
+          enabled: cfg.enabled !== false,
+          linkedUnitCode: String(cfg.linkedUnitCode || '').trim(),
+          tabName: String(cfg.tabName || 'FTTH VIP').trim() || 'FTTH VIP'
+        };
+      }
+
+      function isOnOfficeLinkedUnit() {
+        const cfg = getActiveOfficeConfig();
+        const cur = String(state.unitCode === 'other' ? (state.customUnitCode || '') : (state.unitCode || '')).trim();
+        return Boolean(cfg.enabled && cfg.linkedUnitCode && cur && cur === cfg.linkedUnitCode);
+      }
+
+      function isOfficeModeActive() {
+        return isOnOfficeLinkedUnit() && state.officeModeChoice === 'office';
+      }
+
+      function syncOfficeChoiceUI() {
+        const wrap = document.getElementById('officeModeChoiceWrap');
+        if (!wrap) return;
+        const onLinked = isOnOfficeLinkedUnit();
+        wrap.classList.toggle('hidden', !onLinked);
+        if (!onLinked) return;
+        const cfg = getActiveOfficeConfig();
+        const titleEl = document.getElementById('officeModeChoiceTitle');
+        const badgeEl = document.getElementById('officeModeChoiceBadge');
+        const unitLbl = document.getElementById('btnChooseUnitLabel');
+        const offLbl = document.getElementById('btnChooseOfficeLabel');
+        const unitBtn = document.getElementById('btnChooseUnitMode');
+        const offBtn = document.getElementById('btnChooseOfficeMode');
+        if (titleEl) titleEl.textContent = '🏢 الكود (' + cfg.linkedUnitCode + ') مرتبط بالمكتب — هل تقصد الوحدة أم المكتب؟';
+        if (unitLbl) unitLbl.textContent = 'الوحدة (' + cfg.linkedUnitCode + ')';
+        if (offLbl) offLbl.textContent = 'المكتب (' + cfg.tabName + ')';
+
+        wrap.classList.remove('ring-2', 'ring-rose-500', 'border-rose-400', 'bg-rose-50/70');
+        const isUnit = state.officeModeChoice === 'unit';
+        const isOff = state.officeModeChoice === 'office';
+        if (unitBtn) {
+          unitBtn.className = isUnit
+            ? 'px-3 py-2 rounded-xl border-2 border-purple-700 bg-purple-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-xs'
+            : 'px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-purple-50 text-slate-800 text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+        }
+        if (offBtn) {
+          offBtn.className = isOff
+            ? 'px-3 py-2 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-xs'
+            : 'px-3 py-2 rounded-xl border border-purple-300 bg-white hover:bg-purple-100 text-purple-900 text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+        }
+        if (badgeEl) {
+          if (isOff) {
+            badgeEl.textContent = '✓ الترحيل إلى تاب: ' + cfg.tabName;
+            badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300';
+          } else if (isUnit) {
+            badgeEl.textContent = '✓ الترحيل إلى تاب الوحدة: ' + cfg.linkedUnitCode;
+            badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-300';
+          } else {
+            badgeEl.textContent = '⚠️ اختر الوجهة أولاً';
+            badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
+          }
+        }
+      }
+      window.__weSyncOfficeChoiceUI = syncOfficeChoiceUI;
+
+      function validateEndOfDayTasksBeforeOutput() {
+        const visibleNotesQ = SMART_NOTES_QUESTIONS.filter(function (q) { return !q || q.visible !== false; });
+        const unanswered = visibleNotesQ.filter(function (q) { return !state.smartNotes[q.key]; });
+        if (unanswered.length === 0) return true;
+        unanswered.forEach(function (q) {
+          const el = document.getElementById('smartNoteRow_' + q.key);
+          if (el) {
+            el.classList.remove('border-slate-200', 'bg-slate-50/70');
+            el.classList.add('ring-2', 'ring-rose-400', 'border-rose-400', 'bg-rose-50/70');
+          }
+        });
+        const firstEl = document.getElementById('smartNoteRow_' + unanswered[0].key) || document.getElementById('smartNotesChecklist');
+        if (firstEl) firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('⚠️ يرجى الإجابة على جميع أسئلة مهام نهاية اليوم أولاً (باقي ' + unanswered.length + ' سؤال)');
+        return false;
+      }
+
       function validateBeforeOutput() {
-        const rules = (liveAppConfig && liveAppConfig.rules) ? liveAppConfig.rules : { blockMismatch: true, requireCashbox: true, requireInventoryConfirm: true, enableDevicesTab: true, requireDevicesSerials: false };
+        if (isOnOfficeLinkedUnit() && state.officeModeChoice !== 'unit' && state.officeModeChoice !== 'office') {
+          const wrap = document.getElementById('officeModeChoiceWrap');
+          if (wrap) {
+            wrap.classList.add('ring-2', 'ring-rose-500', 'border-rose-400', 'bg-rose-50/70');
+            wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          const cfg = getActiveOfficeConfig();
+          showToast('⚠️ حدد أولاً: هل البيان خاص بالوحدة (' + cfg.linkedUnitCode + ') أم بالمكتب (' + cfg.tabName + ')؟');
+          return false;
+        }
+        const rules = (liveAppConfig && liveAppConfig.rules) ? liveAppConfig.rules : { blockMismatch: true, requireCashbox: true, requireInventoryConfirm: true, requireEndOfDayTasks: true, enableDevicesTab: true, requireDevicesSerials: false };
         if (rules.blockMismatch !== false && !validateReconciliationBeforeOutput()) return false;
         if (rules.enableDevicesTab !== false && rules.requireDevicesSerials === true && !validateDevicesBeforeOutput()) return false;
         if (rules.requireCashbox !== false && !validateEmpCashboxesBeforeOutput()) return false;
@@ -5631,6 +6024,7 @@
             showToast('⚠️ أدخل ' + missingDeps.join(' و ') + ' أولاً (اكتب 0 لو لا يوجد)');
             return false;
           }
+          if (rules.requireEndOfDayTasks !== false && !validateEndOfDayTasksBeforeOutput()) return false;
           return true;
         }
 
@@ -5663,6 +6057,7 @@
           if (ans) answeredCount++;
 
           const row = document.createElement('div');
+          row.id = 'smartNoteRow_' + q.key;
           row.className = ans
             ? 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-200 bg-purple-50/40 px-3 py-2 transition'
             : 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 transition';
@@ -7162,7 +7557,12 @@
           ? (state.customUnitCode.trim() || '---')
           : (state.unitCode || '---');
 
-        lines.push('بيان وحدة (' + unitDisplay + ')');
+        if (typeof isOfficeModeActive === 'function' && isOfficeModeActive()) {
+          const offCfg = getActiveOfficeConfig();
+          lines.push('بيان المكتب — ' + offCfg.tabName + ' (كود ' + unitDisplay + ')');
+        } else {
+          lines.push('بيان وحدة (' + unitDisplay + ')');
+        }
         const dateStr = formatArabicDate(state.reportDate);
         if (dateStr) lines.push('التاريخ: ' + dateStr + ' — ' + getCurrentTime12h());
         if (state.workLocation.trim()) lines.push('مكان العمل: ' + state.workLocation.trim());
@@ -7516,18 +7916,79 @@
 
         let adminDirectMode = false;
         let adminUnitsDraft = [];
+        let activeAdminUnitsFilter = 'all';
+
+        function isStoppedUnitEntry(u) {
+          return /متوقف|صيان[ةه]/.test(String((u && u.label) || ''));
+        }
+
+        function renderAdminUnitsFilterBar() {
+          const bar = document.getElementById('adminUnitsFilterBar');
+          if (!bar) return;
+          const counts = {
+            all: adminUnitsDraft.length,
+            'القاهرة الكبرى': 0,
+            'الدلتا وإسكندرية': 0,
+            'الصعيد والقناة': 0,
+            stopped: 0
+          };
+          adminUnitsDraft.forEach(function (u) {
+            if (counts[u.sector] !== undefined) counts[u.sector]++;
+            if (isStoppedUnitEntry(u)) counts.stopped++;
+          });
+          const defs = [
+            { id: 'all', label: 'الكل', count: counts.all },
+            { id: 'القاهرة الكبرى', label: 'القاهرة الكبرى', count: counts['القاهرة الكبرى'] },
+            { id: 'الدلتا وإسكندرية', label: 'الدلتا وإسكندرية', count: counts['الدلتا وإسكندرية'] },
+            { id: 'الصعيد والقناة', label: 'الصعيد والقناة', count: counts['الصعيد والقناة'] },
+            { id: 'stopped', label: '🔧 المتوقفة', count: counts.stopped }
+          ];
+          bar.innerHTML = '';
+          defs.forEach(function (d) {
+            const on = activeAdminUnitsFilter === d.id;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = on
+              ? (d.id === 'stopped'
+                ? 'px-2.5 py-1 rounded-full bg-amber-600 text-white text-[11px] font-extrabold shadow-xs transition'
+                : 'px-2.5 py-1 rounded-full bg-purple-700 text-white text-[11px] font-extrabold shadow-xs transition')
+              : (d.id === 'stopped'
+                ? 'px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-bold transition'
+                : 'px-2.5 py-1 rounded-full bg-slate-100 hover:bg-purple-50 border border-slate-200 text-slate-700 text-[11px] font-bold transition');
+            b.textContent = d.label + ' (' + d.count + ')';
+            b.addEventListener('click', function () {
+              activeAdminUnitsFilter = d.id;
+              renderAdminUnitsEditorList();
+            });
+            bar.appendChild(b);
+          });
+        }
 
         function renderAdminUnitsEditorList() {
           const wrap = document.getElementById('adminUnitsEditorList');
           const searchInp = document.getElementById('adminUnitsSearch');
+          const countBadge = document.getElementById('adminUnitsCountBadge');
           if (!wrap) return;
+          renderAdminUnitsFilterBar();
           const q = normalizeArabic(searchInp ? searchInp.value : '');
           wrap.innerHTML = '';
           const sectors = ['القاهرة الكبرى', 'الدلتا وإسكندرية', 'الصعيد والقناة'];
+          let visCount = 0;
           adminUnitsDraft.forEach(function (u, idx) {
+            if (activeAdminUnitsFilter === 'stopped') {
+              if (!isStoppedUnitEntry(u)) return;
+            } else if (activeAdminUnitsFilter !== 'all') {
+              if (u.sector !== activeAdminUnitsFilter) return;
+            }
             if (q && normalizeArabic(u.code + ' ' + u.label + ' ' + u.sector).indexOf(q) === -1) return;
+            visCount++;
+            const stopped = isStoppedUnitEntry(u);
             const row = document.createElement('div');
-            row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1.5 rounded-xl bg-white border border-slate-200 px-2.5 py-1.5';
+            row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1.5 rounded-xl px-2.5 py-1.5 border ' + (stopped ? 'bg-amber-50/70 border-amber-200' : 'bg-white border-slate-200');
+
+            const seqBadge = document.createElement('span');
+            seqBadge.className = 'inline-flex items-center justify-center min-w-[22px] h-6 px-1 rounded-lg bg-slate-100 text-slate-600 font-mono text-[10.5px] font-black shrink-0';
+            seqBadge.textContent = String(visCount);
 
             const codeBadge = document.createElement('span');
             codeBadge.className = 'px-2 py-1 rounded-lg bg-purple-50 border border-purple-200 text-purple-900 font-mono text-[11px] font-black shrink-0';
@@ -7536,8 +7997,8 @@
             const lblInp = document.createElement('input');
             lblInp.type = 'text';
             lblInp.value = u.label || u.code;
-            lblInp.className = 'flex-1 min-w-[130px] rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-purple-500';
-            lblInp.addEventListener('input', function () { u.label = lblInp.value; });
+            lblInp.className = 'flex-1 min-w-[130px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-purple-500';
+            lblInp.addEventListener('input', function () { u.label = lblInp.value; renderAdminUnitsFilterBar(); });
 
             const secSel = document.createElement('select');
             secSel.className = 'rounded-lg border border-purple-200 bg-purple-50/40 px-2 py-1 text-[11px] font-bold text-purple-950 focus:outline-none focus:ring-1 focus:ring-purple-500 shrink-0';
@@ -7548,7 +8009,7 @@
               if (u.sector === sName) opt.selected = true;
               secSel.appendChild(opt);
             });
-            secSel.addEventListener('change', function () { u.sector = secSel.value; });
+            secSel.addEventListener('change', function () { u.sector = secSel.value; renderAdminUnitsEditorList(); });
 
             const upBtn = document.createElement('button');
             upBtn.type = 'button';
@@ -7585,6 +8046,7 @@
               renderAdminUnitsEditorList();
             });
 
+            row.appendChild(seqBadge);
             row.appendChild(codeBadge);
             row.appendChild(lblInp);
             row.appendChild(secSel);
@@ -7593,6 +8055,12 @@
             row.appendChild(delBtn);
             wrap.appendChild(row);
           });
+          if (visCount === 0) {
+            wrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">لا توجد وحدات مطابقة لهذا الفلتر.</div>';
+          }
+          if (countBadge) {
+            countBadge.textContent = 'عرض ' + visCount + ' من ' + adminUnitsDraft.length + ' وحدة';
+          }
         }
 
         const adminUnitsSearchEl = document.getElementById('adminUnitsSearch');
@@ -7633,9 +8101,10 @@
               b.classList.remove('hidden');
             } else {
               let allowed = false;
-              if (t === 'sync') allowed = Boolean(u.canSync || u.isAdmin);
-              if (t === 'fields') allowed = Boolean(u.canFields || u.isAdmin);
-              if (t === 'units') allowed = Boolean(u.canUnits || u.isAdmin);
+              if (t === 'sync') allowed = Boolean(u.isAdmin);
+              if (t === 'settings') allowed = Boolean(u.isAdmin);
+              if (t === 'fields') allowed = Boolean(u.canFields);
+              if (t === 'units') allowed = Boolean(u.canUnits);
               if (t === 'users') allowed = false; // Strictly Master Password only!
               b.classList.toggle('hidden', !allowed);
             }
@@ -7683,7 +8152,9 @@
         }
 
         function closeAdminModal() {
-          adminSessionPassword = '';
+          if (!adminRememberSession) {
+            adminSessionPassword = '';
+          }
           if (adminPassInp) adminPassInp.value = '';
           adminModal.classList.add('hidden');
           adminModal.classList.remove('flex');
@@ -7699,38 +8170,85 @@
         }
 
         const CREATOR_CONTACT = {
+          badge: 'System Developer',
           name: 'Ahmed Refaai',
+          subtitle: 'منظومة التقارير اليومية — الوحدات المتنقلة WE',
           email: 'ahmed.refaai@te.eg',
           phone: '01550007010',
-          whatsappIntl: '201550007010'
+          whatsappIntl: '201550007010',
+          photo: ''
         };
+
+        function getEffectiveCreatorCard() {
+          const liveCC = (liveAppConfig && liveAppConfig.creatorCard && typeof liveAppConfig.creatorCard === 'object') ? liveAppConfig.creatorCard : {};
+          const phone = String(liveCC.phone || CREATOR_CONTACT.phone || '').trim();
+          const digits = phone.replace(/[^\d]/g, '');
+          let waIntl = digits ? (digits.startsWith('0') ? ('2' + digits) : digits) : CREATOR_CONTACT.whatsappIntl;
+          return {
+            photo: String(liveCC.photo || CREATOR_CONTACT.photo || '').trim(),
+            badge: String(liveCC.badge || CREATOR_CONTACT.badge).trim(),
+            name: String(liveCC.name || CREATOR_CONTACT.name).trim(),
+            subtitle: String(liveCC.subtitle || CREATOR_CONTACT.subtitle).trim(),
+            email: String(liveCC.email || CREATOR_CONTACT.email).trim(),
+            phone: phone,
+            whatsappIntl: waIntl
+          };
+        }
+
+        function computeCreatorInitials(nameStr) {
+          const parts = String(nameStr || 'AR').trim().split(/\s+/).filter(Boolean);
+          if (parts.length >= 2) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+          return String(nameStr || 'AR').slice(0, 2).toUpperCase();
+        }
 
         const creatorModal = document.getElementById('creatorCardModal');
         function renderCreatorCardData() {
+          const cc = getEffectiveCreatorCard();
           const nameEl = document.getElementById('creatorCardName');
+          const badgeEl = document.getElementById('creatorCardBadge');
+          const subEl = document.getElementById('creatorCardSubtitle');
+          const avImg = document.getElementById('creatorCardAvatarImg');
+          const avInit = document.getElementById('creatorCardAvatarInitials');
           const emailLink = document.getElementById('creatorCardEmailLink');
           const phoneLink = document.getElementById('creatorCardPhoneLink');
           const waBtn = document.getElementById('btnCreatorWhatsapp');
           const mailBtn = document.getElementById('btnCreatorEmailAction');
-          if (nameEl) nameEl.textContent = CREATOR_CONTACT.name;
 
-          const hasRealEmail = CREATOR_CONTACT.email && CREATOR_CONTACT.email.indexOf('@') !== -1;
+          if (nameEl) nameEl.textContent = cc.name;
+          if (badgeEl) badgeEl.textContent = cc.badge;
+          if (subEl) subEl.textContent = cc.subtitle;
+
+          const hasPhoto = Boolean(cc.photo && /^data:image\//i.test(cc.photo));
+          if (avImg && avInit) {
+            if (hasPhoto) {
+              avImg.src = cc.photo;
+              avImg.classList.remove('hidden');
+              avInit.classList.add('hidden');
+            } else {
+              avImg.src = '';
+              avImg.classList.add('hidden');
+              avInit.textContent = computeCreatorInitials(cc.name);
+              avInit.classList.remove('hidden');
+            }
+          }
+
+          const hasRealEmail = cc.email && cc.email.indexOf('@') !== -1;
           if (emailLink) {
-            emailLink.textContent = CREATOR_CONTACT.email;
-            emailLink.href = hasRealEmail ? ('mailto:' + CREATOR_CONTACT.email) : '#';
+            emailLink.textContent = cc.email || '—';
+            emailLink.href = hasRealEmail ? ('mailto:' + cc.email) : '#';
           }
           if (mailBtn) {
-            mailBtn.href = hasRealEmail ? ('mailto:' + CREATOR_CONTACT.email) : '#';
+            mailBtn.href = hasRealEmail ? ('mailto:' + cc.email) : '#';
           }
 
-          const cleanDigits = String(CREATOR_CONTACT.phone || '').replace(/[^\d]/g, '');
+          const cleanDigits = String(cc.phone || '').replace(/[^\d]/g, '');
           const hasRealPhone = cleanDigits.length >= 10;
           if (phoneLink) {
-            phoneLink.textContent = CREATOR_CONTACT.phone;
+            phoneLink.textContent = cc.phone || '—';
             phoneLink.href = hasRealPhone ? ('tel:' + cleanDigits) : '#';
           }
 
-          let waDigits = String(CREATOR_CONTACT.whatsappIntl || '').replace(/[^\d]/g, '');
+          let waDigits = String(cc.whatsappIntl || '').replace(/[^\d]/g, '');
           if (!waDigits && hasRealPhone) {
             waDigits = cleanDigits.startsWith('0') ? ('2' + cleanDigits) : cleanDigits;
           }
@@ -7738,6 +8256,7 @@
             waBtn.href = waDigits ? ('https://wa.me/' + waDigits) : '#';
           }
         }
+        window.__weRenderCreatorCard = renderCreatorCardData;
         renderCreatorCardData();
 
         window.__weOpenCreatorCard = openCreatorCardModal;
@@ -7766,11 +8285,12 @@
         const btnCopyCreatorEmail = document.getElementById('btnCopyCreatorEmail');
         if (btnCopyCreatorEmail) {
           btnCopyCreatorEmail.addEventListener('click', function () {
-            if (!CREATOR_CONTACT.email || CREATOR_CONTACT.email.indexOf('@') === -1) {
+            const cc = getEffectiveCreatorCard();
+            if (!cc.email || cc.email.indexOf('@') === -1) {
               showToast('لم يتم إضافة الإيميل بعد');
               return;
             }
-            navigator.clipboard.writeText(CREATOR_CONTACT.email).then(function () {
+            navigator.clipboard.writeText(cc.email).then(function () {
               showToast('تم نسخ الإيميل ✓');
             }).catch(function () {});
           });
@@ -7779,12 +8299,13 @@
         const btnCopyCreatorPhone = document.getElementById('btnCopyCreatorPhone');
         if (btnCopyCreatorPhone) {
           btnCopyCreatorPhone.addEventListener('click', function () {
-            const digits = String(CREATOR_CONTACT.phone || '').replace(/[^\d]/g, '');
+            const cc = getEffectiveCreatorCard();
+            const digits = String(cc.phone || '').replace(/[^\d]/g, '');
             if (digits.length < 10) {
               showToast('لم يتم إضافة رقم التليفون بعد');
               return;
             }
-            navigator.clipboard.writeText(CREATOR_CONTACT.phone).then(function () {
+            navigator.clipboard.writeText(cc.phone).then(function () {
               showToast('تم نسخ الرقم ✓');
             }).catch(function () {});
           });
@@ -7846,7 +8367,8 @@
 
         const ADMIN_TAB_TITLES = {
           sync: '🧹 التفريغ والربط',
-          fields: '🎛️ الحقول والإعدادات',
+          settings: '⚙️ الإعدادات العامة',
+          fields: '🧩 التحكم في الحقول',
           units: '🚐 الوحدات',
           users: '👥 المستخدمون'
         };
@@ -7872,13 +8394,15 @@
             if (adminActiveTabTitle) adminActiveTabTitle.textContent = ADMIN_TAB_TITLES[tab] || tab;
             if (adminMenuDrawer) adminMenuDrawer.classList.add('hidden');
             document.getElementById('adminPaneSync').classList.toggle('hidden', tab !== 'sync');
+            const settingsPane = document.getElementById('adminPaneSettings');
+            if (settingsPane) settingsPane.classList.toggle('hidden', tab !== 'settings');
             const fieldsPane = document.getElementById('adminPaneFields');
             if (fieldsPane) fieldsPane.classList.toggle('hidden', tab !== 'fields');
             document.getElementById('adminPaneUnits').classList.toggle('hidden', tab !== 'units');
             const usersPane = document.getElementById('adminPaneUsers');
             if (usersPane) usersPane.classList.toggle('hidden', tab !== 'users');
             if (tab === 'users' && typeof loadAdminUsersFromServer === 'function') loadAdminUsersFromServer();
-            if (tab === 'fields' && typeof openFieldsControlEditor === 'function') openFieldsControlEditor();
+            if ((tab === 'settings' || tab === 'fields') && typeof openFieldsControlEditor === 'function') openFieldsControlEditor();
           });
         });
 
@@ -7909,14 +8433,16 @@
         }
 
         function setAdminFieldsStatus(msg, isErr) {
-          const el = document.getElementById('adminFieldsStatusMsg');
-          if (!el) return;
-          if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
-          el.className = isErr
-            ? 'text-xs font-bold rounded-xl px-3 py-2 bg-rose-50 border border-rose-200 text-rose-800'
-            : 'text-xs font-bold rounded-xl px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
-          el.textContent = msg;
-          el.classList.remove('hidden');
+          ['adminFieldsStatusMsg', 'adminSettingsStatusMsg'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+            el.className = isErr
+              ? 'text-xs font-bold rounded-xl px-3 py-2 bg-rose-50 border border-rose-200 text-rose-800'
+              : 'text-xs font-bold rounded-xl px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+            el.textContent = msg;
+            el.classList.remove('hidden');
+          });
         }
 
         function renderCfgFieldsList() {
@@ -8090,15 +8616,114 @@
           const rInv = document.getElementById('cfgRuleRequireInv');
           const rDevTab = document.getElementById('cfgRuleEnableDevicesTab');
           const rDevSer = document.getElementById('cfgRuleRequireDevicesSerials');
+          const rEod = document.getElementById('cfgRuleRequireEndOfDay');
+          const offEn = document.getElementById('cfgOfficeEnabled');
+          const offUnit = document.getElementById('cfgOfficeLinkedUnit');
+          const offTab = document.getElementById('cfgOfficeTabName');
+          const offObj = (cfgDraft.officeConfig && typeof cfgDraft.officeConfig === 'object')
+            ? cfgDraft.officeConfig
+            : { enabled: true, linkedUnitCode: '596', tabName: 'FTTH VIP' };
           if (titleInp) titleInp.value = cfgDraft.appTitle || DEFAULT_APP_TITLE;
           if (annInp) annInp.value = cfgDraft.announcement || '';
           if (rMis) rMis.checked = cfgDraft.rules.blockMismatch !== false;
           if (rCb) rCb.checked = cfgDraft.rules.requireCashbox !== false;
           if (rInv) rInv.checked = cfgDraft.rules.requireInventoryConfirm !== false;
+          if (rEod) rEod.checked = cfgDraft.rules.requireEndOfDayTasks !== false;
           if (rDevTab) rDevTab.checked = cfgDraft.rules.enableDevicesTab !== false;
           if (rDevSer) rDevSer.checked = cfgDraft.rules.requireDevicesSerials === true;
+          if (offEn) offEn.checked = offObj.enabled !== false;
+          if (offUnit) offUnit.value = String(offObj.linkedUnitCode !== undefined ? offObj.linkedUnitCode : '596');
+          if (offTab) offTab.value = String(offObj.tabName || 'FTTH VIP');
+          populateCreatorCardEditorFields(cfgDraft.creatorCard);
           setAdminFieldsStatus('', false);
           renderCfgFieldsList();
+        }
+
+        function updateCreatorPhotoPreviewUI(photoDataUrl, nameVal) {
+          const img = document.getElementById('cfgCreatorPhotoPreview');
+          const init = document.getElementById('cfgCreatorPhotoInitials');
+          const remBtn = document.getElementById('btnCfgCreatorRemovePhoto');
+          const hasPhoto = Boolean(photoDataUrl && /^data:image\//i.test(photoDataUrl));
+          if (img && init) {
+            if (hasPhoto) {
+              img.src = photoDataUrl;
+              img.classList.remove('hidden');
+              init.classList.add('hidden');
+            } else {
+              img.src = '';
+              img.classList.add('hidden');
+              init.textContent = computeCreatorInitials(nameVal || CREATOR_CONTACT.name);
+              init.classList.remove('hidden');
+            }
+          }
+          if (remBtn) remBtn.classList.toggle('hidden', !hasPhoto);
+        }
+
+        function populateCreatorCardEditorFields(ccObj) {
+          const eff = Object.assign({}, getEffectiveCreatorCard(), (ccObj && typeof ccObj === 'object') ? ccObj : {});
+          if (cfgDraft) {
+            cfgDraft.creatorCard = {
+              photo: String(eff.photo || '').trim(),
+              badge: String(eff.badge || CREATOR_CONTACT.badge).trim(),
+              name: String(eff.name || CREATOR_CONTACT.name).trim(),
+              subtitle: String(eff.subtitle || CREATOR_CONTACT.subtitle).trim(),
+              email: String(eff.email || CREATOR_CONTACT.email).trim(),
+              phone: String(eff.phone || CREATOR_CONTACT.phone).trim()
+            };
+          }
+          const nIn = document.getElementById('cfgCreatorNameInput');
+          const bIn = document.getElementById('cfgCreatorBadgeInput');
+          const sIn = document.getElementById('cfgCreatorSubtitleInput');
+          const eIn = document.getElementById('cfgCreatorEmailInput');
+          const pIn = document.getElementById('cfgCreatorPhoneInput');
+          if (nIn) nIn.value = eff.name || CREATOR_CONTACT.name;
+          if (bIn) bIn.value = eff.badge || CREATOR_CONTACT.badge;
+          if (sIn) sIn.value = eff.subtitle || CREATOR_CONTACT.subtitle;
+          if (eIn) eIn.value = eff.email || CREATOR_CONTACT.email;
+          if (pIn) pIn.value = eff.phone || CREATOR_CONTACT.phone;
+          updateCreatorPhotoPreviewUI(eff.photo || '', eff.name || CREATOR_CONTACT.name);
+        }
+
+        const cfgCreatorPhotoFile = document.getElementById('cfgCreatorPhotoFile');
+        if (cfgCreatorPhotoFile) {
+          cfgCreatorPhotoFile.addEventListener('change', function () {
+            const file = cfgCreatorPhotoFile.files && cfgCreatorPhotoFile.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+              const img = new Image();
+              img.onload = function () {
+                const size = 144;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const minSide = Math.min(img.width, img.height);
+                const sx = Math.floor((img.width - minSide) / 2);
+                const sy = Math.floor((img.height - minSide) / 2);
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                if (!cfgDraft) openFieldsControlEditor();
+                if (!cfgDraft.creatorCard) cfgDraft.creatorCard = {};
+                cfgDraft.creatorCard.photo = dataUrl;
+                updateCreatorPhotoPreviewUI(dataUrl, (document.getElementById('cfgCreatorNameInput') || {}).value);
+                setAdminFieldsStatus('✅ تم تجهيز الصورة (144×144) — اضغط «حفظ ونشر الإعدادات لايف» لتفعيلها للجميع.', false);
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+            cfgCreatorPhotoFile.value = '';
+          });
+        }
+
+        const btnCfgCreatorRem = document.getElementById('btnCfgCreatorRemovePhoto');
+        if (btnCfgCreatorRem) {
+          btnCfgCreatorRem.addEventListener('click', function () {
+            if (!cfgDraft) openFieldsControlEditor();
+            if (!cfgDraft.creatorCard) cfgDraft.creatorCard = {};
+            cfgDraft.creatorCard.photo = '';
+            updateCreatorPhotoPreviewUI('', (document.getElementById('cfgCreatorNameInput') || {}).value);
+          });
         }
 
         document.querySelectorAll('.cfg-sec-btn').forEach(function (b) {
@@ -8139,30 +8764,24 @@
           });
         }
 
-        const btnCfgReset = document.getElementById('btnCfgResetDefaults');
-        if (btnCfgReset) {
-          btnCfgReset.addEventListener('click', function () {
-            if (!confirm('استعادة جميع الحقول والإعدادات للافتراضي؟ (لن يُنشر إلا بعد الضغط على حفظ ونشر)')) return;
-            cfgDraft = {
-              appTitle: DEFAULT_APP_TITLE,
-              announcement: '',
-              rules: {
-                blockMismatch: true,
-                requireCashbox: true,
-                requireInventoryConfirm: true,
-                enableDevicesTab: true,
-                requireDevicesSerials: false
-              },
-              deletedKeys: emptyDeletedKeysMap(),
-              fields: {
-                sales: DEFAULT_SALES_FIELDS.map(function (f) { return Object.assign({}, f); }),
-                devices: DEFAULT_DEVICE_FIELDS.map(function (f) { return Object.assign({}, f); }),
-                amounts: DEFAULT_AMOUNT_FIELDS.map(function (f) { return Object.assign({}, f); }),
-                empPackages: ensureDefaultEmpPackagesSnapshot().map(function (p) { return Object.assign({}, p); }),
-                inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); }),
-                smartNotes: (DEFAULT_SMART_NOTES_SNAPSHOT || SMART_NOTES_QUESTIONS).map(function (q) { return Object.assign({ visible: true, label: q.question }, q); })
-              }
+        const btnCfgResetSettings = document.getElementById('btnCfgResetSettings');
+        const btnCfgSaveSettings = document.getElementById('btnCfgSaveSettingsLive');
+        if (btnCfgResetSettings) {
+          btnCfgResetSettings.addEventListener('click', function () {
+            if (!confirm('استعادة الإعدادات العامة وبطاقة المطوّر للافتراضي؟ (لن يؤثر على حقول البيان ولن يُنشر إلا بعد الضغط على حفظ ونشر)')) return;
+            if (!cfgDraft) openFieldsControlEditor();
+            cfgDraft.appTitle = DEFAULT_APP_TITLE;
+            cfgDraft.announcement = '';
+            cfgDraft.rules = {
+              blockMismatch: true,
+              requireCashbox: true,
+              requireInventoryConfirm: true,
+              requireEndOfDayTasks: true,
+              enableDevicesTab: true,
+              requireDevicesSerials: false
             };
+            cfgDraft.officeConfig = { enabled: true, linkedUnitCode: '596', tabName: 'FTTH VIP' };
+            cfgDraft.creatorCard = { photo: '', badge: CREATOR_CONTACT.badge, name: CREATOR_CONTACT.name, subtitle: CREATOR_CONTACT.subtitle, email: CREATOR_CONTACT.email, phone: CREATOR_CONTACT.phone };
             const titleInp = document.getElementById('cfgAppTitleInput');
             const annInp = document.getElementById('cfgAnnouncementInput');
             if (titleInp) titleInp.value = cfgDraft.appTitle;
@@ -8170,12 +8789,45 @@
             document.getElementById('cfgRuleBlockMismatch').checked = true;
             document.getElementById('cfgRuleRequireCashbox').checked = true;
             document.getElementById('cfgRuleRequireInv').checked = true;
+            const rEod = document.getElementById('cfgRuleRequireEndOfDay');
             const rDevTab = document.getElementById('cfgRuleEnableDevicesTab');
             const rDevSer = document.getElementById('cfgRuleRequireDevicesSerials');
+            const offEn = document.getElementById('cfgOfficeEnabled');
+            const offUnit = document.getElementById('cfgOfficeLinkedUnit');
+            const offTab = document.getElementById('cfgOfficeTabName');
+            if (rEod) rEod.checked = true;
             if (rDevTab) rDevTab.checked = true;
             if (rDevSer) rDevSer.checked = false;
+            if (offEn) offEn.checked = true;
+            if (offUnit) offUnit.value = '596';
+            if (offTab) offTab.value = 'FTTH VIP';
+            populateCreatorCardEditorFields(cfgDraft.creatorCard);
+            setAdminFieldsStatus('تم تجهيز الإعدادات العامة الافتراضية — اضغط «حفظ ونشر الإعدادات لايف» لتأكيدها.', false);
+          });
+        }
+        if (btnCfgSaveSettings) {
+          btnCfgSaveSettings.addEventListener('click', function () {
+            const b = document.getElementById('btnCfgSaveLive');
+            if (b) b.click();
+          });
+        }
+
+        const btnCfgReset = document.getElementById('btnCfgResetDefaults');
+        if (btnCfgReset) {
+          btnCfgReset.addEventListener('click', function () {
+            if (!confirm('استعادة جميع حقول البيان للافتراضي؟ (لن يؤثر على الإعدادات العامة ولن يُنشر إلا بعد الضغط على حفظ ونشر)')) return;
+            if (!cfgDraft) openFieldsControlEditor();
+            cfgDraft.deletedKeys = emptyDeletedKeysMap();
+            cfgDraft.fields = {
+              sales: DEFAULT_SALES_FIELDS.map(function (f) { return Object.assign({}, f); }),
+              devices: DEFAULT_DEVICE_FIELDS.map(function (f) { return Object.assign({}, f); }),
+              amounts: DEFAULT_AMOUNT_FIELDS.map(function (f) { return Object.assign({}, f); }),
+              empPackages: ensureDefaultEmpPackagesSnapshot().map(function (p) { return Object.assign({}, p); }),
+              inventory: DEFAULT_INVENTORY_FIELDS.map(function (f) { return Object.assign({}, f); }),
+              smartNotes: (DEFAULT_SMART_NOTES_SNAPSHOT || SMART_NOTES_QUESTIONS).map(function (q) { return Object.assign({ visible: true, label: q.question }, q); })
+            };
             renderCfgFieldsList();
-            setAdminFieldsStatus('تم تجهيز الإعدادات الافتراضية — اضغط «حفظ ونشر الإعدادات لايف» لتأكيدها.', false);
+            setAdminFieldsStatus('تم تجهيز الحقول الافتراضية — اضغط «حفظ ونشر الإعدادات لايف» لتأكيدها.', false);
           });
         }
 
@@ -8183,17 +8835,41 @@
         if (btnCfgSave) {
           btnCfgSave.addEventListener('click', async function () {
             if (!cfgDraft) openFieldsControlEditor();
-            const titleInp = document.getElementById('cfgAppTitleInput');
-            const annInp = document.getElementById('cfgAnnouncementInput');
-            cfgDraft.appTitle = String(titleInp ? titleInp.value : '').trim() || DEFAULT_APP_TITLE;
-            cfgDraft.announcement = String(annInp ? annInp.value : '').trim();
-            cfgDraft.rules = {
-              blockMismatch: Boolean(document.getElementById('cfgRuleBlockMismatch').checked),
-              requireCashbox: Boolean(document.getElementById('cfgRuleRequireCashbox').checked),
-              requireInventoryConfirm: Boolean(document.getElementById('cfgRuleRequireInv').checked),
-              enableDevicesTab: Boolean((document.getElementById('cfgRuleEnableDevicesTab') || { checked: true }).checked),
-              requireDevicesSerials: Boolean((document.getElementById('cfgRuleRequireDevicesSerials') || { checked: false }).checked)
-            };
+            const canEditSettings = Boolean(String(adminSessionPassword || '').trim() || (window.currentAuthUser && window.currentAuthUser.isAdmin));
+            if (canEditSettings) {
+              const titleInp = document.getElementById('cfgAppTitleInput');
+              const annInp = document.getElementById('cfgAnnouncementInput');
+              cfgDraft.appTitle = String(titleInp ? titleInp.value : '').trim() || DEFAULT_APP_TITLE;
+              cfgDraft.announcement = String(annInp ? annInp.value : '').trim();
+              cfgDraft.creatorCard = {
+                photo: String((cfgDraft.creatorCard && cfgDraft.creatorCard.photo) || '').trim(),
+                badge: String((document.getElementById('cfgCreatorBadgeInput') || {}).value || '').trim() || CREATOR_CONTACT.badge,
+                name: String((document.getElementById('cfgCreatorNameInput') || {}).value || '').trim() || CREATOR_CONTACT.name,
+                subtitle: String((document.getElementById('cfgCreatorSubtitleInput') || {}).value || '').trim() || CREATOR_CONTACT.subtitle,
+                email: String((document.getElementById('cfgCreatorEmailInput') || {}).value || '').trim() || CREATOR_CONTACT.email,
+                phone: String((document.getElementById('cfgCreatorPhoneInput') || {}).value || '').trim() || CREATOR_CONTACT.phone
+              };
+              cfgDraft.rules = {
+                blockMismatch: Boolean(document.getElementById('cfgRuleBlockMismatch').checked),
+                requireCashbox: Boolean(document.getElementById('cfgRuleRequireCashbox').checked),
+                requireInventoryConfirm: Boolean(document.getElementById('cfgRuleRequireInv').checked),
+                requireEndOfDayTasks: Boolean((document.getElementById('cfgRuleRequireEndOfDay') || { checked: true }).checked),
+                enableDevicesTab: Boolean((document.getElementById('cfgRuleEnableDevicesTab') || { checked: true }).checked),
+                requireDevicesSerials: Boolean((document.getElementById('cfgRuleRequireDevicesSerials') || { checked: false }).checked)
+              };
+              cfgDraft.officeConfig = {
+                enabled: Boolean((document.getElementById('cfgOfficeEnabled') || { checked: true }).checked),
+                linkedUnitCode: String((document.getElementById('cfgOfficeLinkedUnit') || {}).value || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).trim(),
+                tabName: String((document.getElementById('cfgOfficeTabName') || {}).value || '').trim() || 'FTTH VIP'
+              };
+            } else {
+              // Fields-only user: strictly preserve live General Settings, Office Config & Creator Card
+              cfgDraft.appTitle = liveAppConfig.appTitle || DEFAULT_APP_TITLE;
+              cfgDraft.announcement = liveAppConfig.announcement || '';
+              cfgDraft.rules = JSON.parse(JSON.stringify(liveAppConfig.rules || {}));
+              cfgDraft.officeConfig = JSON.parse(JSON.stringify(liveAppConfig.officeConfig || { enabled: true, linkedUnitCode: '596', tabName: 'FTTH VIP' }));
+              cfgDraft.creatorCard = JSON.parse(JSON.stringify(liveAppConfig.creatorCard || {}));
+            }
 
             const url = getAppsScriptUrl();
             const pwd = String(adminSessionPassword || '').trim();
@@ -8261,6 +8937,12 @@
             btn.textContent = 'دخول المشرف';
             if (res && res.ok) {
               adminSessionPassword = pwd;
+              const remChk = document.getElementById('adminRememberSessionChk');
+              adminRememberSession = Boolean(remChk && remChk.checked);
+              try {
+                if (adminRememberSession) sessionStorage.setItem(ADMIN_SESSION_PWD_KEY, pwd);
+                else sessionStorage.removeItem(ADMIN_SESSION_PWD_KEY);
+              } catch (_) {}
               try { localStorage.setItem(SHEET_URL_STORAGE_KEY, url); } catch (_) {}
               if (res.config && res.config.unitSectors) unitSectorsMap = res.config.unitSectors;
               if (res.subAdmin) {
@@ -8291,6 +8973,10 @@
         document.getElementById('btnCancelAdminLock').addEventListener('click', closeAdminModal);
         document.getElementById('btnLogoutAdmin').addEventListener('click', function () {
           adminSessionPassword = '';
+          adminRememberSession = false;
+          try { sessionStorage.removeItem(ADMIN_SESSION_PWD_KEY); } catch (_) {}
+          const remChk = document.getElementById('adminRememberSessionChk');
+          if (remChk) remChk.checked = false;
           closeAdminModal();
           showToast('تم قفل لوحة المشرف ✓');
         });
@@ -8714,7 +9400,7 @@
           devAdminErr.classList.add('hidden');
           devStatusEl.classList.add('hidden');
           devAdminPass.value = '';
-          const roleAuth = window.currentAuthUser && (window.currentAuthUser.canDevices || window.currentAuthUser.isAdmin) && window.currentAuthUser.token;
+          const roleAuth = window.currentAuthUser && window.currentAuthUser.canDevices && window.currentAuthUser.token;
           if (devicesAdminSessionPassword || roleAuth) {
             devAdminLock.classList.add('hidden');
             devAdminBody.classList.remove('hidden');
@@ -9067,6 +9753,7 @@
         }
         document.getElementById('unitSelect').addEventListener('change', function (e) {
           state.unitCode = e.target.value;
+          state.officeModeChoice = null;
           document.getElementById('customUnitWrap').classList.toggle('hidden', state.unitCode !== 'other');
           const matchedUnit = unitsList.find(function (u) { return u.code === state.unitCode; });
           const autoLoc = matchedUnit ? extractLocationFromUnitLabel(matchedUnit.label, matchedUnit.code) : '';
@@ -9078,11 +9765,44 @@
           } else if (state.unitCode === '' || state.unitCode === 'other') {
             state.autoLocationBase = '';
           }
+          syncOfficeChoiceUI();
           syncClearLocationBtn();
           savePrefs();
           updatePreview();
           if (typeof renderDevicesTab === 'function') renderDevicesTab();
         });
+
+        const btnChooseUnitMode = document.getElementById('btnChooseUnitMode');
+        const btnChooseOfficeMode = document.getElementById('btnChooseOfficeMode');
+        if (btnChooseUnitMode) {
+          btnChooseUnitMode.addEventListener('click', function () {
+            state.officeModeChoice = 'unit';
+            const matchedUnit = unitsList.find(function (u) { return u.code === state.unitCode; });
+            const autoLoc = matchedUnit ? extractLocationFromUnitLabel(matchedUnit.label, matchedUnit.code) : '';
+            const locInp = document.getElementById('workLocation');
+            if (autoLoc) {
+              state.workLocation = autoLoc;
+              state.autoLocationBase = autoLoc;
+              if (locInp) locInp.value = autoLoc;
+            }
+            syncOfficeChoiceUI();
+            syncClearLocationBtn();
+            updatePreview();
+          });
+        }
+        if (btnChooseOfficeMode) {
+          btnChooseOfficeMode.addEventListener('click', function () {
+            state.officeModeChoice = 'office';
+            const locInp = document.getElementById('workLocation');
+            state.workLocation = 'المكتب';
+            state.autoLocationBase = 'المكتب';
+            if (locInp) locInp.value = 'المكتب';
+            syncOfficeChoiceUI();
+            syncClearLocationBtn();
+            updatePreview();
+          });
+        }
+        syncOfficeChoiceUI();
 
         document.getElementById('customUnitInput').addEventListener('input', function (e) {
           state.customUnitCode = e.target.value;
