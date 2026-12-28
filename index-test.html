@@ -2605,14 +2605,32 @@
         return null;
       }
 
+      function ensureBuiltInDevicesMerged(list) {
+        const arr = Array.isArray(list) ? list.slice() : [];
+        const norm = function (s) { return String(s || '').trim().toLowerCase(); };
+        OFFICIAL_WE_DEVICES.forEach(function (dev, dIdx) {
+          const exists = arr.some(function (it) {
+            return it && (
+              (dev.code && norm(it.code) === norm(dev.code)) ||
+              (dev.name && norm(it.name) === norm(dev.name))
+            );
+          });
+          if (!exists) {
+            arr.push(Object.assign({ id: 'def_dev_' + (dIdx + 1), active: true }, dev));
+          }
+        });
+        return arr;
+      }
+
       function applyLiveCatalogItems(items, saveCache) {
         if (!Array.isArray(items) || items.length === 0) return;
-        liveCatalogStore = items.map(function (it, idx) {
+        const normalized = items.map(function (it, idx) {
           const c = Object.assign({}, it);
           if (!c.id) c.id = 'live_' + (idx + 1);
           if (c.active === undefined) c.active = true;
           return c;
         });
+        liveCatalogStore = ensureBuiltInDevicesMerged(normalized);
         if (saveCache) {
           try { localStorage.setItem(LIVE_CATALOG_STORAGE_KEY, JSON.stringify(liveCatalogStore)); } catch (_) {}
         }
@@ -2623,7 +2641,7 @@
         if (Array.isArray(liveCatalogStore) && liveCatalogStore.length > 0) return liveCatalogStore;
         const cached = loadCachedCatalogItems();
         if (cached) {
-          liveCatalogStore = cached;
+          liveCatalogStore = ensureBuiltInDevicesMerged(cached);
           return liveCatalogStore;
         }
         return getDefaultCatalogItems();
@@ -3230,6 +3248,142 @@
           }
           renderAuthState();
         }
+
+      // =========================================================================
+      // Centralized Sheet Links Directory + Auto Sector Sheet + Pending Requests
+      // =========================================================================
+      const SHEET_LINKS_CATALOG = [
+        {
+          key: 'master',
+          icon: '🏛️',
+          title: 'الشيت الماستر (النموذج الموحد)',
+          desc: 'كل الـ 36 وحدة + المكتب + قاعدة البيانات والإعدادات',
+          url: 'https://docs.google.com/spreadsheets/d/1tdp8PEUtn_fgzbh0Pyen-CjViyesPy6gQZ4Tek12rsY/edit'
+        },
+        {
+          key: 'stock',
+          icon: '📦',
+          title: 'شيت المتبقي والتوريدات اليومية',
+          desc: 'تاب يومية أوتوماتيك لمتبقي الأجهزة والتوريدات لكل الوحدات',
+          url: 'https://docs.google.com/spreadsheets/d/1_ZMD40_K2psqGWasbteNMDN_-NLMmCxvc0vPAtu9o8k/edit'
+        },
+        {
+          key: 'agents',
+          icon: '👥',
+          title: 'شيت تجميعة مبيعات الموظفين',
+          desc: 'لوحة مبيعات المناديب اليومية والتاريخية',
+          url: 'https://docs.google.com/spreadsheets/d/1fCgXLCSGxzoPdR8fw8_nadLFNczM8CRtsi7nmNghnXs/edit'
+        },
+        {
+          key: 'cairo',
+          icon: '🏙️',
+          title: 'شيت قطاع القاهرة الكبرى',
+          desc: 'الشيت الرئيسي لوحدات قطاع القاهرة الكبرى',
+          sector: 'القاهرة الكبرى',
+          url: 'https://docs.google.com/spreadsheets/d/1-llOyH4Y3Fb71rI28C5BneJK9wndB_2XSi0sAd0ii54/edit?gid=1607854515#gid=1607854515'
+        },
+        {
+          key: 'delta',
+          icon: '🌊',
+          title: 'شيت قطاع الدلتا والإسكندرية',
+          desc: 'الشيت الرئيسي لوحدات قطاع الدلتا والإسكندرية',
+          sector: 'الدلتا وإسكندرية',
+          url: 'https://docs.google.com/spreadsheets/d/1X3oN1OIEIJ9cPLVZ1znOG8yqp99l4DAiDtcUN3UDRZM/edit?gid=585213508#gid=585213508'
+        },
+        {
+          key: 'upper',
+          icon: '☀️',
+          title: 'شيت قطاع الصعيد والقناة',
+          desc: 'الشيت الرئيسي لوحدات قطاع الصعيد والقناة',
+          sector: 'الصعيد والقناة',
+          url: 'https://docs.google.com/spreadsheets/d/10vgz8k9BYNIHfEWA7aCDdTss4IXdRdfie-n8QWP3_nk/edit?gid=1984028803#gid=1984028803'
+        }
+      ];
+
+      function getUserAllowedSheetItems(userObj) {
+        const u = userObj || window.currentAuthUser || null;
+        if (!u) return [];
+        if (u.isAdmin) return SHEET_LINKS_CATALOG.slice();
+        const raw = String(u.allowedSheets || '').trim();
+        if (!raw) return [];
+        const allowedKeys = raw.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+        if (allowedKeys.indexOf('all') !== -1) return SHEET_LINKS_CATALOG.slice();
+        return SHEET_LINKS_CATALOG.filter(function (item) {
+          return allowedKeys.indexOf(item.key) !== -1;
+        });
+      }
+
+      window.openSheetLinksModal = function () {
+        const modal = document.getElementById('sheetLinksModal');
+        const body = document.getElementById('sheetLinksModalBody');
+        if (!modal || !body) return;
+        const items = getUserAllowedSheetItems(window.currentAuthUser);
+        body.innerHTML = '';
+        if (items.length === 0) {
+          body.innerHTML = '<div class="text-center py-6 text-xs font-bold text-slate-500">لا توجد روابط شيتات مفعّلة لحسابك حالياً.</div>';
+        } else {
+          items.forEach(function (it) {
+            const card = document.createElement('div');
+            card.className = 'rounded-xl border border-slate-200 hover:border-purple-300 bg-slate-50/70 p-3 flex items-center justify-between gap-3 transition';
+            card.innerHTML = '<div class="flex items-center gap-2.5 min-w-0">'
+              + '<span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center text-base shrink-0">' + it.icon + '</span>'
+              + '<div class="min-w-0"><div class="text-xs font-black text-slate-800 truncate">' + it.title + '</div>'
+              + '<div class="text-[11px] text-slate-500 truncate">' + it.desc + '</div></div></div>'
+              + '<a href="' + it.url + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-extrabold shrink-0 transition">فتح الشيت ↗</a>';
+            body.appendChild(card);
+          });
+        }
+        modal.classList.remove('hidden');
+      };
+
+      (function wireSheetLinksModalClose() {
+        const modal = document.getElementById('sheetLinksModal');
+        const b1 = document.getElementById('btnCloseSheetLinksModal');
+        const b2 = document.getElementById('btnCloseSheetLinksFooter');
+        [b1, b2].forEach(function (b) {
+          if (b && modal) b.addEventListener('click', function () { modal.classList.add('hidden'); });
+        });
+        if (modal) {
+          modal.addEventListener('click', function (ev) {
+            if (ev.target === modal) modal.classList.add('hidden');
+          });
+        }
+      })();
+
+      function updateActiveSectorSheetButton() {
+        const btn = document.getElementById('btnOpenActiveSectorSheet');
+        if (!btn) return;
+        const secFilter = document.getElementById('unitSectorFilter');
+        let sec = secFilter ? String(secFilter.value || '').trim() : '';
+        if (!sec && typeof detectUnitSector === 'function' && typeof getActiveUnitCode === 'function') {
+          const uCode = getActiveUnitCode();
+          if (uCode) {
+            const detected = detectUnitSector(uCode, (state && state.workLocation) || '');
+            if (detected === 'cairo') sec = 'القاهرة الكبرى';
+            else if (detected === 'delta_alex') sec = 'الدلتا وإسكندرية';
+            else if (detected === 'upper_canal') sec = 'الصعيد والقناة';
+          }
+        }
+        const matched = SHEET_LINKS_CATALOG.find(function (it) { return it.sector && it.sector === sec; });
+        if (matched) {
+          btn.href = matched.url;
+          btn.textContent = '📊 فتح شيت ' + matched.sector + ' ↗';
+          btn.classList.remove('hidden');
+        } else {
+          btn.classList.add('hidden');
+        }
+      }
+
+      (function wireActiveSectorSheetUpdates() {
+        const secEl = document.getElementById('unitSectorFilter');
+        const unitEl = document.getElementById('unitSelect');
+        if (secEl) secEl.addEventListener('change', function () { setTimeout(updateActiveSectorSheetButton, 30); });
+        if (unitEl) unitEl.addEventListener('change', function () { setTimeout(updateActiveSectorSheetButton, 30); });
+        setTimeout(updateActiveSectorSheetButton, 400);
+        setTimeout(updateActiveSectorSheetButton, 1500);
+        setTimeout(updateActiveSectorSheetButton, 3500);
+      })();
+
 
         function renderAuthState() {
           const u = window.currentAuthUser;
@@ -10927,139 +11081,6 @@
         });
       }
     
-      // =========================================================================
-      // Centralized Sheet Links Directory + Auto Sector Sheet + Pending Requests
-      // =========================================================================
-      const SHEET_LINKS_CATALOG = [
-        {
-          key: 'master',
-          icon: '🏛️',
-          title: 'الشيت الماستر (النموذج الموحد)',
-          desc: 'كل الـ 36 وحدة + المكتب + قاعدة البيانات والإعدادات',
-          url: 'https://docs.google.com/spreadsheets/d/1tdp8PEUtn_fgzbh0Pyen-CjViyesPy6gQZ4Tek12rsY/edit'
-        },
-        {
-          key: 'stock',
-          icon: '📦',
-          title: 'شيت المتبقي والتوريدات اليومية',
-          desc: 'تاب يومية أوتوماتيك لمتبقي الأجهزة والتوريدات لكل الوحدات',
-          url: 'https://docs.google.com/spreadsheets/d/1_ZMD40_K2psqGWasbteNMDN_-NLMmCxvc0vPAtu9o8k/edit'
-        },
-        {
-          key: 'agents',
-          icon: '👥',
-          title: 'شيت تجميعة مبيعات الموظفين',
-          desc: 'لوحة مبيعات المناديب اليومية والتاريخية',
-          url: 'https://docs.google.com/spreadsheets/d/1fCgXLCSGxzoPdR8fw8_nadLFNczM8CRtsi7nmNghnXs/edit'
-        },
-        {
-          key: 'cairo',
-          icon: '🏙️',
-          title: 'شيت قطاع القاهرة الكبرى',
-          desc: 'الشيت الرئيسي لوحدات قطاع القاهرة الكبرى',
-          sector: 'القاهرة الكبرى',
-          url: 'https://docs.google.com/spreadsheets/d/1-llOyH4Y3Fb71rI28C5BneJK9wndB_2XSi0sAd0ii54/edit?gid=1607854515#gid=1607854515'
-        },
-        {
-          key: 'delta',
-          icon: '🌊',
-          title: 'شيت قطاع الدلتا والإسكندرية',
-          desc: 'الشيت الرئيسي لوحدات قطاع الدلتا والإسكندرية',
-          sector: 'الدلتا وإسكندرية',
-          url: 'https://docs.google.com/spreadsheets/d/1X3oN1OIEIJ9cPLVZ1znOG8yqp99l4DAiDtcUN3UDRZM/edit?gid=585213508#gid=585213508'
-        },
-        {
-          key: 'upper',
-          icon: '☀️',
-          title: 'شيت قطاع الصعيد والقناة',
-          desc: 'الشيت الرئيسي لوحدات قطاع الصعيد والقناة',
-          sector: 'الصعيد والقناة',
-          url: 'https://docs.google.com/spreadsheets/d/10vgz8k9BYNIHfEWA7aCDdTss4IXdRdfie-n8QWP3_nk/edit?gid=1984028803#gid=1984028803'
-        }
-      ];
-
-      function getUserAllowedSheetItems(userObj) {
-        const u = userObj || window.currentAuthUser || null;
-        if (!u) return [];
-        if (u.isAdmin) return SHEET_LINKS_CATALOG.slice();
-        const raw = String(u.allowedSheets || '').trim();
-        if (!raw) return [];
-        const allowedKeys = raw.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
-        if (allowedKeys.indexOf('all') !== -1) return SHEET_LINKS_CATALOG.slice();
-        return SHEET_LINKS_CATALOG.filter(function (item) {
-          return allowedKeys.indexOf(item.key) !== -1;
-        });
-      }
-
-      window.openSheetLinksModal = function () {
-        const modal = document.getElementById('sheetLinksModal');
-        const body = document.getElementById('sheetLinksModalBody');
-        if (!modal || !body) return;
-        const items = getUserAllowedSheetItems(window.currentAuthUser);
-        body.innerHTML = '';
-        if (items.length === 0) {
-          body.innerHTML = '<div class="text-center py-6 text-xs font-bold text-slate-500">لا توجد روابط شيتات مفعّلة لحسابك حالياً.</div>';
-        } else {
-          items.forEach(function (it) {
-            const card = document.createElement('div');
-            card.className = 'rounded-xl border border-slate-200 hover:border-purple-300 bg-slate-50/70 p-3 flex items-center justify-between gap-3 transition';
-            card.innerHTML = '<div class="flex items-center gap-2.5 min-w-0">'
-              + '<span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center text-base shrink-0">' + it.icon + '</span>'
-              + '<div class="min-w-0"><div class="text-xs font-black text-slate-800 truncate">' + it.title + '</div>'
-              + '<div class="text-[11px] text-slate-500 truncate">' + it.desc + '</div></div></div>'
-              + '<a href="' + it.url + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-extrabold shrink-0 transition">فتح الشيت ↗</a>';
-            body.appendChild(card);
-          });
-        }
-        modal.classList.remove('hidden');
-      };
-
-      (function wireSheetLinksModalClose() {
-        const modal = document.getElementById('sheetLinksModal');
-        const b1 = document.getElementById('btnCloseSheetLinksModal');
-        const b2 = document.getElementById('btnCloseSheetLinksFooter');
-        [b1, b2].forEach(function (b) {
-          if (b && modal) b.addEventListener('click', function () { modal.classList.add('hidden'); });
-        });
-        if (modal) {
-          modal.addEventListener('click', function (ev) {
-            if (ev.target === modal) modal.classList.add('hidden');
-          });
-        }
-      })();
-
-      function updateActiveSectorSheetButton() {
-        const btn = document.getElementById('btnOpenActiveSectorSheet');
-        if (!btn) return;
-        const secFilter = document.getElementById('unitSectorFilter');
-        let sec = secFilter ? String(secFilter.value || '').trim() : '';
-        if (!sec && typeof detectUnitSector === 'function' && typeof getActiveUnitCode === 'function') {
-          const uCode = getActiveUnitCode();
-          if (uCode) {
-            const detected = detectUnitSector(uCode, (state && state.workLocation) || '');
-            if (detected === 'cairo') sec = 'القاهرة الكبرى';
-            else if (detected === 'delta_alex') sec = 'الدلتا وإسكندرية';
-            else if (detected === 'upper_canal') sec = 'الصعيد والقناة';
-          }
-        }
-        const matched = SHEET_LINKS_CATALOG.find(function (it) { return it.sector && it.sector === sec; });
-        if (matched) {
-          btn.href = matched.url;
-          btn.textContent = '📊 فتح شيت ' + matched.sector + ' ↗';
-          btn.classList.remove('hidden');
-        } else {
-          btn.classList.add('hidden');
-        }
-      }
-
-      (function wireActiveSectorSheetUpdates() {
-        const secEl = document.getElementById('unitSectorFilter');
-        const unitEl = document.getElementById('unitSelect');
-        if (secEl) secEl.addEventListener('change', function () { setTimeout(updateActiveSectorSheetButton, 30); });
-        if (unitEl) unitEl.addEventListener('change', function () { setTimeout(updateActiveSectorSheetButton, 30); });
-        setTimeout(updateActiveSectorSheetButton, 400);
-      })();
-
       function renderAdminPendingRequests(list) {
         const card = document.getElementById('adminPendingRequestsCard');
         const wrap = document.getElementById('adminPendingRequestsList');
