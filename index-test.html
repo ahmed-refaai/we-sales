@@ -1428,8 +1428,8 @@
         <!-- STEP 1: Fast 1-Step Sign In OR Sign Up Email Check -->
         <div id="authStepEmail" class="space-y-2.5 sm:space-y-3" dir="ltr">
           <div>
-            <label for="authEmailInput" class="block text-xs font-bold text-slate-700 mb-1 text-left">Username or Email</label>
-            <input id="authEmailInput" type="text" dir="ltr" autocomplete="username" placeholder="ahmed.refaai" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-left font-mono focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            <label for="authEmailInput" class="block text-xs font-bold text-slate-700 mb-1 text-left">Username or @te.eg Email</label>
+            <input id="authEmailInput" type="text" dir="ltr" autocomplete="username" placeholder="ahmed.refaai or ahmed.refaai@te.eg" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-left font-mono focus:outline-none focus:ring-2 focus:ring-purple-600" />
           </div>
           <div id="authQuickPwdWrap">
             <label for="authQuickPasswordInput" class="block text-xs font-bold text-slate-700 mb-1 text-left">Password</label>
@@ -1910,25 +1910,31 @@
         </div>
         <!-- Tab 3: @te.eg Users, Whitelist & Role Permissions -->
         <div id="adminPaneUsers" class="hidden space-y-3">
-          <div class="rounded-xl border border-purple-200 bg-purple-50/70 p-3 flex flex-wrap items-center justify-between gap-2">
-            <label class="flex items-center gap-2 text-xs font-extrabold text-purple-950 cursor-pointer">
-              <input id="adminAuthRequiredToggle" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
-              <span>🔒 تفعيل بوابة تسجيل الدخول الإلزامي (@te.eg + OTP)</span>
-            </label>
-            <label for="adminUsersCsvFile" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-900 text-[11px] font-bold transition">
+          <div class="rounded-xl border border-purple-200 bg-purple-50/70 p-3 flex flex-wrap items-start justify-between gap-2.5">
+            <div class="space-y-2">
+              <label class="flex items-center gap-2 text-xs font-extrabold text-purple-950 cursor-pointer">
+                <input id="adminAuthRequiredToggle" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
+                <span>🔒 تفعيل بوابة تسجيل الدخول الإلزامي (@te.eg)</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input id="adminOtpEnabledToggle" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" />
+                <span>📧 تفعيل التحقق بكود الإيميل (OTP) — عند الإغلاق: التفعيل برقم العامل + موافقة المشرف على الـ Reset</span>
+              </label>
+            </div>
+            <label for="adminUsersCsvFile" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-900 text-[11px] font-bold transition shrink-0">
               <span>📥 استيراد إكسل / CSV</span>
               <input id="adminUsersCsvFile" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden" />
             </label>
           </div>
 
-          <!-- Pending Registration Requests Queue -->
+          <!-- Pending Registration & Password Reset Requests Queue -->
           <div id="adminPendingRequestsCard" class="hidden rounded-xl border-2 border-amber-300 bg-amber-50/80 p-3 space-y-2 text-xs">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="font-extrabold text-amber-950 flex items-center gap-1.5">
-                <span>🔔 طلبات إضافة حسابات جديدة معلّقة</span>
+                <span>🔔 طلبات معلّقة (تسجيل جديد / إعادة تعيين كلمة المرور)</span>
                 <span id="adminPendingCountBadge" class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black">0</span>
               </div>
-              <span class="text-[10px] font-bold text-amber-800">راجع البيانات واضغط موافقة لإرسال إيميل التفعيل</span>
+              <span class="text-[10px] font-bold text-amber-800">راجع الطلب واضغط موافقة للتفعيل أو تصفير كلمة المرور</span>
             </div>
             <div id="adminPendingRequestsList" class="space-y-2 max-h-56 overflow-y-auto"></div>
           </div>
@@ -3121,13 +3127,14 @@
         const SESSION_TTL_MS = 60 * 60 * 1000; // 1 hour exact session
         window.currentAuthUser = null;
         let authRequiredFlag = true;
+        let otpEnabledFlag = false;
         let activeIdentifier = '';
         let activeEmail = '';
         let activeGreetingName = '';
         let activeTitle = '';
         let activeOtpPurpose = 'signup';
         let activeAuthTab = 'signin';
-        let activeVerifyMethod = 'otp'; // 'otp' (primary) | 'empcode' (fallback)
+        let activeVerifyMethod = 'empcode'; // 'empcode' (default when OTP OFF) | 'otp' (when OTP ON)
 
         const overlay = document.getElementById('authLoginOverlay');
         const userBar = document.getElementById('loggedInUserBar');
@@ -3194,10 +3201,19 @@
         const btnBackOtp = document.getElementById('btnBackToOtpMethod');
 
         function setVerifyMethod(method) {
+          if (!otpEnabledFlag) {
+            activeVerifyMethod = 'empcode';
+            if (boxMethodEmp) boxMethodEmp.classList.remove('hidden');
+            if (boxMethodOtp) boxMethodOtp.classList.add('hidden');
+            if (btnFallbackEmp) btnFallbackEmp.classList.add('hidden');
+            if (btnBackOtp) btnBackOtp.classList.add('hidden');
+            return;
+          }
           activeVerifyMethod = method === 'empcode' ? 'empcode' : 'otp';
           if (boxMethodEmp) boxMethodEmp.classList.toggle('hidden', activeVerifyMethod !== 'empcode');
           if (boxMethodOtp) boxMethodOtp.classList.toggle('hidden', activeVerifyMethod !== 'otp');
           if (btnFallbackEmp) btnFallbackEmp.classList.toggle('hidden', activeVerifyMethod === 'empcode');
+          if (btnBackOtp) btnBackOtp.classList.remove('hidden');
         }
         if (btnFallbackEmp) btnFallbackEmp.addEventListener('click', function () { setVerifyMethod('empcode'); if (empCodeInp) empCodeInp.focus(); });
         if (btnBackOtp) btnBackOtp.addEventListener('click', function () { setVerifyMethod('otp'); if (otpInp) otpInp.focus(); });
@@ -3615,8 +3631,9 @@
           }
         }
 
-        window.handleServerAuthFlag = function (isReq) {
+        window.handleServerAuthFlag = function (isReq, isOtpOn) {
           authRequiredFlag = !!isReq;
+          if (typeof isOtpOn === 'boolean') otpEnabledFlag = isOtpOn;
           renderAuthState();
         };
 
@@ -3668,9 +3685,13 @@
           if (greetEl) greetEl.textContent = activeGreetingName || (activeEmail ? activeEmail.split('@')[0] : '');
           if (targetEl) targetEl.textContent = activeEmail;
           if (subHint) {
-            subHint.textContent = activeOtpPurpose === 'reset'
-              ? 'اضغط «إرسال الكود الآن» لاستلام كود استعادة كلمة المرور (6 أرقام) على إيميلك.'
-              : 'اضغط «إرسال الكود الآن» لاستلام كود التفعيل (6 أرقام) على إيميلك.';
+            if (!otpEnabledFlag) {
+              subHint.textContent = 'أدخل رقم العامل الخاص بك وعيّن كلمة المرور الجديدة لتفعيل حسابك فوراً.';
+            } else {
+              subHint.textContent = activeOtpPurpose === 'reset'
+                ? 'اضغط «إرسال الكود الآن» لاستلام كود استعادة كلمة المرور (6 أرقام — صالح 60 دقيقة) على إيميلك.'
+                : 'اضغط «إرسال الكود الآن» لاستلام كود التفعيل (6 أرقام — صالح 60 دقيقة) على إيميلك.';
+            }
           }
           if (empCodeInp) empCodeInp.value = '';
           if (otpInp) otpInp.value = '';
@@ -3678,8 +3699,9 @@
           if (confPwdInp) confPwdInp.value = '';
           const sendBtn = document.getElementById('btnAuthSendOtpNow');
           if (sendBtn) sendBtn.textContent = '📨 إرسال الكود الآن';
-          setVerifyMethod('otp');
+          setVerifyMethod(otpEnabledFlag ? 'otp' : 'empcode');
           showAuthStep('otp');
+          if (!otpEnabledFlag && empCodeInp) setTimeout(function () { empCodeInp.focus(); }, 60);
         }
 
         function sendEmailOtpNow() {
@@ -3784,6 +3806,7 @@
               activeEmail = res.email || rawId;
               activeGreetingName = res.greetingName || res.nickname || computeTwoWordName(res.name, activeEmail.split('@')[0]).split(' ')[0];
               activeTitle = res.title || '';
+              if (typeof res.otpEnabled === 'boolean') otpEnabledFlag = res.otpEnabled;
 
               if (!res.needsSignup) {
                 // Already activated — block Sign Up and redirect to Sign In!
@@ -3807,6 +3830,30 @@
           });
         }
 
+        function submitAdminPasswordResetRequest(emailOrId, triggerBtn, idleLabel) {
+          const url = getAppsScriptUrl();
+          if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = 'جاري إرسال طلب الـ Reset...'; }
+          fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'authRequestPasswordReset', email: emailOrId })
+          }).then(function (r) { return r.json(); }).then(function (rr) {
+            if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = idleLabel; }
+            if (rr && rr.ok) {
+              setAuthMsg('', rr.message || 'تم إرسال طلب إعادة تعيين كلمة المرور للمشرف بنجاح ✓');
+            } else if (rr && rr.needsSignup) {
+              setAuthTab('signup');
+              if (emailInp) emailInp.value = emailOrId;
+              setAuthMsg('', rr.error);
+            } else {
+              setAuthMsg((rr && rr.error) ? rr.error : 'تعذر إرسال طلب إعادة تعيين كلمة المرور.', '');
+            }
+          }).catch(function () {
+            if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = idleLabel; }
+            setAuthMsg('تعذر الاتصال بالسيرفر.', '');
+          });
+        }
+
         if (btnQuickForgot) {
           btnQuickForgot.addEventListener('click', function () {
             const url = getAppsScriptUrl();
@@ -3820,14 +3867,29 @@
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({ action: 'authCheckEmail', email: rawId })
             }).then(function (r) { return r.json(); }).then(function (res) {
-              btnQuickForgot.disabled = false;
-              btnQuickForgot.textContent = '🔑 Forgot password?';
               if (!res || !res.ok) {
+                btnQuickForgot.disabled = false;
+                btnQuickForgot.textContent = '🔑 Forgot password?';
                 setAuthMsg((res && res.error) ? res.error : 'هذا اليوزر غير مسجل في القائمة.', '');
                 return;
               }
               activeEmail = res.email || rawId;
               activeGreetingName = res.greetingName || res.nickname || computeTwoWordName(res.name, activeEmail.split('@')[0]).split(' ')[0];
+              if (typeof res.otpEnabled === 'boolean') otpEnabledFlag = res.otpEnabled;
+
+              if (res.needsSignup) {
+                btnQuickForgot.disabled = false;
+                btnQuickForgot.textContent = '🔑 Forgot password?';
+                openActivationStep('signup');
+                setAuthMsg('', 'حسابك جاهز للتفعيل مباشرة — أدخل رقم العامل وكلمة المرور الجديدة.');
+                return;
+              }
+              if (!otpEnabledFlag) {
+                submitAdminPasswordResetRequest(activeEmail, btnQuickForgot, '🔑 Forgot password?');
+                return;
+              }
+              btnQuickForgot.disabled = false;
+              btnQuickForgot.textContent = '🔑 Forgot password?';
               openActivationStep('reset');
             }).catch(function () {
               btnQuickForgot.disabled = false;
@@ -3880,7 +3942,15 @@
         }
 
         const btnForgot = document.getElementById('btnAuthForgotPassword');
-        if (btnForgot) btnForgot.addEventListener('click', function () { openActivationStep('reset'); });
+        if (btnForgot) {
+          btnForgot.addEventListener('click', function () {
+            if (!otpEnabledFlag) {
+              submitAdminPasswordResetRequest(activeEmail || activeIdentifier, btnForgot, '🔑 نسيت كلمة المرور؟');
+            } else {
+              openActivationStep('reset');
+            }
+          });
+        }
 
         ['btnAuthChangeEmail1', 'btnAuthChangeEmail2'].forEach(function (id) {
           const b = document.getElementById(id);
@@ -4105,6 +4175,7 @@
         const usersCount = document.getElementById('adminUsersCountBadge');
         const usersSearch = document.getElementById('adminUsersSearch');
         const authReqToggle = document.getElementById('adminAuthRequiredToggle');
+        const otpEnToggle = document.getElementById('adminOtpEnabledToggle');
 
         function setUsersStatus(msg, isErr) {
           if (!usersStatus) return;
@@ -4478,6 +4549,8 @@
             if (res && res.ok) {
               adminUsersDraft = Array.isArray(res.users) ? res.users : [];
               if (authReqToggle) authReqToggle.checked = (res.authRequired !== false);
+              otpEnabledFlag = (res.otpEnabled === true);
+              if (otpEnToggle) otpEnToggle.checked = otpEnabledFlag;
               renderAdminUsersList();
               if (typeof renderAdminPendingRequests === 'function') {
                 renderAdminPendingRequests(Array.isArray(res.pendingRequests) ? res.pendingRequests : []);
@@ -4590,6 +4663,7 @@
                 action: 'adminSaveUsers',
                 password: adminSessionPassword,
                 authRequired: authReqToggle ? !!authReqToggle.checked : true,
+                otpEnabled: otpEnToggle ? !!otpEnToggle.checked : false,
                 users: adminUsersDraft
               })
             }).then(function (r) { return r.json(); }).then(function (res) {
@@ -4598,6 +4672,8 @@
               if (res && res.ok) {
                 adminUsersDraft = Array.isArray(res.users) ? res.users : adminUsersDraft;
                 authRequiredFlag = (res.authRequired !== false);
+                otpEnabledFlag = (res.otpEnabled === true);
+                if (otpEnToggle) otpEnToggle.checked = otpEnabledFlag;
                 try {
                   const curU = window.currentAuthUser;
                   if (curU && curU.email) {
@@ -4655,26 +4731,34 @@
         card.classList.remove('hidden');
         wrap.innerHTML = '';
         arr.forEach(function (req) {
+          const isResetReq = (req.requestType === 'reset' || String(req.status || '').toUpperCase() === 'PENDING_RESET');
+          const reqTypeStr = isResetReq ? 'reset' : 'signup';
           const item = document.createElement('div');
-          item.className = 'rounded-xl border border-amber-200 bg-white p-2.5 flex flex-wrap items-center justify-between gap-2';
+          item.className = 'rounded-xl border ' + (isResetReq ? 'border-rose-300 bg-rose-50/40' : 'border-amber-200 bg-white') + ' p-2.5 flex flex-wrap items-center justify-between gap-2';
+          const typeBadge = isResetReq
+            ? '<span class="text-[10px] font-black text-rose-800 bg-rose-100 px-1.5 py-0.5 rounded-full">🔑 طلب Reset كلمة مرور</span>'
+            : '<span class="text-[10px] font-black text-purple-800 bg-purple-100 px-1.5 py-0.5 rounded-full">🆕 طلب تسجيل جديد</span>';
           const info = document.createElement('div');
           info.className = 'min-w-0 space-y-0.5';
-          info.innerHTML = '<div class="font-black text-slate-800 text-xs">' + (req.name || req.email) + ' <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-full">' + (req.title || 'موظف') + '</span></div>'
-            + '<div class="text-[11px] font-mono text-slate-600" dir="ltr">' + req.email + ' • كود: ' + (req.empCode || '—') + '</div>'
-            + (req.timestamp ? ('<div class="text-[10px] text-slate-400">وقت الطلب: ' + req.timestamp + '</div>') : '');
+          info.innerHTML = '<div class="font-black text-slate-800 text-xs flex flex-wrap items-center gap-1.5">' + escapeHtml(req.name || req.email) + ' ' + typeBadge + (!isResetReq && req.title ? (' <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-full">' + escapeHtml(req.title) + '</span>') : '') + '</div>'
+            + '<div class="text-[11px] font-mono text-slate-600" dir="ltr">' + escapeHtml(req.email) + ' • كود: ' + escapeHtml(req.empCode || '—') + '</div>'
+            + (req.timestamp ? ('<div class="text-[10px] text-slate-400">وقت الطلب: ' + escapeHtml(req.timestamp) + '</div>') : '');
 
           const actions = document.createElement('div');
           actions.className = 'flex items-center gap-1.5 shrink-0';
 
+          const okIdleLabel = isResetReq ? '🔑 موافقة على الـ Reset' : '✅ موافقة وتفعيل';
           const btnOk = document.createElement('button');
           btnOk.type = 'button';
-          btnOk.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition';
-          btnOk.textContent = '✅ موافقة وتفعيل';
+          btnOk.className = isResetReq
+            ? 'px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-extrabold transition'
+            : 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition';
+          btnOk.textContent = okIdleLabel;
           btnOk.addEventListener('click', function () {
             const url = getAppsScriptUrl();
             if (!url || !adminSessionPassword) return;
             btnOk.disabled = true;
-            btnOk.textContent = 'جاري التفعيل...';
+            btnOk.textContent = isResetReq ? 'جاري التصفير...' : 'جاري التفعيل...';
             fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -4682,6 +4766,7 @@
                 action: 'adminApprovePendingRequest',
                 password: adminSessionPassword,
                 email: req.email,
+                requestType: reqTypeStr,
                 appUrl: window.location.href.split('#')[0]
               })
             }).then(function (r) { return r.json(); }).then(function (res) {
@@ -4691,15 +4776,16 @@
                   renderAdminUsersList();
                 }
                 renderAdminPendingRequests(res.pendingRequests || []);
-                setUsersStatus(res.message || 'تمت الموافقة وإرسال إيميل التفعيل ✓', false);
+                setUsersStatus(res.message || 'تم تنفيذ الموافقة بنجاح ✓', false);
+                showToast(isResetReq ? 'تم تصفير كلمة المرور بنجاح ✓' : 'تمت الموافقة وتفعيل الحساب ✓');
               } else {
                 btnOk.disabled = false;
-                btnOk.textContent = '✅ موافقة وتفعيل';
+                btnOk.textContent = okIdleLabel;
                 setUsersStatus((res && res.error) ? res.error : 'تعذر تنفيذ الموافقة.', true);
               }
             }).catch(function () {
               btnOk.disabled = false;
-              btnOk.textContent = '✅ موافقة وتفعيل';
+              btnOk.textContent = okIdleLabel;
               setUsersStatus('تعذر الاتصال بالسيرفر.', true);
             });
           });
@@ -4718,7 +4804,8 @@
               body: JSON.stringify({
                 action: 'adminRejectPendingRequest',
                 password: adminSessionPassword,
-                email: req.email
+                email: req.email,
+                requestType: reqTypeStr
               })
             }).then(function (r) { return r.json(); }).then(function (res) {
               if (res && res.ok) {
@@ -5435,7 +5522,7 @@
             .then(function (r) { return r.json(); })
             .then(function (res) {
               if (!res || !res.ok || !res.config) return;
-              if (typeof handleServerAuthFlag === 'function') handleServerAuthFlag(res.authRequired !== false);
+              if (typeof handleServerAuthFlag === 'function') handleServerAuthFlag(res.authRequired !== false, res.otpEnabled === true);
               const cfg = res.config;
               if (cfg.unitSectors) unitSectorsMap = cfg.unitSectors;
               if (cfg.devicesByUnit && typeof cfg.devicesByUnit === 'object') {
