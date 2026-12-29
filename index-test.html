@@ -1605,13 +1605,40 @@
           <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="text-xs font-bold text-rose-900">تفريغ الشيت لبدء يوم جديد</h4>
-                <p class="text-[11px] text-rose-800/90 mt-0.5">يمسح مدخلات اليوم وخانات الفيزا فقط مع الحفاظ التام على جميع المعادلات وتبويبات Finance و info و Devices.</p>
+                <h4 class="text-xs font-bold text-rose-900">تفريغ شيت الماستر لبدء يوم جديد</h4>
+                <p class="text-[11px] text-rose-800/90 mt-0.5">يمسح مدخلات اليوم وخانات الفيزا في <strong>الشيت الماستر فقط</strong> مع الحفاظ التام على جميع المعادلات وتبويبات Finance و info و Devices.</p>
               </div>
-              <button id="btnClearSheetNow" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition">🧹 تفريغ الشيت الآن</button>
+              <button id="btnClearSheetNow" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition">🧹 تفريغ الماستر الآن</button>
             </div>
             <div class="text-[11px] text-slate-600 bg-white/80 rounded-lg px-2.5 py-1.5 border border-rose-100">
-              ⏰ التصفير التلقائي مجدول يومياً الساعة <strong>13:00 (1:00 ظهراً بتوقيت القاهرة)</strong> عبر Apps Script.
+              ⏰ التصفير التلقائي اليومي الساعة <strong>13:00 (1:00 ظهراً بتوقيت القاهرة)</strong> ينطبق على <strong>شيت الماستر فقط</strong>.
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-3.5 space-y-2.5">
+            <div>
+              <h4 class="text-xs font-bold text-amber-950">تفريغ الشيتات اللايف الـ 3 (يدوياً فقط)</h4>
+              <p class="text-[11px] text-amber-900/90 mt-0.5">شيتات القاهرة والدلتا والصعيد اللايف <strong>لا تُمسح تلقائياً أبداً</strong> — لو فيها بيانات أيام سابقة، اليوم الجديد يُضاف تحتها بتاريخه. استخدم هذا الزر فقط عندما تقرر تفريغها يدوياً.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="adminLiveClearSector" class="flex-1 min-w-[200px] rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="all">كل الشيتات اللايف (القاهرة + الدلتا + الصعيد)</option>
+                <option value="cairo">شيت القاهرة الكبرى فقط</option>
+                <option value="delta">شيت الدلتا والإسكندرية فقط</option>
+                <option value="upper">شيت الصعيد فقط</option>
+              </select>
+              <button id="btnClearLiveSheetsNow" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition">🧹 تفريغ اللايف يدوياً</button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-purple-200 bg-purple-50/70 p-3.5 space-y-2.5">
+            <div>
+              <h4 class="text-xs font-bold text-purple-950">تجميعة الفينانس اليومية والأرشيف التراكمي</h4>
+              <p class="text-[11px] text-purple-900/90 mt-0.5">يُؤرشف تلقائياً كل يوم قبل تفريغ الماستر الساعة 13:00 في شيت الأرشيف المستقل (يوم بيوم تحت بعض بدون تكرار). يمكنك أيضاً تشغيل الأرشفة أو تحديث جدول Finance بالماستر يدوياً الآن.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnArchiveFinanceNow" type="button" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-xs transition">📦 أرشفة فينانس اليوم الآن</button>
+              <button id="btnRebuildMasterFinance" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-purple-100 text-purple-900 border border-purple-300 text-xs font-bold transition">🏗️ تحديث جدول Finance بالماستر (36 وحدة + المكتب)</button>
             </div>
           </div>
 
@@ -3268,6 +3295,13 @@
           url: 'https://docs.google.com/spreadsheets/d/1_ZMD40_K2psqGWasbteNMDN_-NLMmCxvc0vPAtu9o8k/edit'
         },
         {
+          key: 'finance_archive',
+          icon: '💰',
+          title: 'تجميعة الفينانس والأرشيف اليومي',
+          desc: 'أرشيف تراكمي يوم بيوم لفينانس الـ 36 وحدة + المكتب',
+          url: 'https://docs.google.com/spreadsheets/d/1UFe2AAw0f8Nv-XS0FAX-pB42eTrY4N4eP0cgYZrKVuA/edit'
+        },
+        {
           key: 'agents',
           icon: '👥',
           title: 'شيت تجميعة مبيعات الموظفين',
@@ -4392,7 +4426,7 @@
             String(u.allowedSheets || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (k) { curSet[k] = true; });
             [
               ['master', 'الماستر'],
-              ['stock', 'المتبقي'],
+              ['stock', 'المتبقي'], ['finance_archive', 'أرشيف الفينانس'],
               ['agents', 'التجميعة'],
               ['cairo', 'القاهرة'],
               ['delta', 'الدلتا'],
@@ -4605,6 +4639,105 @@
             });
           });
         }
+
+      function renderAdminPendingRequests(list) {
+        const card = document.getElementById('adminPendingRequestsCard');
+        const wrap = document.getElementById('adminPendingRequestsList');
+        const badge = document.getElementById('adminPendingCountBadge');
+        if (!card || !wrap) return;
+        const arr = Array.isArray(list) ? list : [];
+        if (badge) badge.textContent = String(arr.length);
+        if (arr.length === 0) {
+          card.classList.add('hidden');
+          wrap.innerHTML = '';
+          return;
+        }
+        card.classList.remove('hidden');
+        wrap.innerHTML = '';
+        arr.forEach(function (req) {
+          const item = document.createElement('div');
+          item.className = 'rounded-xl border border-amber-200 bg-white p-2.5 flex flex-wrap items-center justify-between gap-2';
+          const info = document.createElement('div');
+          info.className = 'min-w-0 space-y-0.5';
+          info.innerHTML = '<div class="font-black text-slate-800 text-xs">' + (req.name || req.email) + ' <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-full">' + (req.title || 'موظف') + '</span></div>'
+            + '<div class="text-[11px] font-mono text-slate-600" dir="ltr">' + req.email + ' • كود: ' + (req.empCode || '—') + '</div>'
+            + (req.timestamp ? ('<div class="text-[10px] text-slate-400">وقت الطلب: ' + req.timestamp + '</div>') : '');
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1.5 shrink-0';
+
+          const btnOk = document.createElement('button');
+          btnOk.type = 'button';
+          btnOk.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition';
+          btnOk.textContent = '✅ موافقة وتفعيل';
+          btnOk.addEventListener('click', function () {
+            const url = getAppsScriptUrl();
+            if (!url || !adminSessionPassword) return;
+            btnOk.disabled = true;
+            btnOk.textContent = 'جاري التفعيل...';
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'adminApprovePendingRequest',
+                password: adminSessionPassword,
+                email: req.email,
+                appUrl: window.location.href.split('#')[0]
+              })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              if (res && res.ok) {
+                if (Array.isArray(res.users)) {
+                  adminUsersDraft = res.users;
+                  renderAdminUsersList();
+                }
+                renderAdminPendingRequests(res.pendingRequests || []);
+                setUsersStatus(res.message || 'تمت الموافقة وإرسال إيميل التفعيل ✓', false);
+              } else {
+                btnOk.disabled = false;
+                btnOk.textContent = '✅ موافقة وتفعيل';
+                setUsersStatus((res && res.error) ? res.error : 'تعذر تنفيذ الموافقة.', true);
+              }
+            }).catch(function () {
+              btnOk.disabled = false;
+              btnOk.textContent = '✅ موافقة وتفعيل';
+              setUsersStatus('تعذر الاتصال بالسيرفر.', true);
+            });
+          });
+
+          const btnNo = document.createElement('button');
+          btnNo.type = 'button';
+          btnNo.className = 'px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition';
+          btnNo.textContent = '✕ رفض';
+          btnNo.addEventListener('click', function () {
+            const url = getAppsScriptUrl();
+            if (!url || !adminSessionPassword) return;
+            btnNo.disabled = true;
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'adminRejectPendingRequest',
+                password: adminSessionPassword,
+                email: req.email
+              })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              if (res && res.ok) {
+                renderAdminPendingRequests(res.pendingRequests || []);
+                setUsersStatus('تم رفض الطلب.', false);
+              } else {
+                btnNo.disabled = false;
+              }
+            }).catch(function () { btnNo.disabled = false; });
+          });
+
+          actions.appendChild(btnOk);
+          actions.appendChild(btnNo);
+          item.appendChild(info);
+          item.appendChild(actions);
+          wrap.appendChild(item);
+        });
+      }
+      window.renderAdminPendingRequests = renderAdminPendingRequests;
       })();
 
       // Quick-only service & device chips for Section 4 (not shown in pricing guide)
@@ -9469,10 +9602,114 @@
             }
           }).catch(function () {
             btn.disabled = false;
-            btn.textContent = '🧹 تفريغ الشيت الآن';
+            btn.textContent = '🧹 تفريغ الماستر الآن';
             showToast('تعذر الاتصال بالسيرفر أثناء التفريغ');
           });
         });
+
+        const btnClearLive = document.getElementById('btnClearLiveSheetsNow');
+        if (btnClearLive) {
+          btnClearLive.addEventListener('click', function () {
+            const url = getAppsScriptUrl();
+            const curU = window.currentAuthUser || {};
+            if (!url || (!adminSessionPassword && !(curU.email && curU.token))) { showToast('سجّل دخولك أولاً'); return; }
+            const selEl = document.getElementById('adminLiveClearSector');
+            const sectorVal = selEl ? selEl.value : 'all';
+            const sectorLabel = (selEl && selEl.options[selEl.selectedIndex]) ? selEl.options[selEl.selectedIndex].textContent : 'الشيتات اللايف';
+            if (!window.confirm('⚠️ تأكيد التفريغ اليدوي:\nهل أنت متأكد من مسح بيانات اليوم في (' + sectorLabel + ')؟\n(المعادلات وتبويبات Total و Finance و info ستظل محفوظة 100%)')) return;
+            btnClearLive.disabled = true;
+            btnClearLive.textContent = 'جارٍ تفريغ اللايف...';
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'clearLiveSheets',
+                sector: sectorVal,
+                password: adminSessionPassword,
+                authEmail: curU.email || '',
+                authToken: curU.token || ''
+              })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              btnClearLive.disabled = false;
+              btnClearLive.textContent = '🧹 تفريغ اللايف يدوياً';
+              if (res && res.ok) {
+                adminSyncStatusMsg.textContent = '✅ ' + (res.message || 'تم تفريغ الشيتات اللايف بنجاح ✓');
+                adminSyncStatusMsg.className = 'text-xs font-semibold text-emerald-700';
+                adminSyncStatusMsg.classList.remove('hidden');
+                showToast('تم تفريغ الشيتات اللايف يدوياً ✓');
+              } else {
+                showToast((res && res.error) ? res.error : 'تعذر تفريغ الشيتات اللايف');
+              }
+            }).catch(function () {
+              btnClearLive.disabled = false;
+              btnClearLive.textContent = '🧹 تفريغ اللايف يدوياً';
+              showToast('تعذر الاتصال بالسيرفر أثناء تفريغ اللايف');
+            });
+          });
+        }
+
+        const btnArchiveFin = document.getElementById('btnArchiveFinanceNow');
+        if (btnArchiveFin) {
+          btnArchiveFin.addEventListener('click', function () {
+            const url = getAppsScriptUrl();
+            const curU = window.currentAuthUser || {};
+            if (!url || (!adminSessionPassword && !(curU.email && curU.token))) { showToast('سجّل دخولك أولاً'); return; }
+            btnArchiveFin.disabled = true;
+            btnArchiveFin.textContent = 'جارٍ الأرشفة...';
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'archiveFinanceNow', password: adminSessionPassword, authEmail: curU.email || '', authToken: curU.token || '' })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              btnArchiveFin.disabled = false;
+              btnArchiveFin.textContent = '📦 أرشفة فينانس اليوم الآن';
+              if (res && res.ok) {
+                adminSyncStatusMsg.textContent = '✅ ' + (res.message || 'تمت أرشفة فينانس اليوم بنجاح ✓');
+                adminSyncStatusMsg.className = 'text-xs font-semibold text-emerald-700';
+                adminSyncStatusMsg.classList.remove('hidden');
+                showToast('تمت أرشفة فينانس اليوم ✓');
+              } else {
+                showToast((res && res.error) ? res.error : 'تعذر أرشفة الفينانس');
+              }
+            }).catch(function () {
+              btnArchiveFin.disabled = false;
+              btnArchiveFin.textContent = '📦 أرشفة فينانس اليوم الآن';
+              showToast('تعذر الاتصال بالسيرفر');
+            });
+          });
+        }
+
+        const btnRebuildFin = document.getElementById('btnRebuildMasterFinance');
+        if (btnRebuildFin) {
+          btnRebuildFin.addEventListener('click', function () {
+            const url = getAppsScriptUrl();
+            const curU = window.currentAuthUser || {};
+            if (!url || (!adminSessionPassword && !(curU.email && curU.token))) { showToast('سجّل دخولك أولاً'); return; }
+            if (!window.confirm('هل تريد إعادة بناء تاب Finance في الشيت الماستر ليشمل كل الـ 36 وحدة + المكتب؟')) return;
+            btnRebuildFin.disabled = true;
+            btnRebuildFin.textContent = 'جارٍ البناء...';
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'rebuildMasterFinance', password: adminSessionPassword, authEmail: curU.email || '', authToken: curU.token || '' })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              btnRebuildFin.disabled = false;
+              btnRebuildFin.textContent = '🏗️ تحديث جدول Finance بالماستر (36 وحدة + المكتب)';
+              if (res && res.ok) {
+                adminSyncStatusMsg.textContent = '✅ ' + (res.message || 'تم بناء تاب Finance بنجاح ✓');
+                adminSyncStatusMsg.className = 'text-xs font-semibold text-emerald-700';
+                adminSyncStatusMsg.classList.remove('hidden');
+                showToast('تم تحديث تاب Finance بالماستر ✓');
+              } else {
+                showToast((res && res.error) ? res.error : 'تعذر تحديث تاب Finance');
+              }
+            }).catch(function () {
+              btnRebuildFin.disabled = false;
+              btnRebuildFin.textContent = '🏗️ تحديث جدول Finance بالماستر (36 وحدة + المكتب)';
+              showToast('تعذر الاتصال بالسيرفر');
+            });
+          });
+        }
 
         const adminFileInp = document.getElementById('adminUnitsFile');
         const adminFileStatus = document.getElementById('adminFileStatus');
@@ -11078,104 +11315,6 @@
           a.href = URL.createObjectURL(blob);
           a.download = 'WE_Agents_Report_' + (res.date || 'today') + '.csv';
           a.click();
-        });
-      }
-    
-      function renderAdminPendingRequests(list) {
-        const card = document.getElementById('adminPendingRequestsCard');
-        const wrap = document.getElementById('adminPendingRequestsList');
-        const badge = document.getElementById('adminPendingCountBadge');
-        if (!card || !wrap) return;
-        const arr = Array.isArray(list) ? list : [];
-        if (badge) badge.textContent = String(arr.length);
-        if (arr.length === 0) {
-          card.classList.add('hidden');
-          wrap.innerHTML = '';
-          return;
-        }
-        card.classList.remove('hidden');
-        wrap.innerHTML = '';
-        arr.forEach(function (req) {
-          const item = document.createElement('div');
-          item.className = 'rounded-xl border border-amber-200 bg-white p-2.5 flex flex-wrap items-center justify-between gap-2';
-          const info = document.createElement('div');
-          info.className = 'min-w-0 space-y-0.5';
-          info.innerHTML = '<div class="font-black text-slate-800 text-xs">' + (req.name || req.email) + ' <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-full">' + (req.title || 'موظف') + '</span></div>'
-            + '<div class="text-[11px] font-mono text-slate-600" dir="ltr">' + req.email + ' • كود: ' + (req.empCode || '—') + '</div>'
-            + (req.timestamp ? ('<div class="text-[10px] text-slate-400">وقت الطلب: ' + req.timestamp + '</div>') : '');
-
-          const actions = document.createElement('div');
-          actions.className = 'flex items-center gap-1.5 shrink-0';
-
-          const btnOk = document.createElement('button');
-          btnOk.type = 'button';
-          btnOk.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition';
-          btnOk.textContent = '✅ موافقة وتفعيل';
-          btnOk.addEventListener('click', function () {
-            const url = getAppsScriptUrl();
-            if (!url || !adminSessionPassword) return;
-            btnOk.disabled = true;
-            btnOk.textContent = 'جاري التفعيل...';
-            fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'adminApprovePendingRequest',
-                password: adminSessionPassword,
-                email: req.email,
-                appUrl: window.location.href.split('#')[0]
-              })
-            }).then(function (r) { return r.json(); }).then(function (res) {
-              if (res && res.ok) {
-                if (Array.isArray(res.users)) {
-                  adminUsersDraft = res.users;
-                  renderAdminUsersList();
-                }
-                renderAdminPendingRequests(res.pendingRequests || []);
-                setUsersStatus(res.message || 'تمت الموافقة وإرسال إيميل التفعيل ✓', false);
-              } else {
-                btnOk.disabled = false;
-                btnOk.textContent = '✅ موافقة وتفعيل';
-                setUsersStatus((res && res.error) ? res.error : 'تعذر تنفيذ الموافقة.', true);
-              }
-            }).catch(function () {
-              btnOk.disabled = false;
-              btnOk.textContent = '✅ موافقة وتفعيل';
-              setUsersStatus('تعذر الاتصال بالسيرفر.', true);
-            });
-          });
-
-          const btnNo = document.createElement('button');
-          btnNo.type = 'button';
-          btnNo.className = 'px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition';
-          btnNo.textContent = '✕ رفض';
-          btnNo.addEventListener('click', function () {
-            const url = getAppsScriptUrl();
-            if (!url || !adminSessionPassword) return;
-            btnNo.disabled = true;
-            fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'adminRejectPendingRequest',
-                password: adminSessionPassword,
-                email: req.email
-              })
-            }).then(function (r) { return r.json(); }).then(function (res) {
-              if (res && res.ok) {
-                renderAdminPendingRequests(res.pendingRequests || []);
-                setUsersStatus('تم رفض الطلب.', false);
-              } else {
-                btnNo.disabled = false;
-              }
-            }).catch(function () { btnNo.disabled = false; });
-          });
-
-          actions.appendChild(btnOk);
-          actions.appendChild(btnNo);
-          item.appendChild(info);
-          item.appendChild(actions);
-          wrap.appendChild(item);
         });
       }
 
