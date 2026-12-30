@@ -1,14 +1,21 @@
 {
-  "updatedAt": "2026-12-30T11:01:43.023Z",
-  "updatedAtLocal": "٣٠‏/١٢‏/٢٠٢٦، ١:٠١:٤٣ م",
+  "updatedAt": "2026-12-30T11:26:12.367Z",
+  "updatedAtLocal": "٣٠‏/١٢‏/٢٠٢٦، ١:٢٦:١٢ م",
   "count": 37,
   "changedCount": 0,
+  "sectorCounts": {
+    "cairo": 17,
+    "delta_alex": 10,
+    "upper_canal": 10
+  },
   "groups": [
     {
       "num": 1,
       "id": "201155887607-1517830318@g.us",
       "unitKey": "596",
       "name": "ف و ب 596 الاوبرا",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -17,6 +24,8 @@
       "id": "201225354439-1581352322@g.us",
       "unitKey": "2347",
       "name": "أ م ر 2347 رمسيس",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -25,6 +34,8 @@
       "id": "201550010500-1556798333@g.us",
       "unitKey": "1896",
       "name": "أ م ر 1896الشيخ زايد 1",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -33,6 +44,8 @@
       "id": "201225354439-1595880538@g.us",
       "unitKey": "8239",
       "name": "أ ل ص 8239 سنترال الزهور",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -41,6 +54,8 @@
       "id": "201550010500-1572424883@g.us",
       "unitKey": "2319",
       "name": "ا م ر 2319 جاردينيا",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -49,6 +64,8 @@
       "id": "201024633020-1563304978@g.us",
       "unitKey": "582",
       "name": "(ا ل ب 582 كمبوند وصال",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -57,6 +74,8 @@
       "id": "201155887607-1519150776@g.us",
       "unitKey": "976",
       "name": "(ج و ب 976) القليوبيه",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -65,6 +84,8 @@
       "id": "201225354439-1577653766@g.us",
       "unitKey": "2318",
       "name": "ا م ر 2318 امريكانا بلاز التجمع",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -73,6 +94,8 @@
       "id": "201225354439-1597084087@g.us",
       "unitKey": "2357",
       "name": "2357 كمبوند سراي",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -81,6 +104,8 @@
       "id": "201550010500-1558637171@g.us",
       "unitKey": "526",
       "name": "الوحده 526 ال 800فدان",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -89,6 +114,8 @@
       "id": "201550010500-1560802298@g.us",
       "unitKey": "813",
       "name": "س ف ب 813 ال 1185",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -97,6 +124,8 @@
       "id": "201550010500-1562603313@g.us",
       "unitKey": "758",
       "name": "س ف ب 758 حدائق العاصمه",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -105,6 +134,8 @@
       "id": "201555700010-1556636671@g.us",
       "unitKey": "627",
       "name": "ج ف ب 627 كمبوند دجله بالمز",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -113,6 +144,8 @@
       "id": "201000846965-1478840064@g.us",
       "unitKey": "MU Team",
       "name": "MU Team",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -121,6 +154,8 @@
       "id": "201155887607-1517922993@g.us",
       "unitKey": "542",
       "name": "ا و ب 542 الغربيه",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -129,6 +164,8 @@
       "id": "201000846965-1551941495@g.us",
       "unitKey": "231",
       "name": "( ف ق ب 231 ) المنوفيه",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -137,6 +174,8 @@
       "id": "201225354439-1581352511@g.us",
       "unitKey": "2316",
       "name": "( أ م ر 2316  ) دمياط",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -145,6 +184,8 @@
       "id": "201225354439-1581352897@g.us",
       "unitKey": "2349",
       "name": "أ م ر 2349 (  المنشيه )",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -153,6 +194,8 @@
       "id": "201155887607-1530647063@g.us",
       "unitKey": "768",
       "name": "ن ف ب 768 كفر الشيخ",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -161,6 +204,8 @@
       "id": "201155887607-1517830529@g.us",
       "unitKey": "832",
       "name": "ط و ب 832  الشرقية",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -169,6 +214,8 @@
       "id": "201550010500-1600940245@g.us",
       "unitKey": "2346",
       "name": "أ م ر 2346 ( الدقهليه)",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -177,6 +224,8 @@
       "id": "201155887607-1517830651@g.us",
       "unitKey": "597",
       "name": "ف و ب 597  الشرقية",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -185,6 +234,8 @@
       "id": "201225354439-1592591214@g.us",
       "unitKey": "2356",
       "name": "(ا م ر 2356 ) قنا",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     },
@@ -193,6 +244,8 @@
       "id": "201550010500-1553767563@g.us",
       "unitKey": "1894",
       "name": "ا م ر 1894 الاقصر",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     },
@@ -201,6 +254,8 @@
       "id": "201550010500-1557429521@g.us",
       "unitKey": "143",
       "name": "ل ف ب 143 المنيا",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     },
@@ -209,6 +264,8 @@
       "id": "201550010500-1580288904@g.us",
       "unitKey": "2341",
       "name": "ا م ر 2341 ( الفيوم )",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     },
@@ -217,6 +274,8 @@
       "id": "201550010500-1558636410@g.us",
       "unitKey": "241",
       "name": "د ف ب 241  متوقفه للصيانه",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -225,6 +284,8 @@
       "id": "201225354439-1595608344@g.us",
       "unitKey": "2187",
       "name": "أ م ر 2187 شاليا",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -233,6 +294,8 @@
       "id": "201225354439-1598988510@g.us",
       "unitKey": "2354",
       "name": "أ م ر 2354 ( متوقف للصيانة )",
+      "sector": "cairo",
+      "sectorLabel": "القاهرة",
       "oldName": "",
       "changed": false
     },
@@ -241,6 +304,8 @@
       "id": "201550010500-1564578627@g.us",
       "unitKey": "487",
       "name": "أ ل ب 487 ( قومبانيه ابوقير كفر الدوار)",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -249,6 +314,8 @@
       "id": "201091910778-1601789866@g.us",
       "unitKey": "2348",
       "name": "أ م ر 2348 (   خورشيد   )",
+      "sector": "delta_alex",
+      "sectorLabel": "الدلتا وإسكندرية",
       "oldName": "",
       "changed": false
     },
@@ -257,6 +324,8 @@
       "id": "201550010500-1567242455@g.us",
       "unitKey": "825",
       "name": "ر ل ب 825  (بني سويف)",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     },
@@ -265,6 +334,8 @@
       "id": "201155887607-1519150587@g.us",
       "unitKey": "251",
       "name": "ف ق ب 251 اسيوط",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     },
@@ -273,6 +344,8 @@
       "id": "201155887607-1517830393@g.us",
       "unitKey": "469",
       "name": "(ن ق ب 469) اسوان",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     },
@@ -281,6 +354,8 @@
       "id": "201112100027-1554890074@g.us",
       "unitKey": "1895",
       "name": "أ  م ر 1895 سوهاج",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     },
@@ -289,6 +364,8 @@
       "id": "201550010500-1553767461@g.us",
       "unitKey": "1893",
       "name": "ا م ر 1893 الاسماعليه",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     },
@@ -297,6 +374,8 @@
       "id": "201550020500-1577653562@g.us",
       "unitKey": "2345",
       "name": "أ م ر 2345 بورسعيد",
+      "sector": "upper_canal",
+      "sectorLabel": "الصعيد ومدن القناة",
       "oldName": "",
       "changed": false
     }
