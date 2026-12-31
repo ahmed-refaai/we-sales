@@ -328,7 +328,7 @@
           <button id="tabBtnReport" type="button" class="tab-btn-active px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap">
             📝 كتابة البيان
           </button>
-          <button id="tabBtnDevices" type="button" class="tab-btn-idle px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition inline-flex items-center gap-1 whitespace-nowrap">
+          <button id="tabBtnDevices" type="button" class="hidden tab-btn-idle px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition inline-flex items-center gap-1 whitespace-nowrap">
             <span>📡 الأجهزة</span>
             <span id="devicesTabBadge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] leading-none font-mono">0</span>
           </button>
@@ -2278,7 +2278,7 @@
           requireCashbox: true,
           requireInventoryConfirm: true,
           requireEndOfDayTasks: true,
-          enableDevicesTab: true,
+          enableDevicesTab: false,
           requireDevicesSerials: false
         },
         officeConfig: {
@@ -5756,9 +5756,11 @@
                   const badge = document.getElementById('liveUnitsBadge');
                   if (badge) {
                     const updatedTxt = cfg.unitsUpdatedAtLocal ? (' • ' + cfg.unitsUpdatedAtLocal) : '';
-                    badge.textContent = 'محدّث تلقائياً (' + mapped.length + ' وحدة' + updatedTxt + ')';
+                    const badgeStr = 'محدّث تلقائياً (' + mapped.length + ' وحدة' + updatedTxt + ')';
+                    badge.textContent = badgeStr;
                     badge.classList.remove('hidden');
                     window.__unitsBadgeFromSheet = true;
+                    try { localStorage.setItem('we_live_units_badge_cache_v1', badgeStr); } catch (_) {}
                   }
                 }
               }
@@ -8971,10 +8973,17 @@
             updatePreview();
             isHydratingDraft = prevHydrating;
             const badge = document.getElementById('liveUnitsBadge');
+            let cachedBadge = '';
+            try { cachedBadge = localStorage.getItem('we_live_units_badge_cache_v1') || ''; } catch (_) {}
             if (badge && !window.__unitsBadgeFromSheet) {
-              const updatedTxt = (data && data.updatedAtLocal) ? (' • ' + data.updatedAtLocal) : '';
-              badge.textContent = 'محدّث تلقائياً (' + liveUnits.length + ' وحدة' + updatedTxt + ')';
-              badge.classList.remove('hidden');
+              if (cachedBadge) {
+                badge.textContent = cachedBadge;
+                badge.classList.remove('hidden');
+              } else {
+                const updatedTxt = (data && data.updatedAtLocal) ? (' • ' + data.updatedAtLocal) : '';
+                badge.textContent = 'محدّث تلقائياً (' + liveUnits.length + ' وحدة' + updatedTxt + ')';
+                badge.classList.remove('hidden');
+              }
             }
           })
           .catch(function () {
