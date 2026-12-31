@@ -5639,6 +5639,7 @@
           },
           employees: employeesPayload,
           deviceSales: deviceSalesPayload,
+          reportText: (typeof generateReportText === 'function') ? generateReportText() : '',
           submittedByEmail: (window.currentAuthUser && window.currentAuthUser.email) ? window.currentAuthUser.email : '',
           submittedByName: (window.currentAuthUser && window.currentAuthUser.name) ? window.currentAuthUser.name : ''
         };
