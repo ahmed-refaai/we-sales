@@ -6793,13 +6793,15 @@
         const unitSelEl = document.getElementById('unitSelect');
         const customUnitEl = document.getElementById('customUnitInput');
         const locEl = document.getElementById('workLocation');
-        const chosenUnit = (typeof getActiveUnitValue === 'function') ? String(getActiveUnitValue() || '').trim() : String((state.unitSelect === '__custom__' ? state.customUnit : state.unitSelect) || '').trim();
+        const chosenUnit = (typeof getActiveUnitCode === 'function')
+          ? String(getActiveUnitCode() || '').trim()
+          : String((state.unitCode === 'other' ? state.customUnitCode : (state.unitCode || (unitSelEl ? unitSelEl.value : ''))) || '').trim();
         const chosenLoc = String(state.workLocation || (locEl ? locEl.value : '') || '').trim();
         [unitSelEl, customUnitEl, locEl].forEach(function (el) {
           if (el) el.classList.remove('ring-2', 'ring-rose-500', 'border-rose-400', 'bg-rose-50/70');
         });
         if (!chosenUnit) {
-          const targetEl = (state.unitSelect === '__custom__' && customUnitEl) ? customUnitEl : unitSelEl;
+          const targetEl = (state.unitCode === 'other' && customUnitEl) ? customUnitEl : unitSelEl;
           if (targetEl) {
             targetEl.classList.add('ring-2', 'ring-rose-500', 'border-rose-400', 'bg-rose-50/70');
             targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
