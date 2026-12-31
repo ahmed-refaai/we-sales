@@ -5303,9 +5303,9 @@
       }
 
       function detectUnitSector(unitCode, labelOrLoc) {
-        const rawLbl = String(labelOrLoc || '').trim();
-        if (/(متوقف|صيان[ةه])/.test(rawLbl) && !unitSectorsMap[String(unitCode || '').trim()]) {
-          return 'القاهرة الكبرى';
+        const rawLbl = String(labelOrLoc || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').trim();
+        if (/(متوقف|صيان[ةه])/.test(rawLbl)) {
+          return 'cairo';
         }
         const code = String(unitCode || '').trim();
         if (code && unitSectorsMap[code]) return unitSectorsMap[code];
@@ -12024,17 +12024,20 @@
           trackerState.allUnits = res.allUnits || [];
           trackerState.assignedUnits = res.assignedUnits || '';
           trackerState.date = res.date || '';
+          const isAdminSess = !!(sess && sess.isAdmin);
+          const allowExport = !!(res.canExportReports || isAdminSess);
+          const allowHistory = !!(res.canManageHistory || res.canExportReports || isAdminSess);
           trackerState.role = res.role || '';
-          trackerState.canManageHistory = !!res.canManageHistory;
+          trackerState.canManageHistory = allowHistory;
 
           const scopeBadge = document.getElementById('trackerScopeBadge');
           const roleLabels = { gm: 'الجمهورية (إجمالي)', sector_manager: 'قطاع: ' + (res.sector || 'الكل'), supervisor: 'وحدات المشرف', reports: 'فريق التقارير' };
-          if (scopeBadge) scopeBadge.textContent = roleLabels[res.role] || 'متابعة';
+          if (scopeBadge) scopeBadge.textContent = roleLabels[res.role] || (isAdminSess ? 'الجمهورية (أدمن)' : 'متابعة');
 
           if (btnEditUnits) btnEditUnits.classList.toggle('hidden', res.role !== 'supervisor');
-          if (btnCopyTsv) btnCopyTsv.classList.toggle('hidden', !res.canExportReports);
-          if (btnDownloadCsv) btnDownloadCsv.classList.toggle('hidden', !res.canExportReports);
-          if (historyExportBar) historyExportBar.classList.toggle('hidden', !res.canExportReports);
+          if (btnCopyTsv) btnCopyTsv.classList.toggle('hidden', !allowExport);
+          if (btnDownloadCsv) btnDownloadCsv.classList.toggle('hidden', !allowExport);
+          if (historyExportBar) historyExportBar.classList.toggle('hidden', !allowExport);
 
           setTrackerMsg('', false);
           renderTrackerLists();
