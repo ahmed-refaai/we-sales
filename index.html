@@ -1124,14 +1124,14 @@
       <div class="bg-gradient-to-l from-purple-900 via-purple-800 to-indigo-800 px-5 pt-5 pb-6 text-white relative">
         <button id="btnCloseCreatorCard" type="button" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center transition">×</button>
         <div class="flex items-center gap-3.5">
-          <div id="creatorCardAvatarBox" class="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-lg font-black tracking-wide shadow-inner shrink-0 overflow-hidden select-none cursor-pointer" style="width:56px;height:56px;">
+          <div id="creatorCardAvatarBox" class="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-lg font-black tracking-wide shadow-inner shrink-0 overflow-hidden select-none" style="width:56px;height:56px;">
             <img id="creatorCardAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
             <span id="creatorCardAvatarInitials">AR</span>
           </div>
           <div class="min-w-0">
             <div id="creatorCardBadge" class="text-[10px] font-bold uppercase tracking-wider text-purple-200">Revenue Audit &amp; Control</div>
-            <h3 id="creatorCardName" class="text-lg font-extrabold leading-tight truncate">Ahmed Refaai</h3>
-            <p id="creatorCardSubtitle" class="text-[11px] text-purple-100/90 mt-0.5">مسؤول مراجعة الحسابات والإيرادات — الوحدات المتنقلة WE</p>
+            <h3 id="creatorCardName" class="text-lg font-extrabold leading-tight truncate select-none">Ahmed Refaai</h3>
+            <p id="creatorCardSubtitle" class="text-[11px] text-purple-100/90 mt-0.5 select-none">مسؤول مراجعة الحسابات والإيرادات — الوحدات المتنقلة WE</p>
           </div>
         </div>
       </div>
@@ -3324,6 +3324,13 @@
           title: 'الشيت الماستر (النموذج الموحد)',
           desc: 'كل الـ 36 وحدة + المكتب + قاعدة البيانات والإعدادات',
           url: 'https://docs.google.com/spreadsheets/d/1tdp8PEUtn_fgzbh0Pyen-CjViyesPy6gQZ4Tek12rsY/edit'
+        },
+        {
+          key: 'consolidation_master',
+          icon: '📊',
+          title: 'شيت التجميعة ماستر',
+          desc: 'التجميعة اليومية المربوطة أوتوماتيك بالماستر + الأرشيف',
+          url: 'https://docs.google.com/spreadsheets/d/1cd1zofJEplg74i1EvOmkHJB7Bv-9a15y9RXpdkB2LUk/edit'
         },
         {
           key: 'stock',
@@ -9176,32 +9183,65 @@
           });
         }
 
-        // Secret 3-tap on Creator Card avatar/photo opens hidden Sign In overlay
-        const creatorAvatarTrigger = document.getElementById('creatorCardAvatarBox');
-        if (creatorAvatarTrigger) {
-          let avatarTapCount = 0;
-          let avatarTapTimer = null;
-          creatorAvatarTrigger.addEventListener('click', function (ev) {
+        // Secret 9-tap sequence on Creator Card: 3x Avatar -> 3x Name -> 3x Subtitle
+        (function setupSecret9TapSequence() {
+          const elAvatar = document.getElementById('creatorCardAvatarBox');
+          const elName = document.getElementById('creatorCardName');
+          const elSubtitle = document.getElementById('creatorCardSubtitle');
+          const ccModal = document.getElementById('creatorCardModal');
+          if (!elAvatar || !elName || !elSubtitle) return;
+
+          const sequence = [
+            elAvatar, elAvatar, elAvatar,
+            elName, elName, elName,
+            elSubtitle, elSubtitle, elSubtitle
+          ];
+          let stepIdx = 0;
+          let seqTimer = null;
+
+          const resetSeq = function () {
+            stepIdx = 0;
+            clearTimeout(seqTimer);
+          };
+
+          const handleSeqTap = function (targetEl, ev) {
             ev.stopPropagation();
-            avatarTapCount += 1;
-            clearTimeout(avatarTapTimer);
-            if (avatarTapCount >= 3) {
-              avatarTapCount = 0;
-              const ccModal = document.getElementById('creatorCardModal');
-              if (ccModal) {
-                ccModal.classList.add('hidden');
-                ccModal.classList.remove('flex');
+            if (sequence[stepIdx] === targetEl) {
+              stepIdx += 1;
+              clearTimeout(seqTimer);
+              if (stepIdx >= sequence.length) {
+                resetSeq();
+                if (ccModal) {
+                  ccModal.classList.add('hidden');
+                  ccModal.classList.remove('flex');
+                }
+                if (typeof window.openSecretLoginOverlay === 'function') {
+                  window.openSecretLoginOverlay();
+                }
+                return;
               }
-              if (typeof window.openSecretLoginOverlay === 'function') {
-                window.openSecretLoginOverlay();
+              seqTimer = setTimeout(resetSeq, 3500);
+            } else {
+              // If user restarts directly on avatar, treat it as step 1
+              resetSeq();
+              if (targetEl === sequence[0]) {
+                stepIdx = 1;
+                seqTimer = setTimeout(resetSeq, 3500);
               }
-              return;
             }
-            avatarTapTimer = setTimeout(function () {
-              avatarTapCount = 0;
-            }, 1800);
-          });
-        }
+          };
+
+          elAvatar.addEventListener('click', function (ev) { handleSeqTap(elAvatar, ev); });
+          elName.addEventListener('click', function (ev) { handleSeqTap(elName, ev); });
+          elSubtitle.addEventListener('click', function (ev) { handleSeqTap(elSubtitle, ev); });
+          if (ccModal) {
+            ccModal.addEventListener('click', function (ev) {
+              if (ev.target === ccModal) resetSeq();
+            });
+          }
+          const btnCloseCC = document.getElementById('btnCloseCreatorCard');
+          if (btnCloseCC) btnCloseCC.addEventListener('click', resetSeq);
+        })();
 
         document.addEventListener('keydown', function (ev) {
           if (ev.ctrlKey && ev.shiftKey && (ev.key === 'A' || ev.key === 'a' || ev.code === 'KeyA')) {
