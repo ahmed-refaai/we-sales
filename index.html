@@ -1124,7 +1124,7 @@
       <div class="bg-gradient-to-l from-purple-900 via-purple-800 to-indigo-800 px-5 pt-5 pb-6 text-white relative">
         <button id="btnCloseCreatorCard" type="button" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center transition">×</button>
         <div class="flex items-center gap-3.5">
-          <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-lg font-black tracking-wide shadow-inner shrink-0 overflow-hidden" style="width:56px;height:56px;">
+          <div id="creatorCardAvatarBox" class="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-lg font-black tracking-wide shadow-inner shrink-0 overflow-hidden select-none cursor-pointer" style="width:56px;height:56px;">
             <img id="creatorCardAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
             <span id="creatorCardAvatarInitials">AR</span>
           </div>
@@ -1414,6 +1414,7 @@
     </button>
     <div class="bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-white/40 my-auto max-h-[92vh] overflow-y-auto">
       <div class="relative bg-gradient-to-l from-purple-900 via-purple-800 to-fuchsia-800 px-5 py-4 sm:px-6 sm:py-6 text-white text-center space-y-1 overflow-hidden">
+        <button id="btnCloseSecretLoginOverlay" type="button" title="إغلاق" class="hidden absolute top-3 left-3 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold items-center justify-center transition cursor-pointer">×</button>
         <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl sm:text-3xl font-black shadow-inner tracking-tight">we</div>
         <h2 class="text-lg sm:text-xl font-extrabold">الوحدات المتنقلة</h2>
         <p class="text-[11px] sm:text-xs text-purple-100/90 font-semibold">الإدارة العامة للوحدات المتنقلة</p>
@@ -3460,6 +3461,9 @@
           const u = window.currentAuthUser;
           const isValidSession = Boolean(u && u.email && u.token && (!u.expiresAt || Date.now() < Number(u.expiresAt)));
           if (isValidSession) {
+            window.__secretLoginOpen = false;
+            const _cBtn = document.getElementById('btnCloseSecretLoginOverlay');
+            if (_cBtn) { _cBtn.classList.add('hidden'); _cBtn.classList.remove('flex'); }
             document.documentElement.classList.add('we-auth-authed');
             if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
             if (userBar) {
@@ -3654,11 +3658,47 @@
           }
         }
 
+        window.__secretLoginOpen = false;
+
+        window.openSecretLoginOverlay = function () {
+          const overlay = document.getElementById('authLoginOverlay');
+          if (!overlay) return;
+          window.__secretLoginOpen = true;
+          document.documentElement.classList.remove('we-auth-authed');
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+          const closeBtn = document.getElementById('btnCloseSecretLoginOverlay');
+          if (closeBtn) {
+            closeBtn.classList.remove('hidden');
+            closeBtn.classList.add('flex');
+          }
+          if (typeof showAuthStep === 'function') showAuthStep('email');
+          setTimeout(function () {
+            const inp = document.getElementById('authEmailInput');
+            if (inp) inp.focus();
+          }, 120);
+        };
+
+        window.closeSecretLoginOverlay = function () {
+          window.__secretLoginOpen = false;
+          const closeBtn = document.getElementById('btnCloseSecretLoginOverlay');
+          if (closeBtn) {
+            closeBtn.classList.add('hidden');
+            closeBtn.classList.remove('flex');
+          }
+          renderAuthState();
+        };
+
+        const btnCloseSecretLogin = document.getElementById('btnCloseSecretLoginOverlay');
+        if (btnCloseSecretLogin) {
+          btnCloseSecretLogin.addEventListener('click', window.closeSecretLoginOverlay);
+        }
+
         window.handleServerAuthFlag = function (isReq, isOtpOn) {
           authRequiredFlag = !!isReq;
           try { localStorage.setItem(AUTH_REQ_CACHE_KEY, authRequiredFlag ? 'true' : 'false'); } catch (_) {}
           if (typeof isOtpOn === 'boolean') otpEnabledFlag = isOtpOn;
-          renderAuthState();
+          if (!window.__secretLoginOpen) renderAuthState();
         };
 
         // Check 1-hour session expiry periodically
@@ -9133,6 +9173,33 @@
               return;
             }
             openCreatorCardModal();
+          });
+        }
+
+        // Secret 3-tap on Creator Card avatar/photo opens hidden Sign In overlay
+        const creatorAvatarTrigger = document.getElementById('creatorCardAvatarBox');
+        if (creatorAvatarTrigger) {
+          let avatarTapCount = 0;
+          let avatarTapTimer = null;
+          creatorAvatarTrigger.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            avatarTapCount += 1;
+            clearTimeout(avatarTapTimer);
+            if (avatarTapCount >= 3) {
+              avatarTapCount = 0;
+              const ccModal = document.getElementById('creatorCardModal');
+              if (ccModal) {
+                ccModal.classList.add('hidden');
+                ccModal.classList.remove('flex');
+              }
+              if (typeof window.openSecretLoginOverlay === 'function') {
+                window.openSecretLoginOverlay();
+              }
+              return;
+            }
+            avatarTapTimer = setTimeout(function () {
+              avatarTapCount = 0;
+            }, 1800);
           });
         }
 
