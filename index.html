@@ -1549,7 +1549,7 @@
           <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-sm">🔒</span>
           <div>
             <h3 class="text-base font-bold text-purple-950">لوحة تحكم المشرف المركزية</h3>
-            <p class="text-[11px] text-slate-500">مرتبطة بالشيت التجريبي والسيرفر — التصفير التلقائي يومياً الساعة 13:00 (1 ظهراً)</p>
+            <p class="text-[11px] text-slate-500">مرتبطة بالشيت الأساسي والسيرفر — التصفير التلقائي يومياً الساعة 13:00 (1 ظهراً)</p>
           </div>
         </div>
         <button id="btnCloseAdmin" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
@@ -3134,7 +3134,15 @@
         const AUTH_STORAGE_KEY = 'we_auth_session_v1';
         const SESSION_TTL_MS = 60 * 60 * 1000; // 1 hour exact session
         window.currentAuthUser = null;
-        let authRequiredFlag = true;
+        const AUTH_REQ_CACHE_KEY = 'we_auth_required_cache_v1';
+        let authRequiredFlag = (function () {
+          try {
+            const cached = localStorage.getItem(AUTH_REQ_CACHE_KEY);
+            if (cached === 'true') return true;
+            if (cached === 'false') return false;
+          } catch (_) {}
+          return false;
+        })();
         let otpEnabledFlag = false;
         let activeIdentifier = '';
         let activeEmail = '';
@@ -3641,6 +3649,7 @@
 
         window.handleServerAuthFlag = function (isReq, isOtpOn) {
           authRequiredFlag = !!isReq;
+          try { localStorage.setItem(AUTH_REQ_CACHE_KEY, authRequiredFlag ? 'true' : 'false'); } catch (_) {}
           if (typeof isOtpOn === 'boolean') otpEnabledFlag = isOtpOn;
           renderAuthState();
         };
@@ -5068,7 +5077,7 @@
       const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
       const STORAGE_KEY = 'we_unified_report_prefs_v2';
       const UNITS_STORAGE_KEY = 'we_custom_units_list_v1';
-      // ==================== إعدادات الترحيل والأجهزة للشيت التجريبي (v3.1) ====================
+      // ==================== إعدادات الترحيل والأجهزة للشيت الأساسي (v3.1) ====================
       const SHEET_URL_STORAGE_KEY = 'we_prototype_apps_script_url_v1';
       const SHEET_SYNC_ENABLED_KEY = 'we_prototype_sync_enabled_v1';
       const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6gzKioN1xo2cYA7hRTsGe8zWivRsGEdZDax1dq_mEhgC6vpC7Pa33l2xHMGcS3zgqYg/exec';
@@ -5632,6 +5641,13 @@
                   });
                   saveCustomUnits(mapped);
                   buildUnitDropdown();
+                  const badge = document.getElementById('liveUnitsBadge');
+                  if (badge) {
+                    const updatedTxt = cfg.unitsUpdatedAtLocal ? (' • ' + cfg.unitsUpdatedAtLocal) : '';
+                    badge.textContent = 'محدّث تلقائياً (' + mapped.length + ' وحدة' + updatedTxt + ')';
+                    badge.classList.remove('hidden');
+                    window.__unitsBadgeFromSheet = true;
+                  }
                 }
               }
               if (Array.isArray(cfg.agents) && cfg.agents.length > 0) {
@@ -6053,7 +6069,7 @@
           const d = parsed.data;
           state.unitCode = d.unitCode || '';
           state.customUnitCode = d.customUnitCode || '';
-          state.reportDate = d.reportDate || getTodayISO();
+          state.reportDate = getTodayISO();
           state.workLocation = d.workLocation || '';
           state.autoLocationBase = d.autoLocationBase || '';
           state.sales = d.sales && typeof d.sales === 'object' ? d.sales : {};
@@ -6698,6 +6714,34 @@
       }
 
       function validateBeforeOutput() {
+        // Edit #1: Mandatory unit selection & work location
+        const unitSelEl = document.getElementById('unitSelect');
+        const customUnitEl = document.getElementById('customUnitInput');
+        const locEl = document.getElementById('workLocation');
+        const chosenUnit = (typeof getActiveUnitValue === 'function') ? String(getActiveUnitValue() || '').trim() : String((state.unitSelect === '__custom__' ? state.customUnit : state.unitSelect) || '').trim();
+        const chosenLoc = String(state.workLocation || (locEl ? locEl.value : '') || '').trim();
+        [unitSelEl, customUnitEl, locEl].forEach(function (el) {
+          if (el) el.classList.remove('ring-2', 'ring-rose-500', 'border-rose-400', 'bg-rose-50/70');
+        });
+        if (!chosenUnit) {
+          const targetEl = (state.unitSelect === '__custom__' && customUnitEl) ? customUnitEl : unitSelEl;
+          if (targetEl) {
+            targetEl.classList.add('ring-2', 'ring-rose-500', 'border-rose-400', 'bg-rose-50/70');
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetEl.focus();
+          }
+          showToast('⚠️ اختر رقم الوحدة أولاً قبل النسخ أو الإرسال');
+          return false;
+        }
+        if (!chosenLoc) {
+          if (locEl) {
+            locEl.classList.add('ring-2', 'ring-rose-500', 'border-rose-400', 'bg-rose-50/70');
+            locEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            locEl.focus();
+          }
+          showToast('⚠️ اكتب مكان العمل اليوم أولاً قبل النسخ أو الإرسال');
+          return false;
+        }
         if (isOnOfficeLinkedUnit() && state.officeModeChoice !== 'unit' && state.officeModeChoice !== 'office') {
           const wrap = document.getElementById('officeModeChoiceWrap');
           if (wrap) {
@@ -6736,6 +6780,21 @@
             if (cashCountRaw === '' && cashCountEl) cashCountEl.focus();
             else if (cashValRaw === '' && cashValEl) cashValEl.focus();
             showToast('⚠️ أدخل ' + missingDeps.join(' و ') + ' أولاً (اكتب 0 لو لا يوجد)');
+            return false;
+          }
+          // Edit #4: Max 10 deposits allowed for cash or visa count
+          const visaCountEl = document.getElementById('depVisaCount');
+          const cashCntNum = Number(cashCountRaw) || 0;
+          const visaCntNum = Number(String(state.depVisaCount !== undefined ? state.depVisaCount : (visaCountEl ? visaCountEl.value : '')).trim()) || 0;
+          if (visaCountEl) visaCountEl.classList.remove('ring-2', 'ring-rose-400', 'border-rose-400', 'bg-rose-50/50');
+          if (cashCntNum > 10 || visaCntNum > 10) {
+            const badEl = cashCntNum > 10 ? cashCountEl : visaCountEl;
+            if (badEl) {
+              badEl.classList.add('ring-2', 'ring-rose-400', 'border-rose-400', 'bg-rose-50/50');
+              badEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              badEl.focus();
+            }
+            showToast('⚠️ عدد التوريدات لا يمكن أن يزيد عن 10 (تأكد إنك كتبت العدد مش المبلغ)');
             return false;
           }
           if (rules.requireEndOfDayTasks !== false && !validateEndOfDayTasksBeforeOutput()) return false;
@@ -8604,7 +8663,7 @@
             updatePreview();
             isHydratingDraft = prevHydrating;
             const badge = document.getElementById('liveUnitsBadge');
-            if (badge) {
+            if (badge && !window.__unitsBadgeFromSheet) {
               const updatedTxt = (data && data.updatedAtLocal) ? (' • ' + data.updatedAtLocal) : '';
               badge.textContent = 'محدّث تلقائياً (' + liveUnits.length + ' وحدة' + updatedTxt + ')';
               badge.classList.remove('hidden');
@@ -9764,7 +9823,7 @@
           const url = getAppsScriptUrl();
           const curU = window.currentAuthUser || {};
           if (!url || (!adminSessionPassword && !(curU.email && curU.token))) { showToast('سجّل دخولك أولاً'); return; }
-          if (!window.confirm('هل أنت متأكد من تفريغ جميع بيانات اليوم في الشيت التجريبي؟ (المعادلات وتبويبات Finance و info و Devices ستظل محفوظة 100%)')) return;
+          if (!window.confirm('هل أنت متأكد من تفريغ جميع بيانات اليوم في الشيت الأساسي؟ (المعادلات وتبويبات Finance و info و Devices ستظل محفوظة 100%)')) return;
           const btn = document.getElementById('btnClearSheetNow');
           btn.disabled = true;
           btn.textContent = 'جارٍ التفريغ...';
@@ -9985,7 +10044,7 @@
             .then(function (r) { return r.json(); })
             .then(function (res) {
               if (res && res.ok) {
-                adminSyncStatusMsg.textContent = '✅ الاتصال بالشيت التجريبي ناجح! (الترحيل: ' + (res.syncEnabled ? 'مفعّل' : 'متوقف') + ' • التصفير اليومي: 13:00)';
+                adminSyncStatusMsg.textContent = '✅ الاتصال بالشيت الأساسي ناجح! (الترحيل: ' + (res.syncEnabled ? 'مفعّل' : 'متوقف') + ' • التصفير اليومي: 13:00)';
                 adminSyncStatusMsg.className = 'text-xs font-semibold text-emerald-700';
               } else {
                 adminSyncStatusMsg.textContent = '❌ استجابة غير متوقعة من السيرفر.';
