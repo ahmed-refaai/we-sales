@@ -282,13 +282,18 @@
     (function () {
       try {
         var raw = localStorage.getItem('we_auth_session_v1');
+        var hasValidSession = false;
         if (raw) {
           var s = JSON.parse(raw);
           if (s && s.email && s.token && s.expiresAt && Date.now() < Number(s.expiresAt)) {
-            document.documentElement.classList.add('we-auth-authed');
+            hasValidSession = true;
           } else {
             localStorage.removeItem('we_auth_session_v1');
           }
+        }
+        var reqCache = localStorage.getItem('we_auth_required_cache_v1');
+        if (hasValidSession || reqCache !== 'true') {
+          document.documentElement.classList.add('we-auth-authed');
         }
       } catch (_) {}
     })();
@@ -1402,7 +1407,7 @@
   </div>
 
   <!-- Full-Screen Friendly Login & First-Time Activation Overlay (Visible immediately on first paint unless valid <1h session exists) -->
-  <div id="authLoginOverlay" class="fixed inset-0 z-40 we-login-hero-bg theme-night flex items-center justify-center lg:justify-end p-3 sm:p-4 lg:pl-12 xl:pl-20 overflow-y-auto">
+  <div id="authLoginOverlay" class="hidden fixed inset-0 z-40 we-login-hero-bg theme-night items-center justify-center lg:justify-end p-3 sm:p-4 lg:pl-12 xl:pl-20 overflow-y-auto">
     <button id="btnToggleLoginTheme" type="button" title="Toggle Light / Dark Mode" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-50 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-slate-900/75 hover:bg-slate-900/90 text-white text-xs font-extrabold border border-white/25 shadow-lg backdrop-blur-md transition cursor-pointer">
       <span id="loginThemeIcon">☀️</span>
       <span id="loginThemeLabel">Light</span>
@@ -3637,9 +3642,11 @@
             if (userBar) { userBar.classList.add('hidden'); userBar.classList.remove('inline-flex'); }
             if (overlay) {
               if (authRequiredFlag) {
+                document.documentElement.classList.remove('we-auth-authed');
                 overlay.classList.remove('hidden');
                 overlay.classList.add('flex');
               } else {
+                document.documentElement.classList.add('we-auth-authed');
                 overlay.classList.add('hidden');
                 overlay.classList.remove('flex');
               }
