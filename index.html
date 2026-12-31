@@ -812,6 +812,22 @@
         </div>
       </div>
 
+      <!-- History Range Export Bar (.txt for audit/review) -->
+      <div id="trackerHistoryExportBar" class="hidden rounded-2xl bg-purple-50/70 border border-purple-200 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-extrabold text-purple-900">🗂️ تصدير هيستوري البيانات (.txt):</span>
+          <label class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700">
+            <span>من</span>
+            <input id="trackerExportFrom" type="date" class="rounded-lg border border-purple-200 bg-white px-2 py-1 text-[11px] font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          </label>
+          <label class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700">
+            <span>إلى</span>
+            <input id="trackerExportTo" type="date" class="rounded-lg border border-purple-200 bg-white px-2 py-1 text-[11px] font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          </label>
+        </div>
+        <button id="btnTrackerExportRangeTxt" type="button" class="px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition shadow-xs cursor-pointer">📥 تنزيل ملف تيكست للفترة</button>
+      </div>
+
       <input id="trackerSearchInput" type="text" placeholder="ابحث برقم الوحدة أو المكان أو اسم الموظف..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" />
 
       <!-- Supervisor Self-Select Units Drawer -->
@@ -2034,6 +2050,27 @@
       <div class="px-4 py-3 bg-white border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
         <button id="btnCopyTrackerReport" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">📋 نسخ البيان</button>
         <button id="btnCloseTrackerReportFooter" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Paste WhatsApp Report into History Modal -->
+  <div id="trackerManualPasteModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-purple-200 flex flex-col max-h-[88vh]">
+      <div class="bg-gradient-to-l from-purple-900 via-purple-800 to-indigo-800 px-4 py-3.5 text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="trackerPasteModalTitle" class="text-sm font-black truncate">➕ لصق بيان وحدة في الهيستوري</h3>
+          <p id="trackerPasteModalSub" class="text-[11px] text-purple-100 truncate">الصق البيان من الواتساب لحفظه في أرشيف هذا اليوم</p>
+        </div>
+        <button id="btnCloseTrackerPasteModal" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition shrink-0">✕</button>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto bg-slate-50 space-y-2.5">
+        <textarea id="trackerPasteTextarea" rows="12" dir="rtl" placeholder="الصق نص البيان الكامل هنا (من الواتساب)..." class="w-full rounded-2xl border border-slate-300 bg-white p-3 text-xs font-semibold leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+        <p id="trackerPasteStatusMsg" class="hidden text-xs font-bold"></p>
+      </div>
+      <div class="px-4 py-3 bg-white border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2"><button id="btnSaveTrackerManualPaste" type="button" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition shadow-sm cursor-pointer">💾 حفظ في الهيستوري فقط</button><button id="btnParseAndOpenManualPaste" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm cursor-pointer">⚡ تفريط وفتح للترحيل</button></div>
+        <button id="btnCancelTrackerPaste" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">إلغلاق</button>
       </div>
     </div>
   </div>
@@ -8348,6 +8385,200 @@
         container.appendChild(grid);
       }
 
+      window.__weImportWhatsappReportIntoForm = function (unitCode, dateIso, reportText) {
+        const raw = String(reportText || '').trim();
+        if (!raw) return false;
+        const normDigits = function (s) {
+          return String(s || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+        };
+        const parseMoneyFromLine = function (line) {
+          const clean = normDigits(line).replace(/,/g, '');
+          const m = clean.match(/(-?\d+(?:\.\d+)?)/);
+          return m ? m[1] : '';
+        };
+        const parseIntFromLine = function (line) {
+          const clean = normDigits(line).replace(/,/g, '');
+          const m = clean.match(/(\d+)/);
+          return m ? parseInt(m[1], 10) : 0;
+        };
+
+        resetFormCompletely();
+        const prevHydrating = isHydratingDraft;
+        isHydratingDraft = true;
+        try {
+          const uCode = normDigits(String(unitCode || '')).trim();
+          const allUnits = (typeof getActiveUnits === 'function') ? getActiveUnits() : DEFAULT_UNITS;
+          const existsInList = allUnits.some(function (u) { return String(u.code) === uCode; });
+          if (uCode) {
+            if (existsInList) {
+              state.unitCode = uCode;
+              state.customUnitCode = '';
+            } else {
+              state.unitCode = 'other';
+              state.customUnitCode = uCode;
+            }
+          }
+          if (dateIso && /^\d{4}-\d{2}-\d{2}$/.test(dateIso)) {
+            state.reportDate = dateIso;
+          }
+
+          const lines = raw.split(/\r?\n/);
+          let sec = 0; // 0=header, 1=sales, 2=devices, 3=amounts, 4=employees, 5=inventory, 6=notes
+          let curEmp = null;
+          const parsedEmps = [];
+          const noteLines = [];
+          let fallbackTotalMobile = '';
+
+          lines.forEach(function (origLine) {
+            const line = origLine.trim();
+            if (!line || /^[━─═\-_]{4,}$/.test(line)) return;
+
+            if (line.indexOf('أولاً') !== -1 || line.indexOf('بيان التعاقدات والمبيعات') !== -1) { sec = 1; return; }
+            if (line.indexOf('ثانياً') !== -1 || line.indexOf('بيان الأجهزة المباعة') !== -1) { sec = 2; return; }
+            if (line.indexOf('ثالثاً') !== -1 || line.indexOf('بيان المبالغ') !== -1) { sec = 3; return; }
+            if (line.indexOf('رابعاً') !== -1 || line.indexOf('البيان التفصيلي') !== -1) { sec = 4; curEmp = null; return; }
+            if (line.indexOf('خامساً') !== -1 || line.indexOf('المتبقي بالوحدة') !== -1) { sec = 5; curEmp = null; return; }
+            if (/^ملاحظات\s*[:：]?/.test(line)) { sec = 6; curEmp = null; return; }
+
+            if (sec === 0) {
+              const locM = line.match(/^مكان العمل\s*[:：]\s*(.+)$/);
+              if (locM) state.workLocation = locM[1].trim();
+              return;
+            }
+
+            if (sec === 1) {
+              const val = parseIntFromLine(line);
+              if (val <= 0) return;
+              if (line.indexOf('طلب أرضي') !== -1) state.sales.landlineReq = val;
+              else if (line.indexOf('تعاقد أرضي') !== -1) state.sales.landlineContract = val;
+              else if (line.indexOf('تعاقد نت') !== -1 || line.indexOf('إنترنت منزلي') !== -1) state.sales.internetContract = val;
+              else if (/we\s*life/i.test(line)) state.sales.weLife = val;
+              else if (/one\s*home/i.test(line)) state.sales.oneHome = val;
+              else if (line.indexOf('خطوط عادية') !== -1) state.sales.normalLines = val;
+              else if (/we\s*gold/i.test(line)) state.sales.weGold = val;
+              else if (line.indexOf('الطلبة') !== -1 || line.indexOf('طلبة') !== -1) state.sales.studentLines = val;
+              else if (line.indexOf('تكافل') !== -1) state.sales.takafulLines = val;
+              else if (/we\s*air/i.test(line)) state.sales.weAirLines = val;
+              else if (/\bmnp\b/i.test(line)) state.sales.mnp = val;
+              else if (/swap\s*e-?sim/i.test(line)) state.sales.swapEsim = val;
+              else if (/sim\s*swap|\bswap\b/i.test(line)) state.sales.swap = val;
+              else if (/e-?sim/i.test(line)) state.sales.esim = val;
+              else if (/wallet|محفظة/i.test(line)) state.sales.wallet = val;
+              return;
+            }
+
+            if (sec === 2) {
+              const val = parseIntFromLine(line);
+              if (val <= 0) return;
+              if (/4g/i.test(line)) state.devices.weAir4g = val;
+              else if (/5g/i.test(line)) state.devices.weAir5g = val;
+              else if (/ont/i.test(line)) state.devices.ont = val;
+              else if (/cpe/i.test(line)) state.devices.cpe = val;
+              else if (/mi-?fi/i.test(line)) state.devices.mifi = val;
+              return;
+            }
+
+            if (sec === 3) {
+              const afterColon = line.indexOf(':') !== -1 ? line.slice(line.indexOf(':') + 1) : line;
+              const numStr = parseMoneyFromLine(afterColon);
+              if (!numStr) return;
+              if (line.indexOf('إجمالي المحمول') !== -1) fallbackTotalMobile = numStr;
+              else if (line.indexOf('المحمول كاش') !== -1) state.amounts.mobileCash = numStr;
+              else if (line.indexOf('المحمول فيزا') !== -1) state.amounts.mobileVisa = numStr;
+              else if (line.indexOf('دوري كاش') !== -1) state.amounts.dawryCash = numStr;
+              else if (line.indexOf('دوري فيزا') !== -1) state.amounts.dawryVisa = numStr;
+              else if (line.indexOf('كاش إن') !== -1 || /cash\s*in/i.test(line)) state.amounts.cashIn = numStr;
+              else if (line.indexOf('كاش أوت') !== -1 || /cash\s*out/i.test(line)) state.amounts.cashOut = numStr;
+              else if (line.indexOf('بارز') !== -1) state.amounts.barez = numStr;
+              return;
+            }
+
+            if (sec === 4) {
+              const empM = line.match(/^[•\-*]\s*([^:：]+)[:：]?$/);
+              if (empM && !/^\d/.test(empM[1].trim())) {
+                curEmp = { id: parsedEmps.length + 1, name: empM[1].trim(), details: '', openCat: null };
+                parsedEmps.push(curEmp);
+              } else if (curEmp) {
+                curEmp.details = curEmp.details ? (curEmp.details + '\n' + line) : line;
+              }
+              return;
+            }
+
+            if (sec === 5) {
+              if (line.indexOf('التوريدات الموجودة') !== -1) {
+                const nLine = normDigits(line).replace(/,/g, '');
+                const cCountM = nLine.match(/كاش\s*[:：]?\s*(\d+)/);
+                const cValM = nLine.match(/بقيمة\s*(\d+(?:\.\d+)?)/);
+                const vCountM = nLine.match(/فيزا\s*[:：]?\s*(\d+)/);
+                if (cCountM) state.depCashCount = cCountM[1];
+                if (cValM) state.depTotalValue = cValM[1];
+                if (vCountM) state.depVisaCount = vCountM[1];
+                return;
+              }
+              const afterC = line.indexOf(':') !== -1 ? line.slice(line.indexOf(':') + 1) : line;
+              const val = parseIntFromLine(afterC);
+              if (/zero/i.test(line)) state.inventory.remZero = val;
+              else if (/vdsl/i.test(line)) state.inventory.remVdsl = val;
+              else if (/mi-?fi/i.test(line)) state.inventory.remMifi = val;
+              else if (/4g/i.test(line)) state.inventory.remWeAir4g = val;
+              else if (/5g/i.test(line)) state.inventory.remWeAir5g = val;
+              else if (/ont/i.test(line)) state.inventory.remOnt = val;
+              else if (/mesh/i.test(line)) state.inventory.remMesh = val;
+              else if (line.indexOf('عقود') !== -1) state.inventory.remContracts = val;
+              return;
+            }
+
+            if (sec === 6) {
+              let matchedQ = false;
+              if (Array.isArray(SMART_NOTES_QUESTIONS)) {
+                SMART_NOTES_QUESTIONS.forEach(function (q) {
+                  if (q.yesText && line.indexOf(q.yesText) !== -1) { state.smartNotes[q.key] = 'yes'; matchedQ = true; }
+                  else if (q.noText && line.indexOf(q.noText) !== -1) { state.smartNotes[q.key] = 'no'; matchedQ = true; }
+                });
+              }
+              if (!matchedQ) noteLines.push(line.replace(/^[•\-*]\s*/, ''));
+            }
+          });
+
+          if (!state.amounts.mobileCash && !state.amounts.mobileVisa && fallbackTotalMobile) {
+            state.amounts.mobileCash = fallbackTotalMobile;
+          }
+          if (parsedEmps.length > 0) {
+            state.employees = parsedEmps;
+            state.nextEmpId = parsedEmps.length + 1;
+          }
+          if (noteLines.length > 0) {
+            state.notes = noteLines.join('\n');
+          }
+          INVENTORY_FIELDS.forEach(function (f) { state.invConfirmed[f.key] = true; });
+          if (state.depCashCount === '') state.depCashCount = '0';
+          if (state.depTotalValue === '') state.depTotalValue = '0';
+
+          buildUnitDropdown();
+          const unitSel = document.getElementById('unitSelect');
+          if (unitSel && state.unitCode) unitSel.value = state.unitCode;
+          hydrateDomFromState();
+          buildCounterGrid('salesGrid', SALES_FIELDS, 'sales');
+          buildCounterGrid('devicesGrid', DEVICE_FIELDS, 'devices');
+          buildCounterGrid('inventoryGrid', INVENTORY_FIELDS, 'inventory');
+          syncZeroAuto();
+          syncClearLocationBtn();
+          updateInventoryConfirmUI();
+          renderSmartNotesChecklist();
+          renderEmployees();
+          updatePreview();
+        } finally {
+          isHydratingDraft = prevHydrating;
+        }
+
+        switchTab('report');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (typeof showToast === 'function') {
+          showToast('✅ تم تفريط البيان في شاشة الكتابة — راجع الأرقام واضغط «نسخ» للترحيل على الشيت');
+        }
+        return true;
+      };
+
       window.__weSwitchTab = switchTab;
       function switchTab(tabName) {
         state.activeTab = tabName;
@@ -11433,11 +11664,18 @@
       const searchInput = document.getElementById('trackerSearchInput');
       const statusMsg = document.getElementById('trackerStatusMsg');
 
-      let trackerState = { units: [], allUnits: [], assignedUnits: '', sectorFilter: 'ALL', date: '', role: '' };
+      const historyExportBar = document.getElementById('trackerHistoryExportBar');
+      const exportFromInput = document.getElementById('trackerExportFrom');
+      const exportToInput = document.getElementById('trackerExportTo');
+      const btnExportRangeTxt = document.getElementById('btnTrackerExportRangeTxt');
+      let trackerState = { units: [], allUnits: [], assignedUnits: '', sectorFilter: 'ALL', date: '', role: '', canManageHistory: false };
 
       if (dateInput && !dateInput.value) {
         const now = new Date();
-        dateInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        dateInput.value = todayStr;
+        if (exportFromInput && !exportFromInput.value) exportFromInput.value = todayStr;
+        if (exportToInput && !exportToInput.value) exportToInput.value = todayStr;
       }
 
       function setTrackerMsg(msg, isErr) {
@@ -11491,12 +11729,23 @@
           pWrap.innerHTML = pending.length === 0
             ? '<div class="p-6 text-center text-xs font-bold text-emerald-700">ممتاز! كل الوحدات في هذا النطاق قفّلت اليوم 🎉</div>'
             : pending.map(function (u) {
+                const pasteBtnHtml = trackerState.canManageHistory
+                  ? '<button type="button" data-paste-unit="' + escapeHtml(u.unitCode) + '" data-paste-loc="' + escapeHtml(u.location || '') + '" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-[10px] font-extrabold transition cursor-pointer">➕ لصق بيان</button>'
+                  : '';
                 return '<div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-amber-50/40">' +
                   '<div><span class="font-black text-slate-900 font-mono">' + escapeHtml(u.unitCode) + '</span> — <span class="font-bold text-slate-700">' + escapeHtml(u.location) + '</span>' +
                   '<div class="text-[10px] text-slate-400">' + escapeHtml(u.sector) + '</div></div>' +
-                  '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">⏳ بانتظار التقفيل</span>' +
+                  '<div class="flex items-center gap-1.5 shrink-0">' +
+                  pasteBtnHtml +
+                  '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">⏳ بانتظار التقفيل</span>' +
+                  '</div>' +
                 '</div>';
               }).join('');
+          pWrap.querySelectorAll('[data-paste-unit]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              openTrackerManualPaste(btn.getAttribute('data-paste-unit'), btn.getAttribute('data-paste-loc') || '');
+            });
+          });
         }
         if (dWrap) {
           dWrap.innerHTML = done.length === 0
@@ -11522,7 +11771,7 @@
                   '<div class="flex flex-wrap items-center gap-1">' + agentsHtml + '</div></div>' +
                   '<div class="flex flex-col items-end gap-1 shrink-0">' +
                   '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✅ ' + escapeHtml(u.lastTime || 'تم') + '</span>' +
-                  '<span class="text-[10px] font-bold text-purple-600">👁️ عرض البيان</span>' +
+                  '<span class="text-[10px] font-bold text-purple-600">' + (u.historySource === 'لصق يدوي' ? '📝 يدوي • ' : '') + '👁️ عرض البيان</span>' +
                   '</div>' +
                 '</button>';
               }).join('');
@@ -11599,6 +11848,155 @@
         }
       }
 
+      let activeManualPasteUnit = '';
+
+      function openTrackerManualPaste(unitCode, locationName) {
+        const modal = document.getElementById('trackerManualPasteModal');
+        const titleEl = document.getElementById('trackerPasteModalTitle');
+        const subEl = document.getElementById('trackerPasteModalSub');
+        const ta = document.getElementById('trackerPasteTextarea');
+        const msgEl = document.getElementById('trackerPasteStatusMsg');
+        const btnSave = document.getElementById('btnSaveTrackerManualPaste');
+        const btnParseOpen = document.getElementById('btnParseAndOpenManualPaste');
+        const btnC1 = document.getElementById('btnCloseTrackerPasteModal');
+        const btnC2 = document.getElementById('btnCancelTrackerPaste');
+        if (!modal || !ta) return;
+
+        activeManualPasteUnit = String(unitCode || '').trim();
+        const curDate = (dateInput && dateInput.value) ? dateInput.value : '';
+
+        const closePaste = function () {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        };
+
+        if (!modal.__wired) {
+          modal.__wired = true;
+          if (btnC1) btnC1.addEventListener('click', closePaste);
+          if (btnC2) btnC2.addEventListener('click', closePaste);
+          modal.addEventListener('click', function (ev) { if (ev.target === modal) closePaste(); });
+          if (btnParseOpen) {
+            btnParseOpen.addEventListener('click', function () {
+              const txt = String(ta.value || '').trim();
+              if (!txt) {
+                if (msgEl) { msgEl.textContent = '⚠️ الصق نص البيان أولاً.'; msgEl.className = 'text-xs font-bold text-rose-600'; msgEl.classList.remove('hidden'); }
+                return;
+              }
+              closePaste();
+              const dVal = (dateInput && dateInput.value) ? dateInput.value : '';
+              if (typeof window.__weImportWhatsappReportIntoForm === 'function') {
+                window.__weImportWhatsappReportIntoForm(activeManualPasteUnit, dVal, txt);
+              }
+            });
+          }
+          if (btnSave) {
+            btnSave.addEventListener('click', async function () {
+              const txt = String(ta.value || '').trim();
+              if (!txt) {
+                if (msgEl) { msgEl.textContent = '⚠️ الصق نص البيان أولاً.'; msgEl.className = 'text-xs font-bold text-rose-600'; msgEl.classList.remove('hidden'); }
+                return;
+              }
+              const url = (typeof window.__weGetAppsScriptUrl === 'function') ? window.__weGetAppsScriptUrl() : ((typeof getAppsScriptUrl === 'function') ? getAppsScriptUrl() : '');
+              const sess = getCurrentSessionObj();
+              if (!url || !sess || !sess.token) return;
+              btnSave.disabled = true;
+              btnSave.textContent = 'جاري الحفظ...';
+              if (msgEl) msgEl.classList.add('hidden');
+              try {
+                const resp = await fetch(url, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({
+                    action: 'trackerSaveManualReport',
+                    email: sess.email,
+                    token: sess.token,
+                    date: (dateInput && dateInput.value) ? dateInput.value : '',
+                    unitCode: activeManualPasteUnit,
+                    reportText: txt
+                  })
+                });
+                const res = await resp.json();
+                if (!res || !res.ok) {
+                  if (msgEl) { msgEl.textContent = (res && res.error) ? res.error : 'تعذر الحفظ.'; msgEl.className = 'text-xs font-bold text-rose-600'; msgEl.classList.remove('hidden'); }
+                  return;
+                }
+                closePaste();
+                if (typeof showToast === 'function') showToast(res.message || '✅ تم الحفظ في الهيستوري');
+                loadTrackerData();
+              } catch (e) {
+                if (msgEl) { msgEl.textContent = 'تعذر الاتصال بالسيرفر.'; msgEl.className = 'text-xs font-bold text-rose-600'; msgEl.classList.remove('hidden'); }
+              } finally {
+                btnSave.disabled = false;
+                btnSave.textContent = '💾 حفظ في الهيستوري';
+              }
+            });
+          }
+        }
+
+        if (titleEl) titleEl.textContent = '➕ لصق بيان وحدة (' + activeManualPasteUnit + ')' + (locationName ? (' — ' + locationName) : '');
+        if (subEl) subEl.textContent = 'تاريخ الأرشيف: ' + (curDate || 'اليوم') + ' • يُحفظ في Reports_History مباشرة';
+        ta.value = '';
+        if (msgEl) msgEl.classList.add('hidden');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(function () { ta.focus(); }, 100);
+      }
+
+      if (btnExportRangeTxt) {
+        btnExportRangeTxt.addEventListener('click', async function () {
+          const url = (typeof window.__weGetAppsScriptUrl === 'function') ? window.__weGetAppsScriptUrl() : ((typeof getAppsScriptUrl === 'function') ? getAppsScriptUrl() : '');
+          const sess = getCurrentSessionObj();
+          if (!url || !sess || !sess.token) { setTrackerMsg('سجّل الدخول أولاً لتصدير الأرشيف.', true); return; }
+          const fDate = (exportFromInput && exportFromInput.value) ? exportFromInput.value : (dateInput ? dateInput.value : '');
+          const tDate = (exportToInput && exportToInput.value) ? exportToInput.value : fDate;
+          if (!fDate || !tDate) { setTrackerMsg('اختر تاريخ البداية والنهاية أولاً.', true); return; }
+
+          btnExportRangeTxt.disabled = true;
+          const origLabel = btnExportRangeTxt.textContent;
+          btnExportRangeTxt.textContent = 'جاري تجهيز الملف...';
+          setTrackerMsg('جاري تجميع بيانات الفترة من الأرشيف...', false);
+          try {
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'trackerExportHistoryTxt',
+                email: sess.email,
+                token: sess.token,
+                fromDate: fDate,
+                toDate: tDate,
+                sector: trackerState.sectorFilter || 'ALL'
+              })
+            });
+            const res = await resp.json();
+            if (!res || !res.ok) {
+              setTrackerMsg((res && res.error) ? res.error : 'تعذر تصدير الأرشيف.', true);
+              return;
+            }
+            if (!res.count) {
+              setTrackerMsg('لا توجد بيانات محفوظة في الأرشيف خلال هذه الفترة (' + fDate + ' إلى ' + tDate + ').', true);
+              return;
+            }
+            const blob = new Blob(['\uFEFF' + (res.text || '')], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = res.filename || ('WE_Reports_' + fDate + '_to_' + tDate + '.txt');
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () {
+              URL.revokeObjectURL(a.href);
+              a.remove();
+            }, 400);
+            setTrackerMsg('✅ تم تنزيل ' + res.count + ' بيان (' + res.daysCount + ' يوم) في ملف ' + a.download, false);
+          } catch (e) {
+            setTrackerMsg('حدث خطأ في الاتصال بالسيرفر أثناء التصدير.', true);
+          } finally {
+            btnExportRangeTxt.disabled = false;
+            btnExportRangeTxt.textContent = origLabel;
+          }
+        });
+      }
+
       async function loadTrackerData() {
         const url = (typeof window.__weGetAppsScriptUrl === 'function') ? window.__weGetAppsScriptUrl() : ((typeof getAppsScriptUrl === 'function') ? getAppsScriptUrl() : '');
         const sess = getCurrentSessionObj();
@@ -11627,6 +12025,7 @@
           trackerState.assignedUnits = res.assignedUnits || '';
           trackerState.date = res.date || '';
           trackerState.role = res.role || '';
+          trackerState.canManageHistory = !!res.canManageHistory;
 
           const scopeBadge = document.getElementById('trackerScopeBadge');
           const roleLabels = { gm: 'الجمهورية (إجمالي)', sector_manager: 'قطاع: ' + (res.sector || 'الكل'), supervisor: 'وحدات المشرف', reports: 'فريق التقارير' };
@@ -11635,6 +12034,7 @@
           if (btnEditUnits) btnEditUnits.classList.toggle('hidden', res.role !== 'supervisor');
           if (btnCopyTsv) btnCopyTsv.classList.toggle('hidden', !res.canExportReports);
           if (btnDownloadCsv) btnDownloadCsv.classList.toggle('hidden', !res.canExportReports);
+          if (historyExportBar) historyExportBar.classList.toggle('hidden', !res.canExportReports);
 
           setTrackerMsg('', false);
           renderTrackerLists();
