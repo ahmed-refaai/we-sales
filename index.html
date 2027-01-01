@@ -2125,19 +2125,29 @@
         <!-- Step 2: 3 Smart Sync Modes -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
           <div class="text-xs font-extrabold text-slate-800">⚙️ وضع الترحيل (اختر حسب حالة الوحدات عشان ميحصلش تكرار):</div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-            <label class="flex items-start gap-2 p-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-50/70 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-emerald-500">
-              <input type="radio" name="bulkSyncMode" value="full" class="mt-0.5 w-4 h-4 accent-emerald-600" />
+          <div id="bulkPastDateNotice" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900">
+            ⚠️ تنبيه: التاريخ المختار يوم سابق — يُنصح باختيار <strong>«📅 استكمال يوم سابق (الأرشيف + الهيستوري)»</strong> لتجنب خلط بيانات إمبارح مع شيت الماستر بتاع النهاردة.
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border-2 border-amber-400 bg-amber-50/80 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-amber-500">
+              <input type="radio" name="bulkSyncMode" value="archive_past_day" class="mt-0.5 w-4 h-4 accent-amber-600" />
               <div>
-                <div class="font-extrabold text-emerald-950">🚀 ترحيل كامل</div>
-                <div class="text-[11px] text-emerald-800">الماستر + شيت القطاع + الهيستوري (للوحدات اللي مش مسمّعة في أي حتة)</div>
+                <div class="font-extrabold text-amber-950">📅 استكمال يوم سابق (الأرشيف + الهيستوري)</div>
+                <div class="text-[11px] text-amber-900">يرحّل لأرشيف الفينانس/التجميعة وReports_History بتاريخ اليوم المختار بدون لمس شيت الماستر بتاع النهاردة</div>
               </div>
             </label>
             <label class="flex items-start gap-2 p-2.5 rounded-xl border-2 border-indigo-400 bg-indigo-50/70 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-indigo-500">
               <input type="radio" name="bulkSyncMode" value="master_history" checked class="mt-0.5 w-4 h-4 accent-indigo-600" />
               <div>
-                <div class="font-extrabold text-indigo-950">🛡️ الماستر + الهيستوري فقط</div>
-                <div class="text-[11px] text-indigo-800">بدون شيت القطاع — مثالي للوحدات اللي كتبوا في شيت القطاع بإيدهم لمنع التكرار</div>
+                <div class="font-extrabold text-indigo-950">🛡️ الماستر + الهيستوري فقط (لليوم الحالي)</div>
+                <div class="text-[11px] text-indigo-800">بدون شيت القطاع — مثالي لاستكمال تقارير النهاردة قبل تصفير 1 ظهراً لمنع التكرار</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-50/70 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-emerald-500">
+              <input type="radio" name="bulkSyncMode" value="full" class="mt-0.5 w-4 h-4 accent-emerald-600" />
+              <div>
+                <div class="font-extrabold text-emerald-950">🚀 ترحيل كامل</div>
+                <div class="text-[11px] text-emerald-800">الماستر + شيت القطاع (لو الترحيل اللايف مفعّل) + الهيستوري</div>
               </div>
             </label>
             <label class="flex items-start gap-2 p-2.5 rounded-xl border-2 border-purple-300 bg-purple-50/70 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-purple-500">
@@ -8529,6 +8539,29 @@
         container.appendChild(grid);
       }
 
+      function extractWhatsappEmployeeName_(rawLine) {
+        const line = String(rawLine || '').trim();
+        if (!line) return '';
+        // Skip visual divider lines (──────────, ━━━━━━━━━━, ----)
+        if (/^[─━\-=_*•·\.\s]+$/.test(line)) return '';
+        const hasBullet = /^[•\-*▪▸●]\s*/.test(line);
+        const stripped = line.replace(/^[•\-*▪▸●]\s*/, '').trim();
+        if (!stripped) return '';
+        const endsWithColon = /[:：]$/.test(stripped);
+        const cleanName = stripped.replace(/[:：]+$/, '').trim();
+        if (!cleanName || cleanName.length < 3 || cleanName.length > 75) return '';
+        // Reject lines with digits (sales counts / amounts / dates / serials)
+        if (/[0-9٠-٩]/.test(cleanName)) return '';
+        // Reject product / section / summary keywords
+        if (/(?:سوبر|كيكس|تظبيط|نيترو|تعاقد|طلب|أرضي|ارضي|خط\s*عادي|خط\s*طلب|خط\s*تكافل|باقة|باقه|راوتر|استبدال|فواتير|مبالغ|توريد|إجمالي|اجمالي|لا\s*يوجد|ملاحظ|البيان|التفصيلي|المتبقي|swap|ont|vdsl|mi-?fi|prepaid|mnp|mnb|one\s*home|we\s*air|mesh|zero|esim|e-sim|ftth|adsl|super\s*kix|net)/i.test(cleanName)) return '';
+        // Accept if bulleted, OR ends with colon, OR looks like a 2-6 word Arabic/Latin person name
+        const words = cleanName.split(/\s+/).filter(Boolean);
+        if (hasBullet || endsWithColon || (words.length >= 2 && words.length <= 6 && /^[\u0600-\u06FFa-zA-Z\s.'-]+$/.test(cleanName))) {
+          return cleanName;
+        }
+        return '';
+      }
+
       window.__weImportWhatsappReportIntoForm = function (unitCode, dateIso, reportText) {
         const raw = String(reportText || '').trim();
         if (!raw) return false;
@@ -8638,9 +8671,10 @@
             }
 
             if (sec === 4) {
-              const empM = line.match(/^[•\-*]\s*([^:：]+)[:：]?$/);
-              if (empM && !/^\d/.test(empM[1].trim())) {
-                curEmp = { id: parsedEmps.length + 1, name: empM[1].trim(), details: '', openCat: null };
+              if (/^[─━\-=_*•·\.\s]+$/.test(line)) return;
+              const empName = extractWhatsappEmployeeName_(line);
+              if (empName) {
+                curEmp = { id: parsedEmps.length + 1, name: empName, details: '', openCat: null };
                 parsedEmps.push(curEmp);
               } else if (curEmp) {
                 curEmp.details = curEmp.details ? (curEmp.details + '\n' + line) : line;
@@ -8825,9 +8859,10 @@
           }
 
           if (sec === 4) {
-            const empM = line.match(/^[•\-*]\s*([^:：]+)[:：]?$/);
-            if (empM && !/^\d/.test(empM[1].trim())) {
-              curEmp = { name: empM[1].trim(), details: '' };
+            if (/^[─━\-=_*•·\.\s]+$/.test(line)) return;
+            const empName = extractWhatsappEmployeeName_(line);
+            if (empName) {
+              curEmp = { name: empName, details: '' };
               parsedEmps.push(curEmp);
             } else if (curEmp) {
               curEmp.details = curEmp.details ? (curEmp.details + '\n' + line) : line;
@@ -12382,7 +12417,7 @@
         return String(s || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
       }
 
-      function matchesTargetIsoDate(text, targetIso) {
+      function matchesTargetIsoDate(text, targetIso, allowUsFormat) {
         if (!targetIso || !/^\d{4}-\d{2}-\d{2}$/.test(targetIso)) return true;
         const parts = targetIso.split('-');
         const y = parseInt(parts[0], 10);
@@ -12397,6 +12432,13 @@
         const yy = String(y).slice(-2);
         const dmyShortRe = new RegExp('(?<!\\d)0?' + d + '[\\/\\-]0?' + m + '[\\/\\-]' + yy + '(?!\\d)');
         if (dmyShortRe.test(clean)) return true;
+        // Support US MM/DD/YYYY in WhatsApp timestamps like [9:09 PM, 12/31/2026]
+        if (allowUsFormat) {
+          const mdyRe = new RegExp('(?<!\\d)0?' + m + '[\\/\\-]0?' + d + '[\\/\\-]' + y + '(?!\\d)');
+          if (mdyRe.test(clean)) return true;
+          const mdyShortRe = new RegExp('(?<!\\d)0?' + m + '[\\/\\-]0?' + d + '[\\/\\-]' + yy + '(?!\\d)');
+          if (mdyShortRe.test(clean)) return true;
+        }
         return false;
       }
 
@@ -12433,9 +12475,9 @@
             const body = (firstNl > 0 && ch.charAt(0) === '[') ? ch.slice(firstNl + 1).trim() : ch;
             if (!body || body.length < 25) return;
 
-            const bodyFirstLines = body.split('\n').slice(0, 5).join('\n');
-            const matchedBody = matchesTargetIsoDate(bodyFirstLines, targetIso);
-            const matchedMeta = matchesTargetIsoDate(meta, targetIso);
+            const bodyFirstLines = body.split('\n').slice(0, 12).join('\n');
+            const matchedBody = matchesTargetIsoDate(bodyFirstLines, targetIso, false);
+            const matchedMeta = matchesTargetIsoDate(meta, targetIso, true);
             if (!matchedBody && !matchedMeta) return;
 
             // Prefer the most detailed / latest matching report for that unit on that day
@@ -12466,18 +12508,33 @@
 
         const targetIso = (bulkDateInput && bulkDateInput.value) ? bulkDateInput.value : ((dateInput && dateInput.value) ? dateInput.value : '');
         const filterMode = bulkFilterSelect ? bulkFilterSelect.value : 'pending_only';
+        // Show past-date warning & auto-recommend archive_past_day when targetIso < today
+        try {
+          const nowD = new Date();
+          const todayIsoLocal = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+          const noticeEl = document.getElementById('bulkPastDateNotice');
+          const isPast = Boolean(targetIso && /^\d{4}-\d{2}-\d{2}$/.test(targetIso) && targetIso < todayIsoLocal);
+          if (noticeEl) noticeEl.classList.toggle('hidden', !isPast);
+          if (isPast && !window.__bulkModeManuallyPicked) {
+            const pastRadio = document.querySelector('input[name="bulkSyncMode"][value="archive_past_day"]');
+            if (pastRadio) pastRadio.checked = true;
+          }
+        } catch (_e) {}
         const foundMap = parseServerExportTxtForDate(bulkRawTxtCache, targetIso);
 
         const trackerUnits = Array.isArray(trackerState.units) ? trackerState.units : [];
         const unitMap = {};
-        trackerUnits.forEach(function (u) { unitMap[String(u.code)] = u; });
+        trackerUnits.forEach(function (u) {
+          const uc = String(u.unitCode || u.code || '').trim();
+          if (uc) unitMap[uc] = u;
+        });
 
         const rows = [];
         const seen = {};
 
         // 1) Units from Tracker list
         trackerUnits.forEach(function (u) {
-          const code = String(u.code || '').trim();
+          const code = String(u.unitCode || u.code || '').trim();
           if (!code) return;
           const isPending = !u.submitted;
           const match = foundMap[code] || null;
@@ -12657,6 +12714,9 @@
         }
         if (bulkDateInput) bulkDateInput.addEventListener('change', renderBulkImportTable);
         if (bulkFilterSelect) bulkFilterSelect.addEventListener('change', renderBulkImportTable);
+        document.querySelectorAll('input[name="bulkSyncMode"]').forEach(function (rad) {
+          rad.addEventListener('change', function () { window.__bulkModeManuallyPicked = true; });
+        });
 
         const btnSelReady = document.getElementById('btnBulkSelReady');
         const btnSelAll = document.getElementById('btnBulkSelAll');
@@ -12728,6 +12788,15 @@
                     unitCode: r.code,
                     reportText: r.reportText
                   };
+                } else if (mode === 'archive_past_day') {
+                  bodyObj = Object.assign({}, r.parsed.payload, {
+                    action: 'backfillPastDayArchive',
+                    email: sess.email,
+                    token: sess.token,
+                    date: targetIso,
+                    unitCode: r.code,
+                    reportText: r.reportText
+                  });
                 } else {
                   bodyObj = Object.assign({}, r.parsed.payload, {
                     skipRegionalSync: (mode === 'master_history')
