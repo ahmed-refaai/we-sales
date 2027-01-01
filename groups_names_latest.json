@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2027-01-01T08:38:32.619Z",
-  "updatedAtLocal": "١‏/١‏/٢٠٢٧، ١٠:٣٨:٣٢ ص",
+  "updatedAt": "2027-01-01T08:38:38.391Z",
+  "updatedAtLocal": "١‏/١‏/٢٠٢٧، ١٠:٣٨:٣٨ ص",
   "count": 37,
-  "changedCount": 7,
+  "changedCount": 0,
   "sectorCounts": {
     "cairo": 17,
     "delta_alex": 10,
@@ -46,8 +46,8 @@
       "name": "أ ل ص 8239 دجله بالمز",
       "sector": "cairo",
       "sectorLabel": "القاهرة",
-      "oldName": "أ ل ص 8239 سنترال الزهور",
-      "changed": true
+      "oldName": "",
+      "changed": false
     },
     {
       "num": 5,
@@ -96,8 +96,8 @@
       "name": "2357 كمبوند شاليا",
       "sector": "cairo",
       "sectorLabel": "القاهرة",
-      "oldName": "2357 كمبوند سراي",
-      "changed": true
+      "oldName": "",
+      "changed": false
     },
     {
       "num": 10,
@@ -136,8 +136,8 @@
       "name": "ج ف ب 627 الحصري",
       "sector": "cairo",
       "sectorLabel": "القاهرة",
-      "oldName": "ج ف ب 627 كمبوند دجله بالمز",
-      "changed": true
+      "oldName": "",
+      "changed": false
     },
     {
       "num": 14,
@@ -186,8 +186,8 @@
       "name": "أ م ر 2349 (  قومبانيه ابوقير كفر الدوار)",
       "sector": "delta_alex",
       "sectorLabel": "الدلتا وإسكندرية",
-      "oldName": "أ م ر 2349 (  المنشيه )",
-      "changed": true
+      "oldName": "",
+      "changed": false
     },
     {
       "num": 19,
@@ -286,8 +286,8 @@
       "name": "أ م ر 2187 الزهور",
       "sector": "cairo",
       "sectorLabel": "القاهرة",
-      "oldName": "أ م ر 2187 شاليا",
-      "changed": true
+      "oldName": "",
+      "changed": false
     },
     {
       "num": 29,
@@ -306,8 +306,8 @@
       "name": "أ ل ب 487 ( سنهور دمنهور)",
       "sector": "delta_alex",
       "sectorLabel": "الدلتا وإسكندرية",
-      "oldName": "أ ل ب 487 ( قومبانيه ابوقير كفر الدوار)",
-      "changed": true
+      "oldName": "",
+      "changed": false
     },
     {
       "num": 31,
@@ -316,8 +316,8 @@
       "name": "أ م ر 2348 (   المنشيه   )",
       "sector": "delta_alex",
       "sectorLabel": "الدلتا وإسكندرية",
-      "oldName": "أ م ر 2348 (   خورشيد   )",
-      "changed": true
+      "oldName": "",
+      "changed": false
     },
     {
       "num": 32,
