@@ -825,7 +825,7 @@
             <input id="trackerExportTo" type="date" class="rounded-lg border border-purple-200 bg-white px-2 py-1 text-[11px] font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
           </label>
         </div>
-        <button id="btnTrackerExportRangeTxt" type="button" class="px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition shadow-xs cursor-pointer">📥 تنزيل ملف تيكست للفترة</button>
+        <div class="flex flex-wrap items-center gap-2"><button id="btnTrackerExportRangeTxt" type="button" class="px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition shadow-xs cursor-pointer">📥 تنزيل ملف تيكست للفترة</button><button id="btnTrackerOpenBulkImport" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-xs cursor-pointer">📥 استيراد جماعي من السيرفر (.txt)</button></div>
       </div>
 
       <input id="trackerSearchInput" type="text" placeholder="ابحث برقم الوحدة أو المكان أو اسم الموظف..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" />
@@ -2071,6 +2071,127 @@
       <div class="px-4 py-3 bg-white border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
         <div class="flex flex-wrap items-center gap-2"><button id="btnSaveTrackerManualPaste" type="button" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition shadow-sm cursor-pointer">💾 حفظ في الهيستوري فقط</button><button id="btnParseAndOpenManualPaste" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm cursor-pointer">⚡ تفريط وفتح للترحيل</button></div>
         <button id="btnCancelTrackerPaste" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">إلغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Bulk Import from server.js (.txt) Modal -->
+  <div id="trackerBulkImportModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-emerald-200 flex flex-col max-h-[92vh]">
+      <div class="bg-gradient-to-l from-emerald-900 via-teal-800 to-emerald-700 px-4 py-3.5 text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-sm sm:text-base font-black truncate">📥 الاستيراد الجماعي الذكي من ملف السيرفر (.txt)</h3>
+          <p id="bulkImportModalSub" class="text-[11px] text-emerald-100 truncate">ارفع ملف التصدير (يوم واحد أو 10 أيام) — هيفلتر اليوم ويفرت البيانات ويرحّلها بضغطة واحدة</p>
+        </div>
+        <button id="btnCloseBulkImportModal" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition shrink-0">✕</button>
+      </div>
+
+      <div class="p-3.5 sm:p-4 flex-1 overflow-y-auto bg-slate-50 space-y-3">
+        <!-- Step 1: File + Date + Scope -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 grid grid-cols-1 md:grid-cols-3 gap-2.5 items-end">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">1) اختر ملف السيرفر (.txt)</label>
+            <label class="flex items-center justify-center gap-2 w-full rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 hover:bg-emerald-100/70 px-3 py-2 text-xs font-extrabold text-emerald-900 cursor-pointer transition">
+              <span id="bulkImportFileLabel" class="truncate">📂 اختيار ملف .txt</span>
+              <input id="bulkImportFileInput" type="file" accept=".txt,text/plain" class="hidden" />
+            </label>
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">2) تاريخ التقفيل المطلوب</label>
+            <input id="bulkImportDateInput" type="date" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">3) عرض الوحدات</label>
+            <select id="bulkImportFilterSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="pending_only">⏳ النواقص فقط (لم تُقفّل بعد)</option>
+              <option value="all_found">📋 كل الوحدات الموجودة بالملف (شامل المقفّلة)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step 2: 3 Smart Sync Modes -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-800">⚙️ وضع الترحيل (اختر حسب حالة الوحدات عشان ميحصلش تكرار):</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-50/70 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-emerald-500">
+              <input type="radio" name="bulkSyncMode" value="full" class="mt-0.5 w-4 h-4 accent-emerald-600" />
+              <div>
+                <div class="font-extrabold text-emerald-950">🚀 ترحيل كامل</div>
+                <div class="text-[11px] text-emerald-800">الماستر + شيت القطاع + الهيستوري (للوحدات اللي مش مسمّعة في أي حتة)</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border-2 border-indigo-400 bg-indigo-50/70 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-indigo-500">
+              <input type="radio" name="bulkSyncMode" value="master_history" checked class="mt-0.5 w-4 h-4 accent-indigo-600" />
+              <div>
+                <div class="font-extrabold text-indigo-950">🛡️ الماستر + الهيستوري فقط</div>
+                <div class="text-[11px] text-indigo-800">بدون شيت القطاع — مثالي للوحدات اللي كتبوا في شيت القطاع بإيدهم لمنع التكرار</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border-2 border-purple-300 bg-purple-50/70 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-purple-500">
+              <input type="radio" name="bulkSyncMode" value="history_only" class="mt-0.5 w-4 h-4 accent-purple-600" />
+              <div>
+                <div class="font-extrabold text-purple-950">🗂️ الهيستوري فقط</div>
+                <div class="text-[11px] text-purple-800">حفظ نص البيان في Reports_History فقط بدون لمس أي شيت</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Summary & Quick Select Bar -->
+        <div id="bulkImportSummaryBar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 px-3 py-2 text-xs">
+          <div id="bulkImportBadges" class="flex flex-wrap items-center gap-1.5 font-bold"></div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnBulkSelReady" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-bold">🟢 الجاهز فقط</button>
+            <button id="btnBulkSelAll" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">تحديد الكل</button>
+            <button id="btnBulkSelNone" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">إلغاء الكل</button>
+          </div>
+        </div>
+
+        <!-- Preview Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto max-h-[300px] overflow-y-auto">
+            <table class="w-full text-right text-xs border-collapse">
+              <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10">
+                <tr>
+                  <th class="p-2 w-8 text-center">✓</th>
+                  <th class="p-2">الوحدة</th>
+                  <th class="p-2">ملخص التفريط</th>
+                  <th class="p-2">الحالة</th>
+                  <th class="p-2 text-center">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="bulkImportTableBody" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="p-6 text-center text-slate-400 font-bold">اختر ملف السيرفر (.txt) بالأعلى لبدء التحليل والمعاينة...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Inline Raw Report Preview Drawer -->
+        <div id="bulkImportRawDrawer" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="bulkImportRawTitle" class="text-xs font-extrabold text-emerald-300">معاينة النص</span>
+            <button id="btnCloseBulkRawDrawer" type="button" class="text-xs font-bold text-slate-300 hover:text-white">إغلاق ✕</button>
+          </div>
+          <pre id="bulkImportRawBody" dir="rtl" class="whitespace-pre-wrap text-[11px] leading-relaxed max-h-44 overflow-y-auto font-sans"></pre>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="bulkImportProgressWrap" class="hidden bg-white rounded-2xl border border-emerald-200 p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-extrabold text-emerald-900">
+            <span id="bulkImportProgressText">جاري الترحيل...</span>
+            <span id="bulkImportProgressPct">0%</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div id="bulkImportProgressBar" class="bg-emerald-600 h-2.5 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <p id="bulkImportStatusMsg" class="hidden text-xs font-bold"></p>
+      </div>
+
+      <div class="px-4 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button id="btnStartBulkImportRun" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-black transition shadow-sm cursor-pointer">🚀 بدء الترحيل الجماعي (0 وحدة)</button>
+        <button id="btnCancelBulkImportModal" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">إغلاق</button>
       </div>
     </div>
   </div>
@@ -8581,6 +8702,199 @@
         return true;
       };
 
+      // Pure WhatsApp report parser for Smart Bulk Import (does NOT touch live form state)
+      window.__weParseWhatsappReportToPayload = function (unitCode, dateIso, reportText, fallbackLocation) {
+        const raw = String(reportText || '').trim();
+        const normDigits = function (s) {
+          return String(s || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+        };
+        const parseMoneyFromLine = function (line) {
+          const clean = normDigits(line).replace(/,/g, '');
+          const m = clean.match(/(-?\d+(?:\.\d+)?)/);
+          return m ? Number(m[1]) : 0;
+        };
+        const parseIntFromLine = function (line) {
+          const clean = normDigits(line).replace(/,/g, '');
+          const m = clean.match(/(\d+)/);
+          return m ? parseInt(m[1], 10) : 0;
+        };
+
+        const uCode = normDigits(String(unitCode || '')).trim();
+        const targetDate = (dateIso && /^\d{4}-\d{2}-\d{2}$/.test(dateIso)) ? dateIso : getTodayISO();
+        let workLocation = String(fallbackLocation || '').trim();
+        const sales = {};
+        const devices = {};
+        const amounts = {
+          mobileCash: 0, mobileVisa: 0, cashIn: 0, cashOut: 0,
+          dawryCount: 0, dawryCashCount: 0, dawryVisaCount: 0,
+          dawryCash: 0, dawryVisa: 0, barez: 0
+        };
+        const inventory = {
+          remZero: 0, remVdsl: 0, remMifi: 0, remWeAir4g: 0,
+          remWeAir5g: 0, remOnt: 0, remMesh: 0, remContracts: 0
+        };
+        const deposits = { cashCount: 0, cashValue: 0, visaCount: 0 };
+        const parsedEmps = [];
+        let curEmp = null;
+        let fallbackTotalMobile = 0;
+
+        const lines = raw.split(/\r?\n/);
+        let sec = 0;
+        lines.forEach(function (origLine) {
+          const line = origLine.trim();
+          if (!line || /^[━─═\-_]{4,}$/.test(line)) return;
+
+          if (line.indexOf('أولاً') !== -1 || line.indexOf('اولا') !== -1 || line.indexOf('بيان التعاقدات والمبيعات') !== -1) { sec = 1; return; }
+          if (line.indexOf('ثانياً') !== -1 || line.indexOf('ثانيا') !== -1 || line.indexOf('بيان الأجهزة المباعة') !== -1 || line.indexOf('بيان الاجهزة المباعة') !== -1) { sec = 2; return; }
+          if (line.indexOf('ثالثاً') !== -1 || line.indexOf('ثالثا') !== -1 || line.indexOf('بيان المبالغ') !== -1) { sec = 3; return; }
+          if (line.indexOf('رابعاً') !== -1 || line.indexOf('رابعا') !== -1 || line.indexOf('البيان التفصيلي') !== -1) { sec = 4; curEmp = null; return; }
+          if (line.indexOf('خامساً') !== -1 || line.indexOf('خامسا') !== -1 || line.indexOf('المتبقي بالوحدة') !== -1 || line.indexOf('المتبقى بالوحدة') !== -1) { sec = 5; curEmp = null; return; }
+          if (/^ملاحظات\s*[:：]?/.test(line)) { sec = 6; curEmp = null; return; }
+
+          if (sec === 0) {
+            const locM = line.match(/^مكان العمل\s*[:：]\s*(.+)$/);
+            if (locM) workLocation = locM[1].trim();
+            return;
+          }
+
+          if (sec === 1) {
+            const val = parseIntFromLine(line);
+            if (val <= 0) return;
+            if (line.indexOf('طلب أرضي') !== -1 || line.indexOf('طلب ارضي') !== -1) sales.landlineReq = val;
+            else if (line.indexOf('تعاقد أرضي') !== -1 || line.indexOf('تعاقد ارضي') !== -1) sales.landlineContract = val;
+            else if (line.indexOf('تعاقد نت') !== -1 || line.indexOf('إنترنت منزلي') !== -1 || line.indexOf('انترنت منزلي') !== -1) sales.internetContract = val;
+            else if (/we\s*life/i.test(line)) sales.weLife = val;
+            else if (/one\s*home/i.test(line)) sales.oneHome = val;
+            else if (line.indexOf('خطوط عادية') !== -1) sales.normalLines = val;
+            else if (/we\s*gold/i.test(line)) sales.weGold = val;
+            else if (line.indexOf('الطلبة') !== -1 || line.indexOf('طلبة') !== -1) sales.studentLines = val;
+            else if (line.indexOf('تكافل') !== -1) sales.takafulLines = val;
+            else if (/we\s*air/i.test(line)) sales.weAirLines = val;
+            else if (/\bmnp\b/i.test(line)) sales.mnp = val;
+            else if (/swap\s*e-?sim/i.test(line)) sales.swapEsim = val;
+            else if (/sim\s*swap|\bswap\b/i.test(line)) sales.swap = val;
+            else if (/e-?sim/i.test(line)) sales.esim = val;
+            else if (/wallet|محفظة/i.test(line)) sales.wallet = val;
+            return;
+          }
+
+          if (sec === 2) {
+            const val = parseIntFromLine(line);
+            if (val <= 0) return;
+            if (/4g/i.test(line)) devices.weAir4g = val;
+            else if (/5g/i.test(line)) devices.weAir5g = val;
+            else if (/ont/i.test(line)) devices.ont = val;
+            else if (/cpe/i.test(line)) devices.cpe = val;
+            else if (/mi-?fi/i.test(line)) devices.mifi = val;
+            return;
+          }
+
+          if (sec === 3) {
+            const afterColon = line.indexOf(':') !== -1 ? line.slice(line.indexOf(':') + 1) : line;
+            const numVal = parseMoneyFromLine(afterColon);
+            if (line.indexOf('إجمالي المحمول') !== -1 || line.indexOf('اجمالي المحمول') !== -1) fallbackTotalMobile = numVal;
+            else if (line.indexOf('المحمول كاش') !== -1 || line.indexOf('محمول كاش') !== -1) amounts.mobileCash = numVal;
+            else if (line.indexOf('المحمول فيزا') !== -1 || line.indexOf('محمول فيزا') !== -1) amounts.mobileVisa = numVal;
+            else if (line.indexOf('دوري كاش') !== -1 || line.indexOf('دورى كاش') !== -1) amounts.dawryCash = numVal;
+            else if (line.indexOf('دوري فيزا') !== -1 || line.indexOf('دورى فيزا') !== -1) amounts.dawryVisa = numVal;
+            else if (line.indexOf('كاش إن') !== -1 || line.indexOf('كاش ان') !== -1 || /cash\s*in/i.test(line)) amounts.cashIn = numVal;
+            else if (line.indexOf('كاش أوت') !== -1 || line.indexOf('كاش اوت') !== -1 || /cash\s*out/i.test(line)) amounts.cashOut = numVal;
+            else if (line.indexOf('بارز') !== -1) amounts.barez = numVal;
+            return;
+          }
+
+          if (sec === 4) {
+            const empM = line.match(/^[•\-*]\s*([^:：]+)[:：]?$/);
+            if (empM && !/^\d/.test(empM[1].trim())) {
+              curEmp = { name: empM[1].trim(), details: '' };
+              parsedEmps.push(curEmp);
+            } else if (curEmp) {
+              curEmp.details = curEmp.details ? (curEmp.details + '\n' + line) : line;
+            }
+            return;
+          }
+
+          if (sec === 5) {
+            if (line.indexOf('التوريدات الموجودة') !== -1) {
+              const nLine = normDigits(line).replace(/,/g, '');
+              const cCountM = nLine.match(/كاش\s*[:：]?\s*(\d+)/);
+              const cValM = nLine.match(/بقيمة\s*(\d+(?:\.\d+)?)/);
+              const vCountM = nLine.match(/فيزا\s*[:：]?\s*(\d+)/);
+              if (cCountM) deposits.cashCount = parseInt(cCountM[1], 10) || 0;
+              if (cValM) deposits.cashValue = Number(cValM[1]) || 0;
+              if (vCountM) deposits.visaCount = parseInt(vCountM[1], 10) || 0;
+              return;
+            }
+            const afterC = line.indexOf(':') !== -1 ? line.slice(line.indexOf(':') + 1) : line;
+            const val = parseIntFromLine(afterC);
+            if (/zero/i.test(line)) inventory.remZero = val;
+            else if (/vdsl/i.test(line)) inventory.remVdsl = val;
+            else if (/mi-?fi/i.test(line)) inventory.remMifi = val;
+            else if (/4g/i.test(line)) inventory.remWeAir4g = val;
+            else if (/5g/i.test(line)) inventory.remWeAir5g = val;
+            else if (/ont/i.test(line)) inventory.remOnt = val;
+            else if (/mesh/i.test(line)) inventory.remMesh = val;
+            else if (line.indexOf('عقود') !== -1) inventory.remContracts = val;
+          }
+        });
+
+        if (!amounts.mobileCash && !amounts.mobileVisa && fallbackTotalMobile > 0) {
+          amounts.mobileCash = fallbackTotalMobile;
+        }
+
+        const employeesPayload = parsedEmps.map(function (e) {
+          const parsed = (typeof parseEmployeeDetailItems === 'function') ? parseEmployeeDetailItems(e.details || '') : [];
+          return {
+            name: String(e.name || '').trim(),
+            cashbox: null,
+            items: parsed.map(function (it) { return { name: it.label || it.name || '', qty: Number(it.qty) || 0 }; })
+          };
+        });
+
+        const totalMobile = Number(((amounts.mobileCash || 0) + (amounts.mobileVisa || 0)).toFixed(2));
+        const totalSales = Object.keys(sales).reduce(function (acc, k) { return acc + (Number(sales[k]) || 0); }, 0);
+        const totalInv = Object.keys(inventory).reduce(function (acc, k) { return acc + (Number(inventory[k]) || 0); }, 0);
+        const warnings = [];
+        if (employeesPayload.length === 0) warnings.push('لا يوجد أسماء موظفين');
+        if (totalMobile === 0 && totalSales === 0 && totalInv === 0) warnings.push('صيغة غير قياسية أو أصفار');
+
+        const isOfficeTarget = (uCode === 'المكتب');
+        const payload = {
+          action: 'submitReport',
+          date: targetDate,
+          unitCode: uCode,
+          targetTabName: uCode,
+          isOffice: isOfficeTarget,
+          officeLinkedUnit: '',
+          sector: detectUnitSector(uCode, workLocation),
+          location: workLocation,
+          treasury: '',
+          amounts: amounts,
+          sales: sales,
+          devices: devices,
+          inventory: inventory,
+          deposits: deposits,
+          employees: employeesPayload,
+          deviceSales: [],
+          reportText: raw,
+          submittedByEmail: (window.currentAuthUser && window.currentAuthUser.email) ? window.currentAuthUser.email : '',
+          submittedByName: (window.currentAuthUser && window.currentAuthUser.name) ? window.currentAuthUser.name : ''
+        };
+
+        return {
+          payload: payload,
+          summary: {
+            empCount: employeesPayload.length,
+            totalMobile: totalMobile,
+            totalSales: totalSales,
+            totalInv: totalInv,
+            location: workLocation
+          },
+          status: warnings.length === 0 ? 'ready' : 'warn',
+          warnings: warnings
+        };
+      };
+
       window.__weSwitchTab = switchTab;
       function switchTab(tabName) {
         state.activeTab = tabName;
@@ -12004,6 +12318,425 @@
             btnExportRangeTxt.textContent = origLabel;
           }
         });
+      }
+
+      // ========== Smart Bulk Import from server.js (.txt) ==========
+      const btnOpenBulkImport = document.getElementById('btnTrackerOpenBulkImport');
+      const bulkModal = document.getElementById('trackerBulkImportModal');
+      const bulkFileInput = document.getElementById('bulkImportFileInput');
+      const bulkFileLabel = document.getElementById('bulkImportFileLabel');
+      const bulkDateInput = document.getElementById('bulkImportDateInput');
+      const bulkFilterSelect = document.getElementById('bulkImportFilterSelect');
+      const bulkTableBody = document.getElementById('bulkImportTableBody');
+      const bulkSummaryBar = document.getElementById('bulkImportSummaryBar');
+      const bulkBadges = document.getElementById('bulkImportBadges');
+      const bulkRawDrawer = document.getElementById('bulkImportRawDrawer');
+      const bulkRawTitle = document.getElementById('bulkImportRawTitle');
+      const bulkRawBody = document.getElementById('bulkImportRawBody');
+      const bulkProgressWrap = document.getElementById('bulkImportProgressWrap');
+      const bulkProgressText = document.getElementById('bulkImportProgressText');
+      const bulkProgressPct = document.getElementById('bulkImportProgressPct');
+      const bulkProgressBar = document.getElementById('bulkImportProgressBar');
+      const bulkStatusMsg = document.getElementById('bulkImportStatusMsg');
+      const btnStartBulkRun = document.getElementById('btnStartBulkImportRun');
+
+      let bulkRawTxtCache = '';
+      let bulkParsedRows = [];
+
+      function normDigitsBulk(s) {
+        return String(s || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+      }
+
+      function matchesTargetIsoDate(text, targetIso) {
+        if (!targetIso || !/^\d{4}-\d{2}-\d{2}$/.test(targetIso)) return true;
+        const parts = targetIso.split('-');
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        const d = parseInt(parts[2], 10);
+        const clean = normDigitsBulk(text);
+        if (clean.indexOf(targetIso) !== -1) return true;
+        // Match DD/MM/YYYY or D/M/YYYY or DD-MM-YYYY
+        const dmyRe = new RegExp('(?<!\\d)0?' + d + '[\\/\\-]0?' + m + '[\\/\\-]' + y + '(?!\\d)');
+        if (dmyRe.test(clean)) return true;
+        // Also check short year DD/MM/YY
+        const yy = String(y).slice(-2);
+        const dmyShortRe = new RegExp('(?<!\\d)0?' + d + '[\\/\\-]0?' + m + '[\\/\\-]' + yy + '(?!\\d)');
+        if (dmyShortRe.test(clean)) return true;
+        return false;
+      }
+
+      function parseServerExportTxtForDate(rawText, targetIso) {
+        const clean = String(rawText || '').replace(/\r\n/g, '\n');
+        const byUnit = {};
+        const secMatches = clean.split(/(?=^={10,}\nالجروب\s*(?:\[#?\d+\]\s*)?:)/m).filter(function (s) {
+          return s.indexOf('الجروب') !== -1;
+        });
+
+        secMatches.forEach(function (sec) {
+          const hdrM = sec.match(/الجروب\s*(?:\[#?(\d+)\]\s*)?:\s*([^\n]+)/);
+          if (!hdrM) return;
+          const grpName = normDigitsBulk(hdrM[2]).trim();
+          const codeM = grpName.match(/(?<!\d)(\d{3,4})(?!\d)/);
+          const unitCode = codeM ? codeM[1] : (grpName.indexOf('المكتب') !== -1 ? 'المكتب' : '');
+          if (!unitCode) return;
+
+          const p1Split = sec.split(/---\s*\[القسم الأول:[^\]]*\]\s*---/);
+          const afterP1 = p1Split[1] || sec;
+          const p2Split = afterP1.split(/={10,}\n---\s*\[القسم الثاني:[^\]]*\]\s*---\n={10,}/);
+          const textPart = (p2Split[0] || '').trim();
+          if (!textPart || textPart.indexOf('(لم يتم العثور على رسائل بيان') !== -1) return;
+
+          const cleanedTextPart = textPart.replace(/\n-{35,}\s*$/, '').trim();
+          const chunks = cleanedTextPart
+            ? cleanedTextPart.split(/\n-{35,}\n(?=\[)/).map(function (c) { return c.replace(/\n-{35,}\s*$/, '').trim(); }).filter(Boolean)
+            : [];
+
+          chunks.forEach(function (ch) {
+            if (ch.indexOf('(لم يتم') === 0) return;
+            const firstNl = ch.indexOf('\n');
+            const meta = (firstNl > 0 && ch.charAt(0) === '[') ? ch.slice(0, firstNl).trim() : '';
+            const body = (firstNl > 0 && ch.charAt(0) === '[') ? ch.slice(firstNl + 1).trim() : ch;
+            if (!body || body.length < 25) return;
+
+            const bodyFirstLines = body.split('\n').slice(0, 5).join('\n');
+            const matchedBody = matchesTargetIsoDate(bodyFirstLines, targetIso);
+            const matchedMeta = matchesTargetIsoDate(meta, targetIso);
+            if (!matchedBody && !matchedMeta) return;
+
+            // Prefer the most detailed / latest matching report for that unit on that day
+            const prev = byUnit[unitCode];
+            if (!prev || body.length >= prev.reportText.length) {
+              byUnit[unitCode] = { unitCode: unitCode, groupName: hdrM[2].trim(), meta: meta, reportText: body };
+            }
+          });
+        });
+        return byUnit;
+      }
+
+      function updateBulkRunBtnCount() {
+        if (!btnStartBulkRun) return;
+        const checked = bulkParsedRows.filter(function (r) { return r.selected && r.foundInFile; });
+        btnStartBulkRun.textContent = '🚀 بدء الترحيل الجماعي (' + checked.length + ' وحدة)';
+        btnStartBulkRun.disabled = checked.length === 0;
+      }
+
+      function renderBulkImportTable() {
+        if (!bulkTableBody) return;
+        if (!bulkRawTxtCache) {
+          bulkTableBody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400 font-bold">اختر ملف السيرفر (.txt) بالأعلى لبدء التحليل والمعاينة...</td></tr>';
+          if (bulkSummaryBar) bulkSummaryBar.classList.add('hidden');
+          updateBulkRunBtnCount();
+          return;
+        }
+
+        const targetIso = (bulkDateInput && bulkDateInput.value) ? bulkDateInput.value : ((dateInput && dateInput.value) ? dateInput.value : '');
+        const filterMode = bulkFilterSelect ? bulkFilterSelect.value : 'pending_only';
+        const foundMap = parseServerExportTxtForDate(bulkRawTxtCache, targetIso);
+
+        const trackerUnits = Array.isArray(trackerState.units) ? trackerState.units : [];
+        const unitMap = {};
+        trackerUnits.forEach(function (u) { unitMap[String(u.code)] = u; });
+
+        const rows = [];
+        const seen = {};
+
+        // 1) Units from Tracker list
+        trackerUnits.forEach(function (u) {
+          const code = String(u.code || '').trim();
+          if (!code) return;
+          const isPending = !u.submitted;
+          const match = foundMap[code] || null;
+          if (filterMode === 'pending_only' && !isPending) return;
+          if (filterMode === 'all_found' && !match) return;
+          seen[code] = true;
+
+          if (match && typeof window.__weParseWhatsappReportToPayload === 'function') {
+            const parsed = window.__weParseWhatsappReportToPayload(code, targetIso, match.reportText, u.location || u.name || '');
+            rows.push({
+              code: code,
+              label: u.name || u.location || match.groupName || code,
+              isPending: isPending,
+              foundInFile: true,
+              reportText: match.reportText,
+              parsed: parsed,
+              status: parsed.status,
+              selected: (parsed.status === 'ready') && (filterMode === 'all_found' ? true : isPending),
+              runState: ''
+            });
+          } else {
+            rows.push({
+              code: code,
+              label: u.name || u.location || code,
+              isPending: isPending,
+              foundInFile: false,
+              reportText: '',
+              parsed: null,
+              status: 'missing',
+              selected: false,
+              runState: ''
+            });
+          }
+        });
+
+        // 2) Any extra units found in .txt when showing all_found
+        if (filterMode === 'all_found') {
+          Object.keys(foundMap).forEach(function (code) {
+            if (seen[code]) return;
+            const match = foundMap[code];
+            const parsed = (typeof window.__weParseWhatsappReportToPayload === 'function')
+              ? window.__weParseWhatsappReportToPayload(code, targetIso, match.reportText, '')
+              : null;
+            rows.push({
+              code: code,
+              label: match.groupName || code,
+              isPending: true,
+              foundInFile: true,
+              reportText: match.reportText,
+              parsed: parsed,
+              status: parsed ? parsed.status : 'warn',
+              selected: Boolean(parsed && parsed.status === 'ready'),
+              runState: ''
+            });
+          });
+        }
+
+        // Sort: ready first, then warn, then missing
+        const rank = { ready: 1, warn: 2, missing: 3 };
+        rows.sort(function (a, b) { return (rank[a.status] || 9) - (rank[b.status] || 9); });
+        bulkParsedRows = rows;
+
+        const cReady = rows.filter(function (r) { return r.status === 'ready'; }).length;
+        const cWarn = rows.filter(function (r) { return r.status === 'warn'; }).length;
+        const cMiss = rows.filter(function (r) { return r.status === 'missing'; }).length;
+
+        if (bulkSummaryBar) bulkSummaryBar.classList.remove('hidden');
+        if (bulkBadges) {
+          bulkBadges.innerHTML =
+            '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">🟢 جاهز: ' + cReady + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">🟡 مراجعة: ' + cWarn + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">⚪ غير موجود بالملف: ' + cMiss + '</span>';
+        }
+
+        if (!rows.length) {
+          bulkTableBody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-amber-700 font-bold">لم يتم العثور على بيانات مطابقة لتاريخ (' + targetIso + ') في هذا الملف.</td></tr>';
+          updateBulkRunBtnCount();
+          return;
+        }
+
+        bulkTableBody.innerHTML = rows.map(function (r, idx) {
+          const badge = r.status === 'ready'
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">🟢 جاهز</span>'
+            : (r.status === 'warn'
+              ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">🟡 ' + ((r.parsed && r.parsed.warnings.join('، ')) || 'راجع') + '</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">⚪ غير موجود بالملف</span>');
+          const sumHtml = r.parsed
+            ? ('<div class="text-[11px] font-bold text-slate-700">👤 ' + r.parsed.summary.empCount + ' موظف • 💰 ' + r.parsed.summary.totalMobile.toLocaleString('en-US') + ' ج • 📦 ' + r.parsed.summary.totalSales + ' بيع</div>' +
+               (r.parsed.summary.location ? '<div class="text-[10px] text-slate-500 truncate max-w-[220px]">📍 ' + escapeHtml(r.parsed.summary.location) + '</div>' : ''))
+            : '<span class="text-[11px] text-slate-400">—</span>';
+          const trackerTag = r.isPending
+            ? '<span class="text-[10px] font-bold text-amber-700">⏳ ناقص</span>'
+            : '<span class="text-[10px] font-bold text-emerald-700">✅ مقفّل</span>';
+          const actionsHtml = r.foundInFile
+            ? ('<div class="flex items-center justify-center gap-1">' +
+               '<button type="button" data-bulk-view="' + idx + '" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">👁️ نص</button>' +
+               '<button type="button" data-bulk-open="' + idx + '" class="px-2 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[10px] font-bold">📝 نموذج</button>' +
+               '</div>')
+            : '<span class="text-[10px] text-slate-400">—</span>';
+          return '<tr data-bulk-row="' + idx + '" class="' + (r.foundInFile ? 'hover:bg-slate-50' : 'bg-slate-50/50 opacity-65') + '">' +
+            '<td class="p-2 text-center"><input type="checkbox" data-bulk-cb="' + idx + '" ' + (r.selected ? 'checked' : '') + ' ' + (!r.foundInFile ? 'disabled' : '') + ' class="w-4 h-4 accent-emerald-600 cursor-pointer" /></td>' +
+            '<td class="p-2"><div class="font-black text-slate-900">' + escapeHtml(r.code) + ' ' + trackerTag + '</div><div class="text-[10px] text-slate-500 truncate max-w-[160px]">' + escapeHtml(r.label) + '</div></td>' +
+            '<td class="p-2">' + sumHtml + '</td>' +
+            '<td class="p-2" data-bulk-status="' + idx + '">' + badge + '</td>' +
+            '<td class="p-2 text-center">' + actionsHtml + '</td>' +
+          '</tr>';
+        }).join('');
+
+        bulkTableBody.querySelectorAll('[data-bulk-cb]').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            const i = parseInt(cb.getAttribute('data-bulk-cb'), 10);
+            if (bulkParsedRows[i]) bulkParsedRows[i].selected = cb.checked;
+            updateBulkRunBtnCount();
+          });
+        });
+        bulkTableBody.querySelectorAll('[data-bulk-view]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const i = parseInt(btn.getAttribute('data-bulk-view'), 10);
+            const r = bulkParsedRows[i];
+            if (!r || !bulkRawDrawer) return;
+            if (bulkRawTitle) bulkRawTitle.textContent = '📄 نص بيان وحدة (' + r.code + ') — ' + r.label;
+            if (bulkRawBody) bulkRawBody.textContent = r.reportText || '';
+            bulkRawDrawer.classList.remove('hidden');
+          });
+        });
+        bulkTableBody.querySelectorAll('[data-bulk-open]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const i = parseInt(btn.getAttribute('data-bulk-open'), 10);
+            const r = bulkParsedRows[i];
+            if (!r || !r.reportText) return;
+            if (bulkModal) { bulkModal.classList.add('hidden'); bulkModal.classList.remove('flex'); }
+            const dVal = (bulkDateInput && bulkDateInput.value) ? bulkDateInput.value : ((dateInput && dateInput.value) ? dateInput.value : '');
+            if (typeof window.__weImportWhatsappReportIntoForm === 'function') {
+              window.__weImportWhatsappReportIntoForm(r.code, dVal, r.reportText);
+            }
+          });
+        });
+
+        updateBulkRunBtnCount();
+      }
+
+      if (btnOpenBulkImport && bulkModal) {
+        const closeBulk = function () {
+          bulkModal.classList.add('hidden');
+          bulkModal.classList.remove('flex');
+        };
+        const btnClose1 = document.getElementById('btnCloseBulkImportModal');
+        const btnClose2 = document.getElementById('btnCancelBulkImportModal');
+        const btnCloseRaw = document.getElementById('btnCloseBulkRawDrawer');
+        if (btnClose1) btnClose1.addEventListener('click', closeBulk);
+        if (btnClose2) btnClose2.addEventListener('click', closeBulk);
+        if (btnCloseRaw && bulkRawDrawer) btnCloseRaw.addEventListener('click', function () { bulkRawDrawer.classList.add('hidden'); });
+        bulkModal.addEventListener('click', function (ev) { if (ev.target === bulkModal) closeBulk(); });
+
+        btnOpenBulkImport.addEventListener('click', function () {
+          if (bulkDateInput) bulkDateInput.value = (dateInput && dateInput.value) ? dateInput.value : '';
+          if (bulkProgressWrap) bulkProgressWrap.classList.add('hidden');
+          if (bulkStatusMsg) bulkStatusMsg.classList.add('hidden');
+          if (bulkRawDrawer) bulkRawDrawer.classList.add('hidden');
+          bulkModal.classList.remove('hidden');
+          bulkModal.classList.add('flex');
+          renderBulkImportTable();
+        });
+
+        if (bulkFileInput) {
+          bulkFileInput.addEventListener('change', function () {
+            const file = bulkFileInput.files && bulkFileInput.files[0];
+            if (!file) return;
+            if (bulkFileLabel) bulkFileLabel.textContent = '✅ ' + file.name;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+              bulkRawTxtCache = String(ev.target.result || '');
+              renderBulkImportTable();
+            };
+            reader.readAsText(file, 'UTF-8');
+          });
+        }
+        if (bulkDateInput) bulkDateInput.addEventListener('change', renderBulkImportTable);
+        if (bulkFilterSelect) bulkFilterSelect.addEventListener('change', renderBulkImportTable);
+
+        const btnSelReady = document.getElementById('btnBulkSelReady');
+        const btnSelAll = document.getElementById('btnBulkSelAll');
+        const btnSelNone = document.getElementById('btnBulkSelNone');
+        if (btnSelReady) btnSelReady.addEventListener('click', function () {
+          bulkParsedRows.forEach(function (r, idx) {
+            r.selected = (r.foundInFile && r.status === 'ready');
+            const cb = bulkTableBody && bulkTableBody.querySelector('[data-bulk-cb="' + idx + '"]');
+            if (cb) cb.checked = r.selected;
+          });
+          updateBulkRunBtnCount();
+        });
+        if (btnSelAll) btnSelAll.addEventListener('click', function () {
+          bulkParsedRows.forEach(function (r, idx) {
+            r.selected = r.foundInFile;
+            const cb = bulkTableBody && bulkTableBody.querySelector('[data-bulk-cb="' + idx + '"]');
+            if (cb) cb.checked = r.selected;
+          });
+          updateBulkRunBtnCount();
+        });
+        if (btnSelNone) btnSelNone.addEventListener('click', function () {
+          bulkParsedRows.forEach(function (r, idx) {
+            r.selected = false;
+            const cb = bulkTableBody && bulkTableBody.querySelector('[data-bulk-cb="' + idx + '"]');
+            if (cb) cb.checked = false;
+          });
+          updateBulkRunBtnCount();
+        });
+
+        if (btnStartBulkRun) {
+          btnStartBulkRun.addEventListener('click', async function () {
+            const url = (typeof window.__weGetAppsScriptUrl === 'function') ? window.__weGetAppsScriptUrl() : ((typeof getAppsScriptUrl === 'function') ? getAppsScriptUrl() : '');
+            const sess = getCurrentSessionObj();
+            if (!url || !sess || !sess.token) {
+              if (bulkStatusMsg) { bulkStatusMsg.textContent = '⚠️ سجّل الدخول أولاً للترحيل.'; bulkStatusMsg.className = 'text-xs font-bold text-rose-600'; bulkStatusMsg.classList.remove('hidden'); }
+              return;
+            }
+            const modeEl = document.querySelector('input[name="bulkSyncMode"]:checked');
+            const mode = modeEl ? modeEl.value : 'master_history';
+            const targetIso = (bulkDateInput && bulkDateInput.value) ? bulkDateInput.value : '';
+            const queue = bulkParsedRows.map(function (r, idx) { return { row: r, idx: idx }; })
+              .filter(function (x) { return x.row.selected && x.row.foundInFile; });
+            if (!queue.length) return;
+
+            btnStartBulkRun.disabled = true;
+            if (bulkProgressWrap) bulkProgressWrap.classList.remove('hidden');
+            if (bulkStatusMsg) bulkStatusMsg.classList.add('hidden');
+
+            let okCount = 0;
+            let failCount = 0;
+            for (let q = 0; q < queue.length; q++) {
+              const item = queue[q];
+              const r = item.row;
+              const stCell = bulkTableBody && bulkTableBody.querySelector('[data-bulk-status="' + item.idx + '"]');
+              if (stCell) stCell.innerHTML = '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">⏳ جاري الترحيل...</span>';
+              const pct = Math.round(((q) / queue.length) * 100);
+              if (bulkProgressText) bulkProgressText.textContent = 'جاري ترحيل وحدة (' + r.code + ') — ' + (q + 1) + ' من ' + queue.length;
+              if (bulkProgressPct) bulkProgressPct.textContent = pct + '%';
+              if (bulkProgressBar) bulkProgressBar.style.width = pct + '%';
+
+              try {
+                let bodyObj = null;
+                if (mode === 'history_only') {
+                  bodyObj = {
+                    action: 'trackerSaveManualReport',
+                    email: sess.email,
+                    token: sess.token,
+                    date: targetIso,
+                    unitCode: r.code,
+                    reportText: r.reportText
+                  };
+                } else {
+                  bodyObj = Object.assign({}, r.parsed.payload, {
+                    skipRegionalSync: (mode === 'master_history')
+                  });
+                }
+                const resp = await fetch(url, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify(bodyObj)
+                });
+                const res = await resp.json();
+                if (res && res.ok) {
+                  okCount++;
+                  r.selected = false;
+                  const cb = bulkTableBody && bulkTableBody.querySelector('[data-bulk-cb="' + item.idx + '"]');
+                  if (cb) cb.checked = false;
+                  if (stCell) stCell.innerHTML = '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">✅ تم الترحيل</span>';
+                } else {
+                  failCount++;
+                  if (stCell) stCell.innerHTML = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">❌ ' + escapeHtml((res && res.error) || 'فشل') + '</span>';
+                }
+              } catch (err) {
+                failCount++;
+                if (stCell) stCell.innerHTML = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">❌ خطأ اتصال</span>';
+              }
+
+              // Small pause to avoid Apps Script lock contention
+              if (q < queue.length - 1) {
+                await new Promise(function (resolve) { setTimeout(resolve, 350); });
+              }
+            }
+
+            if (bulkProgressText) bulkProgressText.textContent = 'اكتمل الترحيل الجماعي!';
+            if (bulkProgressPct) bulkProgressPct.textContent = '100%';
+            if (bulkProgressBar) bulkProgressBar.style.width = '100%';
+            if (bulkStatusMsg) {
+              bulkStatusMsg.textContent = '✅ تم ترحيل ' + okCount + ' وحدة بنجاح' + (failCount ? (' | ❌ تعذر ' + failCount + ' وحدة') : ' 🎉');
+              bulkStatusMsg.className = 'text-xs font-extrabold ' + (failCount ? 'text-amber-700' : 'text-emerald-700');
+              bulkStatusMsg.classList.remove('hidden');
+            }
+            updateBulkRunBtnCount();
+            loadTrackerData();
+          });
+        }
       }
 
       async function loadTrackerData() {
