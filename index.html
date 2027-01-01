@@ -1667,10 +1667,23 @@
               <label for="adminScriptUrlEdit" class="block text-xs font-semibold text-slate-700 mb-1">رابط Apps Script Web App</label>
               <input id="adminScriptUrlEdit" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-purple-500" />
             </div>
-            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
-              <input id="adminSyncToggle" type="checkbox" class="w-4 h-4 accent-purple-700 rounded" checked />
-              <span>تفعيل الترحيل التلقائي للشيت عند نسخ أو إرسال البيان</span>
-            </label>
+            <div class="rounded-xl border border-slate-200 bg-white/90 p-3 space-y-2.5">
+              <div class="text-[11px] font-extrabold text-slate-500">🎯 وجهات الترحيل التلقائي عند نسخ أو إرسال البيان:</div>
+              <label class="flex items-start gap-2.5 text-xs font-bold text-slate-800 cursor-pointer p-2 rounded-lg hover:bg-emerald-50/60 border border-emerald-200/80 bg-emerald-50/30">
+                <input id="adminSyncToggle" type="checkbox" class="w-4 h-4 mt-0.5 accent-emerald-600 rounded" checked />
+                <span>
+                  <span class="block text-emerald-900">📊 الترحيل التلقائي لشيت الماستر (الأساسي)</span>
+                  <span class="block text-[10px] font-semibold text-slate-500 mt-0.5">يرحّل للماستر + شيت المتبقي والتوريدات + أرشيف المالية</span>
+                </span>
+              </label>
+              <label class="flex items-start gap-2.5 text-xs font-bold text-slate-800 cursor-pointer p-2 rounded-lg hover:bg-amber-50/60 border border-amber-200/80 bg-amber-50/30">
+                <input id="adminLiveSyncToggle" type="checkbox" class="w-4 h-4 mt-0.5 accent-amber-600 rounded" />
+                <span>
+                  <span class="block text-amber-900">🌐 الترحيل التلقائي للشيتات اللايف (القاهرة / الدلتا / الصعيد)</span>
+                  <span class="block text-[10px] font-semibold text-slate-500 mt-0.5">مقفول افتراضياً لمنع التكرار مع الإدخال اليدوي — شيل العلامة لوقف أي كتابة في اللايف نهائياً</span>
+                </span>
+              </label>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnTestSheetPing" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">اختبار الاتصال بالشيت</button>
               <button id="btnSaveSyncSettings" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">حفظ إعدادات الربط</button>
@@ -5312,6 +5325,7 @@
       // ==================== إعدادات الترحيل والأجهزة للشيت الأساسي (v3.1) ====================
       const SHEET_URL_STORAGE_KEY = 'we_prototype_apps_script_url_v1';
       const SHEET_SYNC_ENABLED_KEY = 'we_prototype_sync_enabled_v1';
+      const SHEET_LIVE_SYNC_ENABLED_KEY = 'we_prototype_live_sync_enabled_v1';
       const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6gzKioN1xo2cYA7hRTsGe8zWivRsGEdZDax1dq_mEhgC6vpC7Pa33l2xHMGcS3zgqYg/exec';
       const DEFAULT_ROUTER_TYPES = [
         'Hawaui Black',
@@ -5415,6 +5429,13 @@
           if (v === 'false') return false;
         } catch (_) {}
         return true;
+      }
+
+      function isLiveSheetSyncEnabled() {
+        try {
+          return localStorage.getItem(SHEET_LIVE_SYNC_ENABLED_KEY) === 'true';
+        } catch (_) {}
+        return false;
       }
 
       function getActiveUnitCode() {
@@ -9316,6 +9337,7 @@
         const adminUrlEdit = document.getElementById('adminScriptUrlEdit');
         const adminAuthErr = document.getElementById('adminAuthError');
         const adminSyncToggle = document.getElementById('adminSyncToggle');
+        const adminLiveSyncToggle = document.getElementById('adminLiveSyncToggle');
         const adminSyncStatusMsg = document.getElementById('adminSyncStatusMsg');
 
         let adminDirectMode = false;
@@ -9555,6 +9577,7 @@
           adminUnlockedBody.classList.remove('hidden');
           adminUrlEdit.value = getAppsScriptUrl();
           adminSyncToggle.checked = isSheetSyncEnabled();
+          if (adminLiveSyncToggle) adminLiveSyncToggle.checked = isLiveSheetSyncEnabled();
           loadUnitsDraftFromCurrentList();
           applyAdminTabVisibility();
         }
@@ -10735,7 +10758,17 @@
             .then(function (r) { return r.json(); })
             .then(function (res) {
               if (res && res.ok) {
-                adminSyncStatusMsg.textContent = '✅ الاتصال بالشيت الأساسي ناجح! (الترحيل: ' + (res.syncEnabled ? 'مفعّل' : 'متوقف') + ' • التصفير اليومي: 13:00)';
+                try {
+                  if (typeof res.syncEnabled === 'boolean') {
+                    localStorage.setItem(SHEET_SYNC_ENABLED_KEY, res.syncEnabled ? 'true' : 'false');
+                    if (adminSyncToggle) adminSyncToggle.checked = res.syncEnabled;
+                  }
+                  if (typeof res.liveSyncEnabled === 'boolean') {
+                    localStorage.setItem(SHEET_LIVE_SYNC_ENABLED_KEY, res.liveSyncEnabled ? 'true' : 'false');
+                    if (adminLiveSyncToggle) adminLiveSyncToggle.checked = res.liveSyncEnabled;
+                  }
+                } catch (_) {}
+                adminSyncStatusMsg.textContent = '✅ الاتصال ناجح! (الماستر: ' + (res.syncEnabled ? 'مفعّل ✓' : 'متوقف ✕') + ' • اللايف: ' + (res.liveSyncEnabled ? 'مفعّل ✓' : 'متوقف ✕') + ' • التصفير اليومي: 13:00)';
                 adminSyncStatusMsg.className = 'text-xs font-semibold text-emerald-700';
               } else {
                 adminSyncStatusMsg.textContent = '❌ استجابة غير متوقعة من السيرفر.';
@@ -10750,11 +10783,13 @@
         document.getElementById('btnSaveSyncSettings').addEventListener('click', function () {
           const url = String(adminUrlEdit.value || '').trim();
           const enabled = !!adminSyncToggle.checked;
+          const liveEnabled = !!(adminLiveSyncToggle && adminLiveSyncToggle.checked);
           try {
             localStorage.setItem(SHEET_URL_STORAGE_KEY, url);
             localStorage.setItem(SHEET_SYNC_ENABLED_KEY, enabled ? 'true' : 'false');
+            localStorage.setItem(SHEET_LIVE_SYNC_ENABLED_KEY, liveEnabled ? 'true' : 'false');
           } catch (_) {}
-          postAdminUpdate({ syncEnabled: enabled }, 'تم حفظ إعدادات الربط بالشيت ✓');
+          postAdminUpdate({ syncEnabled: enabled, liveSyncEnabled: liveEnabled }, 'تم حفظ إعدادات الترحيل (الماستر: ' + (enabled ? 'مفعّل' : 'متوقف') + ' • اللايف: ' + (liveEnabled ? 'مفعّل' : 'متوقف') + ') ✓');
         });
 
         document.getElementById('tabBtnReport').addEventListener('click', function () {
